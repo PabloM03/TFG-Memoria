@@ -74,6 +74,8 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
 ## Reglas del autor (importantes)
 
 - **Si pregunta algo, se responde; no se implementa** sin que lo pida.
+- **Lo que cuente el autor se mete en la sección que ya trata ese tema.** No crees
+  secciones nuevas si ya existe una adecuada: actualízala.
 - **No inventes** cifras, resultados de pruebas, encuestas, referencias ni
   estructura. El estado de cada caso de prueba (15.3) solo cambia a "Superada"
   cuando el autor confirma que lo ha probado.
