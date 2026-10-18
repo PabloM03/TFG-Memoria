@@ -40,7 +40,7 @@ El número de commits no mide el esfuerzo de cada periodo: en junio de 2025 abun
 
 \subsection{Evolución del flujo de trabajo}\label{sec:evolucion}
 
-La forma de trabajar ha cambiado tanto como el propio juego. El autor empezó sin control de versiones y ha llegado a un despliegue continuo del servidor. Cada etapa resolvió un problema de la anterior.
+La forma de trabajar ha cambiado tanto como el propio juego. El autor empezó sin control de versiones y ha llegado a un despliegue continuo del servidor. Cada etapa resolvió un problema de la anterior. El recorrido duró meses, con tramos largos atascado en un mismo error, y el autor lo hizo a mano, sin asistentes de inteligencia artificial (sección~\ref{sec:uso-ia}).
 
 \paragraph{1. Sin control de versiones.} Al principio, el proyecto vivía en el ordenador del autor; para seguir trabajando en otro equipo, se lo enviaba por correo electrónico. No había historial, ni forma de volver a una versión anterior, ni garantía de trabajar sobre la última copia.
 
@@ -95,11 +95,12 @@ Overleaf y \LaTeX & Redacción de esta memoria \\
 
 \paragraph{Una lección recurrente.} En el flujo \enquote{herramienta de editor + escena}, si se añade un campo serializado a un script, la escena guardada no lo tiene conectado hasta volver a ejecutar el comando de editor, lo que produce excepciones por referencias nulas. Se mitigó con estados iniciales seguros y comprobaciones de nulos donde el riesgo era real (retos~25 y~26).
 
-\subsection{Uso de asistentes de inteligencia artificial}
+\subsection{Uso de asistentes de inteligencia artificial}\label{sec:uso-ia}
 
-% PENDIENTE (autor): redactar según la normativa de la universidad. Datos verificados:
-% en septiembre y octubre de 2026 se usó un asistente de programación (Claude) como
-% herramienta; los commits de ese periodo incluyen la línea Co-Authored-By: Claude.
-Durante septiembre y octubre de 2026 se utilizó un asistente de programación basado en inteligencia artificial como herramienta de apoyo al desarrollo; los commits de ese periodo lo reflejan como coautor. El diseño del juego, las decisiones de producto y la validación de cada cambio corresponden al autor.
+% PENDIENTE (autor): ajustar a la normativa de la universidad. Dato verificado: los
+% commits de septiembre y octubre de 2026 incluyen la línea Co-Authored-By: Claude.
+La base de \juego{} la construyó el autor a mano, sin herramientas de inteligencia artificial: las escenas, los personajes, el sistema de combate, las animaciones, la IA de los Warroks, la primera versión del modo en línea, el servidor y el \textit{pipeline} de despliegue. Ese trabajo va desde los primeros desarrollos hasta abril de 2026. Se hizo pieza a pieza, con periodos largos dedicados a entender y resolver un mismo error.
+
+A partir de septiembre de 2026, el autor usó un asistente de programación basado en inteligencia artificial (Claude) como herramienta de apoyo. Lo empleó sobre todo en la fase final del proyecto: en los retoques y la estética, y también en las funciones añadidas en ese periodo. Los commits de septiembre y octubre de 2026 lo reflejan como coautor. El diseño del juego, las decisiones de producto y la validación de cada cambio corresponden al autor.
 
 \clearpage
