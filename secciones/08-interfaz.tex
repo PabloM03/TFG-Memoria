@@ -92,18 +92,20 @@ El final de las partidas sin conexión lo decide \code{FinDePartida} con la regl
 \begin{tikzpicture}[node distance=0.8cm, font=\small]
 \node[caja] (frame) {Cada fotograma};
 \node[decision, below=0.7cm of frame] (enem) {¿Queda algún\\enemigo vivo?};
-\node[caja, right=1.6cm of enem, text width=4.2cm] (vic) {\textbf{Victoria}: explosión, engranaje que late, pergamino verde, puntuación y récord};
+\node[caja, right=1.6cm of enem, text width=4.6cm] (vic) {\textbf{Victoria}: explosión, engranaje que late, pergamino verde, puntuación y récord};
 \node[decision, below=0.9cm of enem] (bando) {¿Queda alguien vivo\\del bando del jugador?};
 \node[decision, below=0.9cm of bando] (espera) {¿Lleva así 1,5~s?};
-\node[caja, right=1.6cm of espera, text width=4.2cm] (der) {\textbf{Derrota}: explosión, engranaje que late, pergamino rojo};
+\node[caja, right=1.6cm of espera, text width=4.6cm] (der) {\textbf{Derrota}: explosión, engranaje que late, pergamino rojo};
 
 \draw[flecha] (frame) -- (enem);
 \draw[flecha] (enem) -- node[etiqueta, above]{No} (vic);
 \draw[flecha] (enem) -- node[etiqueta, right]{Sí} (bando);
 \draw[flecha] (bando) -- node[etiqueta, right]{No} (espera);
 \draw[flecha] (espera) -- node[etiqueta, above]{Sí} (der);
-\draw[flecha] (bando.west) -- node[etiqueta, above]{Sí} ++(-1.4,0) |- (frame.west);
-\draw[flecha] (espera.west) -- node[etiqueta, above]{No} ++(-1.9,0) |- (frame.west);
+\coordinate (izq1) at ($(bando.west)+(-0.8,0)$);
+\coordinate (izq2) at ($(bando.west)+(-1.6,0)$);
+\draw[flecha] (bando.west) -- node[etiqueta, above]{Sí} (izq1) |- ([yshift=3pt]frame.west);
+\draw[flecha] (espera.west) -- node[etiqueta, above]{No} (espera.west -| izq2) |- ([yshift=-3pt]frame.west);
 \end{tikzpicture}
 \caption{Decisión del final de una partida sin conexión. El margen de 1,5~s deja que un golpe ya lanzado remate al último enemigo.}\label{fig:fin-partida}
 \end{figure}

@@ -103,21 +103,21 @@ Se queda con la primera combinación que cae dentro de un margen de 0,15 o del 5
   t/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
   node distance=1.2cm and 3.2cm
 ]
-\node[circle, fill=black, inner sep=2.5pt] (ini) at (-3.2,0) {};
+\node[circle, fill=black, inner sep=2.5pt] (ini) at (-3.4,0) {};
 \node[estado] (jug) at (0,0) {Jugando};
-\node[estado] (gan) at (5.2,1.9) {Ganado};
-\node[estado] (per) at (5.2,-1.9) {Perdido};
-\node[estado] (menu) at (0,-3.6) {Menú};
+\node[estado] (gan) at (6.4,0) {Ganado};
+\node[estado] (per) at (0,-3.6) {Perdido};
+\node[estado] (menu) at (6.4,-3.6) {Menú};
 
-\draw[flecha] (ini) -- node[t, above]{¡Pelear!\\(guardado o asalto 1)} (jug);
-\draw[flecha] (jug) -- node[t, sloped, above]{sin enemigos vivos} (gan);
-\draw[flecha] (jug) -- node[t, sloped, below]{sin nadie del bando} (per);
-\draw[flecha] (gan.north west) to[bend right=35] node[t, above]{flecha: asalto $n{+}1$} (jug.north);
-\draw[flecha] (per.south west) to[bend left=10] node[t, below, pos=0.4]{Reiniciar: asalto 1} (jug.south east);
-\draw[flecha] (jug.south west) to[bend right=20] node[t, left]{Guardar y salir\\(batalla tal cual)} (menu.north west);
-\draw[flecha] (gan.east) to[out=-20,in=0, looseness=1.3] node[t, right, pos=0.75]{Guardar y salir\\(asalto $n{+}1$)} (menu.east);
-\draw[flecha] (per.south) to[bend left=15] node[t, below, pos=0.6]{salir (se borra\\lo guardado)} (menu.north east);
-\draw[flecha] (menu.north) -- node[t]{¡Pelear!} (jug.south);
+\draw[flecha] (ini) -- node[t, above=2pt]{¡Pelear!\\(guardado o asalto 1)} (jug);
+\draw[flecha] (jug) -- node[t, above=2pt]{sin enemigos vivos} (gan);
+\draw[flecha] (gan.north) to[bend right=28] node[t, above]{flecha: asalto $n{+}1$} (jug.north);
+\draw[flecha] ([xshift=-12pt]jug.south) -- node[t, left=2pt]{sin nadie\\del bando} ([xshift=-12pt]per.north);
+\draw[flecha] ([xshift=12pt]per.north) -- node[t, right=2pt]{Reiniciar:\\asalto 1} ([xshift=12pt]jug.south);
+\draw[flecha] (jug.south east) -- node[t, sloped, above=1pt, pos=0.62]{Guardar y salir (batalla tal cual)} (menu.north west);
+\draw[flecha] ([xshift=-14pt]menu.north west) -- node[t, sloped, below=1pt, pos=0.38]{¡Pelear!} ([xshift=-14pt]jug.south east);
+\draw[flecha] (gan.south) -- node[t, right=2pt]{Guardar y salir\\(asalto $n{+}1$)} (menu.north);
+\draw[flecha] (per.east) -- node[t, below=2pt]{salir (se borra lo guardado)} (menu.west);
 \end{tikzpicture}
 \caption{Ciclo de un asalto. La partida guardada se gasta al empezar cada asalto y solo se reescribe al ganar, al salir o al pasar a segundo plano.}\label{fig:ciclo-asalto}
 \end{figure}

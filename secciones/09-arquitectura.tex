@@ -12,26 +12,26 @@ El sistema tiene tres piezas independientes (figura~\ref{fig:arquitectura}). El 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small]
-\node[caja, minimum width=3.4cm, minimum height=1.4cm] (cliente) at (0,0) {\textbf{Cliente Unity}\\Android / PC\\combate, IA, interfaz};
-\node[caja, minimum width=3.6cm, minimum height=1.4cm] (servidor) at (7.2,0) {\textbf{Servidor de juego}\\headless, Mirror\\TCP 7777};
-\node[caja, minimum width=2.6cm] (auth) at (-2.4,-3.6) {Authentication};
-\node[caja, minimum width=2.6cm] (store) at (0.6,-3.6) {Cloud Firestore\\marcas y récords};
-\node[caja, minimum width=2.6cm] (func) at (3.8,-3.6) {Cloud Functions\\contacto y recuperación};
-\node[caja] (gmail) at (3.8,-5.6) {Gmail SMTP};
-\node[caja, minimum width=3.4cm] (github) at (7.2,-3.6) {\textbf{GitHub}\\repositorio y Actions};
+\node[caja, text width=3.2cm, minimum height=1.4cm] (cliente) at (0,0) {\textbf{Cliente Unity}\\Android / PC\\combate, IA, interfaz};
+\node[caja, text width=3.2cm, minimum height=1.4cm] (servidor) at (8.4,0) {\textbf{Servidor de juego}\\sin interfaz, Mirror\\TCP 7777};
+\node[caja, text width=2.4cm] (auth) at (-3.3,-3.2) {Authentication\\cuentas};
+\node[caja, text width=2.6cm] (store) at (0,-3.2) {Cloud Firestore\\marcas y récords};
+\node[caja, text width=3.0cm] (func) at (3.8,-3.2) {Cloud Functions\\contacto y recuperación};
+\node[caja] (gmail) at (3.8,-5.2) {Gmail SMTP};
+\node[caja, text width=2.8cm] (github) at (8.4,-3.2) {\textbf{GitHub}\\repositorio y Actions};
 
 \begin{scope}[on background layer]
 \node[grupo, fit=(servidor), label={[font=\footnotesize]above:Oracle Cloud, VM Linux}] {};
-\node[grupo, fit=(auth)(store)(func), label={[font=\footnotesize]below:Firebase (Google Cloud)}] {};
+\node[grupo, fit=(auth)(store)(func), label={[font=\footnotesize, anchor=north west]south west:Firebase (Google Cloud)}] {};
 \end{scope}
 
-\draw[dobleflecha] (cliente) -- node[etiqueta, above]{posiciones, animaciones y vida} (servidor);
-\draw[flecha] (cliente) -- node[etiqueta, left]{REST} (auth);
-\draw[flecha] (cliente) -- node[etiqueta, right, pos=0.6]{REST} (store);
-\draw[flecha] (cliente) -- node[etiqueta, right, pos=0.6]{HTTPS + token} (func);
+\draw[dobleflecha] (cliente) -- node[etiqueta, above=2pt]{posiciones,\\animaciones y vida} (servidor);
+\draw[flecha] (cliente) -- node[etiqueta, above left]{REST} (auth);
+\draw[flecha] (cliente) -- node[etiqueta, right]{REST} (store);
+\draw[flecha] (cliente) -- node[etiqueta, above right]{HTTPS + token} (func);
 \draw[flecha] (func) -- (gmail);
 \draw[flecha] (func) -- (store);
-\draw[flecha] (github) -- node[etiqueta, right]{push a \texttt{builds/}:\\SCP + systemd} (servidor);
+\draw[flecha] (github) -- node[etiqueta, left=2pt]{push a \texttt{builds/}:\\SCP + systemd} (servidor);
 \end{tikzpicture}
 \caption{Arquitectura general: el cliente se comunica con el servidor de juego (Mirror) y, por separado, con Firebase; GitHub Actions despliega el servidor.}\label{fig:arquitectura}
 \end{figure}
@@ -214,18 +214,18 @@ void AlTerminar(bool ganada)
 ]
 \node[clase] (menu) at (0,0) {\code{MenuPausa}};
 \node[clase] (fin) at (0,-2.2) {\code{FinDePartida}\\[2pt]\footnotesize\textit{event} \code{Terminada(bool)}};
-\node[clase] (det) at (-4.3,-4.6) {\code{DetectorVictoria-}\\\code{Personalizada}};
-\node[clase] (asal) at (0,-4.6) {\code{ControlAsaltos}};
+\node[clase] (det) at (-4.0,-4.8) {\code{DetectorVictoria-}\\\code{Personalizada}};
+\node[clase] (asal) at (4.6,-4.8) {\code{ControlAsaltos}};
 \node[clase] (perg) at (4.6,-2.2) {\code{Pergamino}};
-\node[clase] (punt) at (-4.3,-6.8) {\code{PuntuacionCalculator}\\\code{MarcaPersonalizada}\\\code{MarcaGlobalService}};
-\node[clase] (rec) at (0,-6.8) {\code{RecordAsaltos}\\\code{RecordAsaltosService}\\\code{ModoAsaltos}};
+\node[clase] (punt) at (-4.0,-7.1) {\code{PuntuacionCalculator}\\\code{MarcaPersonalizada}\\\code{MarcaGlobalService}};
+\node[clase] (rec) at (4.6,-7.1) {\code{RecordAsaltos}\\\code{RecordAsaltosService}\\\code{ModoAsaltos}};
 
 \draw[flecha] (menu) -- node[t, right]{la añade (sin conexión)} (fin);
 \draw[flecha, dashed] (fin) -- node[t, sloped, above]{notifica} (det);
-\draw[flecha, dashed] (fin) -- node[t, right]{notifica} (asal);
-\draw[flecha] (det) -- node[t, above]{AsaltoGanado} (asal);
+\draw[flecha, dashed] (fin) -- node[t, sloped, above]{notifica} (asal);
+\draw[flecha] (det) -- node[t, below]{\code{AsaltoGanado}} (asal);
 \draw[flecha] (fin) -- node[t, above]{usa} (perg);
-\draw[flecha] (asal.east) -| node[t, pos=0.25, below]{usa} (perg.south);
+\draw[flecha] (asal) -- node[t, right]{usa} (perg);
 \draw[flecha] (menu.east) -| node[t, pos=0.25, above]{usa (información)} (perg.north);
 \draw[flecha] (det) -- (punt);
 \draw[flecha] (asal) -- (rec);

@@ -86,7 +86,11 @@
 % al final de línea (tras un punto, una barra o cualquier minúscula). Sin espacios
 % ni tildes: para eso, \texttt{...}.
 \DeclareUrlCommand\code{\urlstyle{tt}}
-\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\(\do\,\do a\do b\do c\do d\do e\do f\do g\do h\do i\do j\do k\do l\do m\do n\do o\do p\do q\do r\do s\do t\do u\do v\do w\do x\do y\do z\do 0\do 1\do 2\do 3\do 4\do 5\do 6\do 7\do 8\do 9}
+% Se prefiere partir tras . _ / - ( , y, solo si no queda otra, tras una letra.
+\def\UrlBigBreaks{\do\.\do\_\do\/\do\-\do\(\do\,}
+\def\UrlBreaks{\do a\do b\do c\do d\do e\do f\do g\do h\do i\do j\do k\do l\do m\do n\do o\do p\do q\do r\do s\do t\do u\do v\do w\do x\do y\do z\do 0\do 1\do 2\do 3\do 4\do 5\do 6\do 7\do 8\do 9}
+\mathchardef\UrlBigBreakPenalty=100
+\mathchardef\UrlBreakPenalty=8000
 % Columnas de tabla con texto alineado a la izquierda
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -110,7 +114,7 @@
 
     \vspace*{1cm}
 
-    {\Huge\scshape\textbf{ShadowSteel Clash}}\\[0.8cm]
+    {\Huge\textbf{ShadowSteel Clash}}\\[0.8cm]
     {\Large Trabajo de Fin de Grado}\\[1.2cm]
 
     \rule{\linewidth}{0.5pt}\\[1.2cm]
