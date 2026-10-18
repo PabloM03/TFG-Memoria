@@ -43,7 +43,7 @@ A lo largo del desarrollo se resolvieron 57 retos técnicos, recogidos en el ap�
 2 & Autoridad de cliente sobre los personajes & Combate basado en animaciones y servidor con pocos recursos (sección~\ref{sec:red}). \\
 3 & Replicar lo que ya funciona & El Warrok reutiliza el patrón de sincronización del caballero y solo se amplía donde es imprescindible. \\
 4 & Replicar lo mínimo y derivar el resto & Solo viaja el equipo de cada jugador; las listas de enemigos y los colores se derivan en cada cliente. \\
-5 & Compilación local y servidor Linux & Compilar Unity en la integración continua exigía activar una licencia en la máquina de integración y costó decenas de iteraciones; compilar en local y desplegar en Linux con \code{systemd} simplificó el proceso. \\
+5 & Compilación local y servidor Linux & Compilar Unity en la integración continua exigía activar una licencia en la máquina de integración y costó decenas de iteraciones, y la compilación de Unity Cloud, con la cuenta gratuita, solo generaba versiones para Windows. Compilar en local, con un botón, y desplegar en Linux con \code{systemd} simplificó el proceso (sección~\ref{sec:evolucion}). \\
 6 & Despliegue desde el repositorio & La compilación versionada en \code{builds/} es la fuente del despliegue y registra qué versión corre. \\
 7 & Marcas locales en \code{PlayerPrefs} & Basta con guardar un número; no hace falta una base de datos ni un fichero propio. \\
 8 & Firebase por REST, sin SDK nativo & Evita dependencias nativas y problemas de compilación en Android, y deja el código portable. \\

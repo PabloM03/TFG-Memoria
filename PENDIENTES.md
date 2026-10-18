@@ -40,10 +40,9 @@ PR-28 (pergamino de información del menú).
       referencia, soluciones de red y servicios en la nube, con referencias
       comprobadas el 18/10/2026. Falta que el autor diga por qué descartó Unity
       Gaming Services (comentario `PENDIENTE` en la sección).
-- [ ] **Evolución del flujo de trabajo** (14.2): confirmar el orden y las fechas de
-      los servidores (primer servidor manual, Unity Cloud con Windows, AWS, Oracle),
-      qué servicio de Unity se usó, quién ponía la máquina Windows y qué problemas
-      dieron las migraciones.
+- [x] **Evolución del flujo de trabajo** (14.2): orden de los servidores confirmado
+      (AWS → Oracle Linux → Oracle Windows con Unity Cloud → Oracle Linux). Opcional:
+      fechas aproximadas de la etapa de AWS.
 - [ ] **Planificación y costes.** Diagrama de Gantt por bloques (datos del
       apéndice C) y presupuesto. Infraestructura: Oracle Free Tier y Firebase dentro
       de la capa gratuita (0 €). Google Play: cuenta de 25 $. Coste de personal:

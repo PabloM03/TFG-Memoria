@@ -67,7 +67,8 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
    haberlo subido con "Push Overleaf changes to GitHub".
 2. Edita y revisa referencias, llaves y entornos. Aquí no hay LaTeX instalado:
    compila Overleaf.
-3. `git commit`. Haz `git push` **solo cuando el autor lo pida o lo confirme**.
+3. `git commit` y `git push`. El autor autorizó (18/10/2026) subir a GitHub
+   automáticamente cada cambio terminado; avísale de que lo has subido.
 4. Después del push, el autor entra en Overleaf → Integrations → GitHub → "Pull
    GitHub changes into Overleaf" → Recompile, y revisa el PDF.
 
@@ -99,7 +100,6 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
   - licencias de la música y del escenario;
   - región de Firestore;
   - por qué descartó Unity Gaming Services (estado del arte);
-  - orden y fechas de los servidores: Unity Cloud, AWS y Oracle (metodología, 14.2);
   - desarrollo anterior a mayo de 2025.
 - **Pruebas pendientes de confirmar en el juego:** PR-05, 07, 08, 09, 16, 21, 23, 26
   y 28.

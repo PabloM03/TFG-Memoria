@@ -40,24 +40,41 @@ El número de commits no mide el esfuerzo de cada periodo: en junio de 2025 abun
 
 \subsection{Evolución del flujo de trabajo}\label{sec:evolucion}
 
-La forma de trabajar ha cambiado tanto como el propio juego. El autor empezó sin control de versiones y ha llegado a un despliegue continuo del servidor. Cada etapa resolvió un problema de la anterior. El recorrido duró meses, con tramos largos atascado en un mismo error, y el autor lo hizo a mano, sin asistentes de inteligencia artificial (sección~\ref{sec:uso-ia}).
+La forma de trabajar ha cambiado tanto como el propio juego. El autor empezó sin control de versiones y ha llegado a un despliegue continuo del servidor, pasando por tres proveedores y dos sistemas operativos (figura~\ref{fig:evolucion}). Cada etapa resolvió un problema de la anterior. El recorrido duró meses, con tramos largos atascado en un mismo error, y el autor lo hizo a mano, sin asistentes de inteligencia artificial (sección~\ref{sec:uso-ia}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[caja/.append style={font=\footnotesize, text width=2.9cm, minimum height=1.5cm}]
+\node[caja] (e1) at (0,0) {1. Sin control de versiones: copias por correo};
+\node[caja] (e2) at (3.9,0) {2. Git y GitHub (mayo de 2025)};
+\node[caja] (e3) at (7.8,0) {3. AWS: prueba gratuita de un año};
+\node[caja] (e4) at (11.7,0) {4. Oracle con Linux: despliegue manual por SSH};
+\node[caja] (e5) at (11.7,-2.5) {5. GitHub Actions: compilación con licencia};
+\node[caja] (e6) at (7.8,-2.5) {6. Unity Cloud: servidor Windows en Oracle};
+\node[caja, fill=black!12] (e7) at (3.9,-2.5) {7. Oracle con Linux: compilación local y \textit{pipeline} (actual)};
+\draw[flecha] (e1) -- (e2);
+\draw[flecha] (e2) -- (e3);
+\draw[flecha] (e3) -- (e4);
+\draw[flecha] (e4) -- (e5);
+\draw[flecha] (e5) -- (e6);
+\draw[flecha] (e6) -- (e7);
+\end{tikzpicture}
+\caption{Etapas del flujo de trabajo y del servidor de juego.}\label{fig:evolucion}
+\end{figure}
 
 \paragraph{1. Sin control de versiones.} Al principio, el proyecto vivía en el ordenador del autor; para seguir trabajando en otro equipo, se lo enviaba por correo electrónico. No había historial, ni forma de volver a una versión anterior, ni garantía de trabajar sobre la última copia.
 
 \paragraph{2. Git y GitHub.} Al incorporarse a ING, el autor aprendió a trabajar con Git, GitHub y \textit{pipelines} de integración continua en un entorno profesional. El 18 de mayo de 2025 subió el proyecto a un repositorio privado de GitHub, que desde entonces es la fuente única del código.
 
-\paragraph{3. Primer servidor y despliegue manual.} Con el código en GitHub, el autor montó un servidor en la nube y configuró el juego como servicio de \code{systemd}. Cada actualización se desplegaba a mano: comprimía la compilación en un ZIP, la subía por SSH y reiniciaba el servicio.
-% PENDIENTE (autor): ¿este primer servidor era de Oracle o de AWS? ¿En qué fechas?
+\paragraph{3. AWS, el primer servidor.} El primer servidor estuvo en AWS, con su prueba gratuita de un año. Tener dos máquinas a la vez agotó la cuota gratuita y llegó a generar cargos imprevistos. El autor buscaba una solución permanente, no una prueba con fecha de caducidad, así que se pasó a la capa gratuita de Oracle Cloud.
 
-\paragraph{4. Primer \textit{pipeline}.} El siguiente paso fue automatizar ese despliegue con GitHub Actions. Los primeros intentos, en mayo y junio de 2025, compilaban Unity dentro de la máquina de integración con una licencia activada. Requirieron decenas de iteraciones, que son la mayoría de los 93 commits de junio de 2025 (figura~\ref{fig:commits}).
+\paragraph{4. Oracle con Linux y despliegue manual.} En Oracle, el servidor empezó en Linux, con el juego configurado como servicio de \code{systemd}. Cada actualización se desplegaba a mano: el autor comprimía la compilación en un ZIP, la subía por SSH y reiniciaba el servicio.
 
-\paragraph{5. Compilación en la nube de Unity.} Durante una prueba gratuita de Unity Cloud, el servidor pasó de Linux a Windows. El \textit{pipeline} ya no compilaba: enviaba con \code{curl} una petición a los servidores de Unity, que obtenían el código del repositorio, lo compilaban y lo desplegaban en la máquina Windows. Esa máquina tenía un script de despliegue en PowerShell (\code{deploy.ps1}). Esta etapa corresponde a junio y julio de 2025.
-% PENDIENTE (autor): confirmar qué servicio de Unity era y quién ponía la máquina Windows.
+\paragraph{5. Primer \textit{pipeline}.} El siguiente paso fue automatizar ese despliegue con GitHub Actions. Los primeros intentos, en mayo y junio de 2025, compilaban Unity dentro de la máquina de integración con una licencia activada. Requirieron decenas de iteraciones, que son la mayoría de los 93 commits de junio de 2025 (figura~\ref{fig:commits}).
 
-\paragraph{6. Fin de la prueba y migraciones.} Al terminar la prueba hubo que cambiar de infraestructura. El servidor pasó por AWS y terminó en la capa gratuita de Oracle Cloud; las migraciones no estuvieron libres de problemas.
-% PENDIENTE (autor): orden y fechas de AWS y Oracle, y qué problemas hubo.
+\paragraph{6. Compilación en Unity Cloud y servidor Windows.} Después, el autor probó la compilación en la nube de Unity. El \textit{pipeline} ya no compilaba: enviaba con \code{curl} una petición a los servidores de Unity, que obtenían el código del repositorio, lo compilaban y lo desplegaban en el servidor. Con la cuenta gratuita, ese servicio solo generaba compilaciones para Windows, así que el servidor de Oracle pasó a ser una máquina Windows, con un script de despliegue en PowerShell (\code{deploy.ps1}). Esta etapa corresponde a junio y julio de 2025. Al terminar la prueba gratuita, la máquina Windows se borró y hubo que volver a Linux, donde la compilación ya no podía hacerse en la nube.
 
-\paragraph{7. Compilación local y despliegue continuo.} En septiembre de 2025 el proceso se simplificó. Desde entonces, el servidor se compila en local para Linux y se sube al repositorio en \code{builds/}, y el \textit{pipeline} solo lo copia a la máquina de Oracle y reinicia el servicio (decisión~5 de la tabla~\ref{tab:decisiones}). En abril de 2026 el despliegue pasó a dispararse solo cuando cambia \code{builds/}. Más tarde se añadieron la memoria de intercambio y la parada del servicio antes de copiar, para no agotar la memoria de la máquina (reto~3). Es el flujo actual, descrito en la sección~\ref{sec:infraestructura}.
+\paragraph{7. Compilación local y despliegue continuo.} En la práctica, compilar en la nube era trabajo innecesario: el servidor se compila en un momento, con un botón del editor (\enquote{Build $\rightarrow$ Server Build}), antes de subirlo a GitHub. Así funciona desde septiembre de 2025. La compilación se sube al repositorio en \code{builds/}, y el \textit{pipeline} solo la copia a la máquina de Oracle y reinicia el servicio (decisión~5 de la tabla~\ref{tab:decisiones}). En abril de 2026 el despliegue pasó a dispararse solo cuando cambia \code{builds/}. Más tarde se añadieron la memoria de intercambio y la parada del servicio antes de copiar, para no agotar la memoria de la máquina (reto~3). Es el flujo actual, descrito en la sección~\ref{sec:infraestructura}.
 
 En cada etapa se automatizó o se simplificó un paso manual y propenso a errores. Además, las soluciones más complejas, compilar Unity en la integración continua o en la nube, acabaron sustituidas por otras más sencillas y fiables. Hoy, publicar una nueva versión del servidor se reduce a compilarla y subirla al repositorio. El modo en línea siguió una curva parecida: de las sincronizaciones manuales con \textit{SyncVar} se pasó a apoyarse en los componentes de Mirror (sección~\ref{sec:alt-red}).
 
