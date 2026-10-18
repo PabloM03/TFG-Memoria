@@ -1,0 +1,111 @@
+% Generado a partir del dossier del proyecto (sección 13).
+\section{Retos técnicos resueltos}\label{ap:retos}
+
+Este apéndice recoge los 57 retos técnicos resueltos durante el desarrollo, numerados en orden cronológico y agrupados por periodo. Para cada uno se indica el problema observado, su causa y la solución aplicada.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
+\caption{Retos: consolidación del modo en línea (hasta el 19/09/2026).}\label{tab:retos-1}\\
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & El servidor arrancaba como cliente y nadie conectaba & El rol dependía de una casilla de la escena & Detección automática del modo sin interfaz \\
+2 & Los clientes no conectaban tras reiniciar la VM & Dos cortafuegos; iptables sin regla para 7777 & Regla añadida y persistida (\code{netfilter-persistent}) \\
+3 & La VM se bloqueaba en los despliegues & 1 GB sin swap con el servidor en marcha durante la copia & 2 GB de swap y parar el servicio antes de copiar \\
+4 & El servidor consumía un núcleo entero vacío & Bucle headless sin límite de fps & Límite de 30 fps: del 103 \% al 1,5 \% de CPU \\
+5 & \code{Found no receiver for incoming ClientRpc} & Cliente y servidor con distinto código de red & Regeneración conjunta de ambos builds \\
+6 & La vida divergía entre pantallas & Todas las máquinas aplicaban el daño; dos sistemas de sincronización paralelos & Autoridad única sobre la vida y un solo sistema por eventos \\
+7 & Muertos con la barra llena en otras pantallas & El valor negativo del golpe final se confundía con \enquote{sin dato} & Vida saturada en 0 al restar y al enviar \\
+8 & Personajes que no morían para quien entraba tarde & El valor replicado llegaba antes de la inicialización & Inicialización anticipada y reaplicación del último valor \\
+9 & La muerte se repetía en otros clientes & Reenvío del trigger de muerte al acabar la animación & Eliminado el reenvío \\
+10 & Un Warrok sin rivales celebraba la victoria & Con la lista vacía, \enquote{todos derrotados} era cierto & Victoria solo si había al menos un enemigo \\
+11 & Reacciones y muertes invisibles para los demás & Mirror no replica triggers & \code{NetworkAnimator.SetTrigger} \\
+12 & Warroks con animaciones distintas en cada pantalla & Ataque sorteado cada fotograma; NetworkAnimator no envía cambios de estado & Sorteo al volver a reposo y envío explícito del estado \\
+13 & Tirones y desfase en Warroks remotos & Root motion y física movían el objeto a la vez que la red & Desactivados en copias remotas \\
+14 & Jugadores que cambiaban de equipo a mitad de partida & Equipos recalculados por posición en una lista ordenada por nombre & Equipo fijo asignado por el servidor al entrar \\
+15 & Barras con color equivocado o visibles sin rival & Tres sistemas distintos escribían las listas de enemigos & Una única reconstrucción local a partir del equipo \\
+16 & Barras de vida que no miraban a la cámara & El script buscaba un componente inexistente & Orientación a la cámara local cada fotograma \\
+17 & Al salir, el personaje seguía en la partida & Salir cambiaba de escena sin desconectar & Desconexión antes del cambio de escena \\
+18 & No se podía volver a entrar tras salir & Marca de un solo uso en un objeto persistente & Decisión basada en el estado real de la red \\
+19 & La interfaz no se adaptaba a la resolución del móvil & Paneles con tamaño de píxel constante & Escalado con la pantalla y resolución de referencia \\
+20 & En espectador la cámara se quedaba en un Warrok muerto & No había relevo & Relevo automático al siguiente aliado vivo \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
+\caption{Retos: pulido, servicios en la nube y puntuación (20--24/09/2026).}\label{tab:retos-2}\\
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+21 & Cadáveres \enquote{flotando} al morir en zonas altas & La altura del cadáver se fijaba a 0,4 absoluto (solo válido en suelo llano a y=0) & Raycast hacia abajo para encontrar el suelo real bajo el cadáver \\
+22 & La sala de Contacto se dibujaba encima de Opciones & Se clonó la sala de Opciones en la misma posición del mundo; su cámara veía las dos & Colocar la sala nueva a continuación de la última \\
+23 & Campos de texto invisibles y enlace \enquote{vertical} letra a letra & Hijos de un layout sin ancho propio quedaban a 0 & Campos flexibles con ancho mínimo; tarjeta más ancha y menos alta \\
+24 & La partida personalizada ignoraba los ajustes elegidos & El botón de jugar llamaba a \code{SceneChanger.ChangeScene} en vez de \code{SaveData.SaveAndChangeScene}: se cargaba con valores por defecto & Recablear el clic a \code{SaveData} \\
+25 & El interruptor \enquote{Jugar con caballero} no respondía & La marca de la casilla tenía un componente Button que absorbía el clic & Quitar el Button y el Raycast Target de la marca \\
+26 & \code{NullReferenceException} al abrir Opciones/Personalizada; paneles amontonados & Campos nuevos del script sin conectar en la escena guardada; el error cortaba \code{OnEnable} antes de ajustar la visibilidad & Reejecutar la herramienta de editor; estado inicial seguro; comprobación de nulos \\
+27 & Login: \enquote{No se pudo conectar} & El proveedor correo/contraseña no estaba realmente activado (\code{PASSWORD_LOGIN_DISABLED}), oculto por el mensaje genérico & Registrar en consola los errores no reconocidos; activar el proveedor \\
+28 & \enquote{Conectado como} sin correo al reabrir la app & La respuesta de refresco del token no trae el correo y el código reutilizaba un valor vacío & Guardar el correo en el dispositivo junto al refresh token \\
+29 & Contacto daba 401 \enquote{Sesión no válida} & El idToken caduca a la hora y la app nunca lo renovaba & Renovación automática antes de cada llamada autenticada \\
+30 & El código de recuperación no llegaba y Contacto fallaba tras actualizar dependencias & \code{firebase-admin} 14 eliminó \code{admin.auth()}/\code{admin.firestore()}; un \code{catch} genérico disfrazaba el \code{TypeError} de \enquote{sesión no válida} o \enquote{no existe la cuenta} & Migrar a la API modular (\code{getAuth}, \code{getFirestore}) y registrar los errores inesperados; diagnosticado con Cloud Logging \\
+31 & El despliegue de funciones fallaba con \enquote{Timeout after 10000} & Versión antigua de \code{firebase-functions} con la CLI nueva en Windows & Actualizar dependencias (\code{firebase-functions} 7, Node 22) y desplegar en modo detallado \\
+32 & No se podía pasar a plan Blaze (7 cuentas de facturación \enquote{cerradas}) & El banco rechazaba el cargo de verificación de la tarjeta & Autorizar el cargo desde la app del banco \\
+33 & La CLI no veía el proyecto & Sesión iniciada con otra cuenta de Google; el listado además estaba en caché & Reiniciar sesión con la cuenta correcta y seleccionar el proyecto por ID \\
+34 & Botón \enquote{Sincronizar marca} ausente & La herramienta no tocaba la tarjeta de puntuación si ya existía & Añadir solo lo que falta a la tarjeta existente \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
+\caption{Retos: jugabilidad, modo asaltos y estética medieval (5--18/10/2026).}\label{tab:retos-3}\\
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+35 & El joystick respondía distinto según dónde se tocara el pomo & Se medía la dirección contra el pomo, que se mueve con el dedo & Medir siempre contra la base; joystick flotante \\
+36 & El caballero agachado era empujado o levantado por Warroks grandes & Su Rigidbody seguía libre al agacharse & \code{AnclajeAgachado} congela posición y rotación (por el parámetro del Animator, para que valga en el servidor) \\
+37 & Un Warrok se quedaba de pie encima de otro personaje tras su ataque en salto & No puede inclinarse ni empujar: quedaba apoyado en la cápsula del otro & \code{SinSubirseEncima} lo desliza hacia fuera hasta que pisa el suelo \\
+38 & El cadáver del caballero seguía moviéndose con el stick (y en en línea, corriendo en el servidor) & Solo se dejaba de leer el mando al apagarse el animator al final de la muerte & Al morir se apagan movimiento y giro una vez \\
+39 & Curación doble en cada celebración & Las dos capas del Animator reproducen el clip y sus eventos llegan dos veces & Se ignora el evento repetido en poco tiempo \\
+40 & Curación ilimitada saliendo y entrando en un asalto guardado & Al cargar, los enemigos muertos se veían vivos un instante y se celebraban otra vez & Los ya muertos cuentan como derrotados sin celebración \\
+41 & Un caballero enemigo muerto aparecía de pie e inmóvil a quien entraba tarde en línea & El estado de muerte se buscaba disparando el trigger, que en el caballero (dos capas, varias muertes según la orientación) llevaba a un estado de pie & Ir al estado de muerte \textbf{por nombre}, con la capa superior a peso 0, y poner su último fotograma \\
+42 & La barra de vida del propio caballero salía torcida en el modo Clásico & El billboard giraba la barra, pero el Canvas tiene escala negativa y una rotación propia en esa escena & Orientar el Canvas con una media vuelta de compensación \\
+43 & Al volver tras perder un asalto con \enquote{Guardar y salir}, el caballero aparecía inmóvil con la partida acabada & Se guardaba también la partida perdida & Con el asalto perdido no se guarda y se borra lo anterior \\
+44 & Se podía abandonar un asalto a punto de perderlo y seguir desde lo guardado & La partida guardada seguía en el dispositivo mientras se jugaba & El guardado \textbf{se gasta al cargarlo}; solo se reescribe con el estado actual (10.6) \\
+45 & Los Warroks pequeños no atacaban nunca a los grandes & Distancia de ataque entre centros proporcional al tamaño del atacante: los cuerpos chocaban antes & Distancia \enquote{como iguales} en la IA, el daño y la carga (5.4) \\
+46 & El cadáver del caballero se quedaba en el aire encima de un montón de Warroks (figura 22) & Sus colisionadores están en los huesos y no se apagaban; el rayo que busca el suelo chocaba con ellos o con los Warroks & Apagar todos los colisionadores del cuerpo y buscar el suelo ignorando personajes \\
+47 & Al volver a un asalto con el caballero muerto, los enemigos celebraban en bucle, sin barra, y no atacaban al Warrok aliado & Con el caballero muerto no se ejecutaba el reparto de enemigos: los Warroks restaurados no estaban en sus listas & Repartir enemigos (y poder invocar) aunque el caballero esté muerto \\
+48 & No se ganaba si el último aliado moría a la vez que el último enemigo & La victoria exigía un aliado vivo, y los Warroks invocados ni contaban & Victoria = ningún enemigo vivo; derrota con 1,5 s de margen \\
+49 & \enquote{Aplicar retoques de menús} dejaba sin sonido ni pergamino al menú de pausa & El comando borraba y recreaba \code{MenuPausa}, perdiendo campos añadidos después & Conservar el componente y reenlazar solo lo que crea \\
+50 & El menú de pausa salía roto solo en el multijugador & La escena en línea guardaba overrides antiguos (tamaño y anclas a 0) del antiguo layout en columna, que pisaban el prefab & Quitar esos overrides de la escena \\
+51 & El título \enquote{MENÚ} salía con un cuadrado & La fuente gótica no tiene tildes & \enquote{MENU} cuando la fuente no tiene la letra \\
+52 & Las letras pequeñas del HUD eran ilegibles en el móvil & El lienzo del HUD va en píxeles fijos y un móvil tiene unas 4 veces más píxeles por centímetro & Escalar los pergaminos según la densidad de pantalla (6.4) \\
+53 & Los carteles de volver no se veían y volvían a su sitio al moverlos a mano & Un componente los pegaba al borde usando el aspecto de una cámara inactiva & Quitarlo y centrar los carteles en su sitio original \\
+54 & La barra del cartel de volver asomaba en el menú de al lado & Las salas están una junto a otra en el mundo 3D y la barra medía 1.500 unidades & Calcular su largo con las cámaras de cada sala (hasta 20:9) y rematarla en punta \\
+55 & Los carteles salían con un tinte verde & El color normal del botón estaba en verde lima, heredado de la flecha naranja anterior & Color normal blanco \\
+56 & El engranaje de hierro se perdía sobre fondos recargados & Gris medio del mismo tono que el escenario, contorno fino, grano fino que en pequeño parecía suciedad & Halo oscuro, contorno grueso, filo pulido, más contraste y textura al doble (figura 16) \\
+57 & \enquote{Victoria} / \enquote{Derrota} ilegibles con la fuente gótica & La \enquote{r} gótica parece una \enquote{c} & Fuente Almendra (figura 18) \\
+\end{xltabular}
+\endgroup
+
+\clearpage

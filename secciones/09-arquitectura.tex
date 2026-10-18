@@ -1,0 +1,291 @@
+% =====================================================================
+%  9. Arquitectura técnica y diseño del software
+% =====================================================================
+\section{Arquitectura técnica}\label{sec:arquitectura}
+
+Esta sección describe la arquitectura de \juego{} como sistema: sus componentes y cómo se comunican, las tecnologías empleadas, la organización del proyecto y la estructura del código. Las secciones siguientes profundizan en el modo multijugador (sección~\ref{sec:red}), los servicios en la nube (sección~\ref{sec:firebase}) y la infraestructura de despliegue (sección~\ref{sec:infraestructura}).
+
+\subsection{Visión general}
+
+El sistema tiene tres piezas independientes (figura~\ref{fig:arquitectura}). El \textbf{cliente}, el juego en Unity para Android y PC, contiene toda la lógica de juego, la IA y la interfaz, y funciona sin conexión en los modos Clásico, Personalizada y Asaltos. El \textbf{servidor de juego}, una compilación del mismo proyecto sin interfaz gráfica, corre en una máquina virtual Linux de Oracle Cloud y aloja la arena multijugador con Mirror. Por último, \textbf{Firebase} proporciona cuentas, marcas y funciones en la nube, a las que el cliente accede directamente por REST. Las dos partes en la nube están separadas: el servidor de juego no interviene en nada de Firebase, y los cambios en los servicios no obligan a redesplegarlo. GitHub aloja el repositorio y, mediante GitHub Actions, despliega el servidor.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[caja, minimum width=3.4cm, minimum height=1.4cm] (cliente) at (0,0) {\textbf{Cliente Unity}\\Android / PC\\combate, IA, interfaz};
+\node[caja, minimum width=3.6cm, minimum height=1.4cm] (servidor) at (7.2,0) {\textbf{Servidor de juego}\\headless, Mirror\\TCP 7777};
+\node[caja, minimum width=2.6cm] (auth) at (-2.4,-3.6) {Authentication};
+\node[caja, minimum width=2.6cm] (store) at (0.6,-3.6) {Cloud Firestore\\marcas y récords};
+\node[caja, minimum width=2.6cm] (func) at (3.8,-3.6) {Cloud Functions\\contacto y recuperación};
+\node[caja] (gmail) at (3.8,-5.6) {Gmail SMTP};
+\node[caja, minimum width=3.4cm] (github) at (7.2,-3.6) {\textbf{GitHub}\\repositorio y Actions};
+
+\begin{scope}[on background layer]
+\node[grupo, fit=(servidor), label={[font=\footnotesize]above:Oracle Cloud, VM Linux}] {};
+\node[grupo, fit=(auth)(store)(func), label={[font=\footnotesize]below:Firebase (Google Cloud)}] {};
+\end{scope}
+
+\draw[dobleflecha] (cliente) -- node[etiqueta, above]{posiciones, animaciones y vida} (servidor);
+\draw[flecha] (cliente) -- node[etiqueta, left]{REST} (auth);
+\draw[flecha] (cliente) -- node[etiqueta, right, pos=0.6]{REST} (store);
+\draw[flecha] (cliente) -- node[etiqueta, right, pos=0.6]{HTTPS + token} (func);
+\draw[flecha] (func) -- (gmail);
+\draw[flecha] (func) -- (store);
+\draw[flecha] (github) -- node[etiqueta, right]{push a \texttt{builds/}:\\SCP + systemd} (servidor);
+\end{tikzpicture}
+\caption{Arquitectura general: el cliente se comunica con el servidor de juego (Mirror) y, por separado, con Firebase; GitHub Actions despliega el servidor.}\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Tecnologías}
+
+\begin{xltabular}{\textwidth}{@{}P{3.6cm}L@{}}
+\caption{Ficha técnica del proyecto.}\label{tab:tecnologias}\\
+\toprule
+\textbf{Aspecto} & \textbf{Detalle} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Aspecto} & \textbf{Detalle} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Motor & Unity 6 (6000.0.29f1) \\
+Renderizado & Universal Render Pipeline 17.0.3~\cite{unity_urp}, espacio de color lineal \\
+Lenguajes & C\# (cliente y servidor de juego); JavaScript sobre Node.js~22 (Cloud Functions); Python (generadores de arte) \\
+Red & Mirror~\cite{mirror_docs,mirror_github}, transporte Telepathy (TCP), puerto 7777 \\
+Entrada & Input System 1.11.2~\cite{unity_input} junto a la entrada clásica; joystick virtual y botones táctiles propios \\
+Interfaz & uGUI y TextMesh Pro~\cite{unity_tmp} \\
+Plataformas cliente & Android (ARM64, API mínima 23, horizontal) y Windows \\
+Servidor de juego & Linux x86-64 sin interfaz, mismo proyecto de Unity~\cite{unity_server} \\
+Infraestructura & Oracle Cloud Infrastructure, capa gratuita~\cite{oracle_free}, región Canada Southeast (Montreal) \\
+Servicios en la nube & Firebase: Authentication, Cloud Firestore, Cloud Functions de segunda generación y Secret Manager; plan Blaze \\
+Correo & Gmail SMTP con nodemailer~\cite{nodemailer} \\
+CI/CD & GitHub Actions~\cite{github_actions} \\
+Control de versiones & Git y GitHub \\
+Otros paquetes de Unity & Timeline 1.8.7, FBX Exporter 5.1.1, Toolchain Win$\rightarrow$Linux x86\_64 2.0.10, Multiplayer Center 1.0.0 \\
+Recursos de terceros & Modelos y animaciones de Mixamo~\cite{mixamo} (paladín y mutante), escenario de la arena, Mirror, Blockade Labs SDK, tipografías Heraldic Shadows y Circus Age, LiberationSans, Almendra Bold (SIL OFL~1.1), efectos de sonido de Freesound y música épica orquestal \\
+Arte propio & Carteles, pergaminos, engranaje y flechas del HUD, generados con Python (sección~\ref{sec:arte}) \\
+\end{xltabular}
+% PENDIENTE (autor): licencia/procedencia del escenario de la arena, de la música
+% y de las fuentes Heraldic Shadows y Circus Age.
+
+\subsection{Organización del proyecto}
+
+El proyecto de Unity organiza sus recursos en carpetas por tipo (tabla~\ref{tab:carpetas}). Los modelos, animaciones y el escenario ocupan la mayor parte del espacio; el código propio apenas suma 0,3~MB.
+
+\begin{table}[H]
+\centering
+\caption{Carpetas principales de \texttt{Assets}.}\label{tab:carpetas}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}rL@{}}
+\toprule
+\textbf{Carpeta} & \textbf{Tamaño} & \textbf{Contenido} \\
+\midrule
+\code{Characters} & 330 MB & Modelos y animaciones del paladín y del mutante \\
+\code{Objects} & 274 MB & Escenario de la arena y decoración \\
+\code{Textures} & 69 MB & Texturas \\
+\code{Mirror} & 35 MB & Librería de red \\
+\code{music} & 21 MB & Música y efectos de sonido \\
+\code{Menu} & 19 MB & Escena del menú, sus scripts, tipografías, ilustraciones y el arte generado \\
+\code{images} & 12 MB & Logos, iconos y captura de controles \\
+\code{Scenes} & 1,2 MB & Escenas de juego \\
+\code{Prefabs} & 0,8 MB & Caballero, Warrok y HUD \\
+\code{Scripts} & 0,3 MB & Código de juego, red y servicios \\
+\code{Editor} & 0,1 MB & Herramientas de compilación y de interfaz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Fuera de \code{Assets} están las Cloud Functions (\code{functions/}, en Node.js), la configuración de Firebase, la carpeta \code{builds/} con la compilación del servidor (versionada a propósito, porque es la fuente del despliegue), el \textit{workflow} de CI/CD (\code{.github/workflows/main.yml}) y los generadores de arte (\code{herramientas/}).
+
+\subsubsection{Escenas}
+
+\begin{table}[H]
+\centering
+\caption{Escenas del juego.}\label{tab:escenas}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}cL@{}}
+\toprule
+\textbf{Escena} & \textbf{Orden} & \textbf{Uso} \\
+\midrule
+\code{Scene_Begining} & 1 & Pantalla de inicio \\
+\code{OutdoorsScene} & 2 & Menú principal 3D por salas \\
+\code{scene1} & 3 & Modo Clásico \\
+\code{scene1 1} & 4 & Modo Personalizada y Asaltos \\
+\code{scene1 2} & 5 & Multijugador y servidor de juego \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El cliente y el servidor comparten la escena \code{scene1 2}: el mismo ejecutable se comporta como uno u otro según detecte si tiene interfaz gráfica (sección~\ref{sec:rol}).
+
+\subsubsection{Prefabs de los personajes}
+
+Los personajes se construyen por composición de componentes, el modelo propio de Unity (tabla~\ref{tab:prefabs}). Algunos componentes no están en el prefab: los añade el controlador en tiempo de ejecución si faltan, lo que evita tener que reconfigurar los prefabs y las escenas al incorporarlos.
+
+\begin{table}[H]
+\centering
+\caption{Componentes de los prefabs del caballero y del Warrok.}\label{tab:prefabs}
+\begin{tabularx}{\textwidth}{@{}Lcc@{}}
+\toprule
+\textbf{Componente} & \textbf{Caballero} & \textbf{Warrok} \\
+\midrule
+Animator con \textit{root motion} & sí & sí \\
+Rigidbody & sí & sí (cinemático en copias remotas) \\
+NetworkIdentity, NetworkAnimator & sí & sí \\
+NetworkTransformHybrid & servidor $\rightarrow$ clientes & cliente $\rightarrow$ servidor \\
+\code{HealthController} + \code{HealthSync} & sí & sí \\
+\code{Sounds} + \code{RestrictToCircleMovement} & sí & sí \\
+Barra de vida flotante & sí & sí \\
+\code{KnightController}, \code{online}, \code{TeamManager}, \code{NombreJugador} & sí & -- \\
+\code{CargaWarrok}, \code{CuracionVictoria}, \code{AnclajeAgachado} (añadidos en ejecución) & sí & -- \\
+\code{WarrokController}; \code{SinSubirseEncima} (añadido en ejecución) & -- & sí \\
+Partículas de fuego y explosión & -- & sí \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Estructura del código}\label{sec:codigo}
+
+El código propio suma \textbf{76 ficheros de C\# y 11\,785 líneas}: 72 ficheros y 8\,454 líneas se ejecutan en el juego y 4 ficheros y 3\,331 líneas son herramientas de editor. A ello se añaden 199 líneas de JavaScript en las Cloud Functions y 888 de Python en los generadores de arte. La evolución da una idea del crecimiento del proyecto en su último tramo: 38 ficheros y 3\,589 líneas a 19 de septiembre de 2026, 57 ficheros y 7\,257 líneas a 4 de octubre, y la cifra actual a 18 de octubre.
+
+Los scripts se organizan en cinco áreas con dependencias en un único sentido (figura~\ref{fig:capas}): la interfaz depende del juego y de los servicios; el juego, de la red y de los servicios; y ni la red ni los servicios conocen la interfaz. Las herramientas de editor no forman parte del juego compilado: generan la interfaz en las escenas. El apéndice~\ref{ap:scripts} incluye el catálogo completo de scripts con su responsabilidad.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  capa/.style={draw, rounded corners=4pt, fill=black!4, align=left, inner sep=6pt, font=\footnotesize, text width=#1},
+  titulo/.style={font=\small\bfseries}
+]
+\node[capa=12.4cm] (ui) at (0,3.3) {\textbf{Interfaz y menús}\\ \code{MenuPausa}, \code{Pergamino}, \code{InfoDePartida}, \code{ContadorEjercitos}, \code{VirtualJoystick}, \code{CameraFollow}, \code{CamaraEspectador}, \code{CartelesAlViento}, \code{PanelLogin}, \code{VistaPreviaPuntuacion}, \code{PanelContacto}, \code{AjustesAudio}\ldots};
+\node[capa=6.6cm] (juego) at (-2.9,0.4) {\textbf{Juego}\\ \code{KnightController}, \code{WarrokController}, \code{HealthController}, \code{BattlefieldController}, \code{FinDePartida}, \code{ModoAsaltos}, \code{ControlAsaltos}, \code{PartidaAsaltoGuardada}, \code{CargaWarrok}, \code{PuntuacionCalculator}\ldots};
+\node[capa=5.2cm] (red) at (3.6,0.4) {\textbf{Red (Mirror)}\\ \code{HealthSync}, \code{TeamManager}, \code{online}, \code{NombreJugador}, \code{SelectBuildType}, \code{ServerBootstrap}};
+\node[capa=12.4cm] (serv) at (0,-2.4) {\textbf{Servicios en la nube (Firebase por REST)}\\ \code{AuthService}, \code{MarcaGlobalService}, \code{RecordAsaltosService}, \code{ContactoManager}, \code{FirebaseConfig}, \code{CoroutineRunner}};
+\node[capa=12.4cm, fill=white, dashed] (editor) at (0,5.6) {\textbf{Herramientas (no se compilan en el juego)}\\ \code{RetoquesEsteticos}, \code{ExtraerAnimaciones}, \code{BuildScript} (C\#, editor de Unity) $\cdot$ \code{carteles.py}, \code{pergamino.py}, \code{hud_medieval.py} (Python)};
+
+\draw[flecha] (ui.south -| juego.north) -- (juego.north);
+\draw[flecha] (ui.east) -- ++(0.45,0) |- (serv.east);
+\draw[flecha] (juego.east) -- (red.west);
+\draw[flecha] (juego.south) -- (juego.south |- serv.north);
+\draw[flecha, dashed] (editor.south) -- node[etiqueta, right]{genera escenas y arte} (ui.north);
+\end{tikzpicture}
+\caption{Áreas del código y sentido de sus dependencias.}\label{fig:capas}
+\end{figure}
+
+\subsubsection{Patrones y principios de diseño}
+
+\paragraph{Composición de componentes.} Siguiendo el modelo de Unity, cada responsabilidad es un componente pequeño que se añade al objeto que la necesita. El caballero, por ejemplo, combina su controlador, la vida, su sincronización en red, el sonido, la carga, la curación y el anclaje al agacharse. Los componentes nuevos los añade el controlador en tiempo de ejecución si faltan:
+
+\begin{lstlisting}[language=CSharp, caption={Componentes que el caballero se añade a sí mismo (\texttt{KnightController.cs}).}]
+if (!GetComponent<AnclajeAgachado>()) gameObject.AddComponent<AnclajeAgachado>();
+if (!cargaWarrok) cargaWarrok = gameObject.AddComponent<CargaWarrok>();
+if (!GetComponent<CuracionVictoria>()) gameObject.AddComponent<CuracionVictoria>();
+\end{lstlisting}
+
+\paragraph{Eventos (patrón observador).} Los sucesos que interesan a varias clases se publican como eventos estáticos de C\#, de modo que quien los emite no conoce a sus suscriptores. \code{FinDePartida.Terminada} avisa del final de la partida a la puntuación y a los asaltos (figura~\ref{fig:fin-clases}); \code{AuthService.SesionCambiada} avisa de un inicio o cierre de sesión a la interfaz y a la tarjeta de puntuación; y \code{AjustesAudio.VolumenCambiado}, de un cambio de volumen a cada fuente de audio.
+
+\begin{lstlisting}[language=CSharp, caption={Suscripción al final de la partida (\texttt{DetectorVictoriaPersonalizada.cs}).}]
+void OnEnable() => FinDePartida.Terminada += AlTerminar;
+void OnDisable() => FinDePartida.Terminada -= AlTerminar;
+
+// Una sola vez por partida: FinDePartida solo la da por acabada una vez.
+void AlTerminar(bool ganada)
+{
+    if (!ganada) return;
+
+    float puntuacion = PuntuacionCalculator.Calcular(
+        batalla.numWarroksEnemies, batalla.numWarroksFriends, batalla.warrokPower);
+
+    if (MarcaPersonalizada.RegistrarSiMejora(puntuacion))
+        Debug.Log("Nueva marca personal en el modo personalizado: " + puntuacion);
+    MarcaGlobalService.SubirSiMejora(puntuacion, subida =>
+    {
+        if (subida) Debug.Log("Nueva marca global: " + puntuacion);
+    });
+
+    if (asaltos != null) asaltos.AsaltoGanado(puntuacion);
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  clase/.style={draw, fill=black!4, font=\footnotesize, align=center, minimum width=3.4cm, inner sep=4pt},
+  t/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center}
+]
+\node[clase] (menu) at (0,0) {\code{MenuPausa}};
+\node[clase] (fin) at (0,-2.2) {\code{FinDePartida}\\[2pt]\footnotesize\textit{event} \code{Terminada(bool)}};
+\node[clase] (det) at (-4.3,-4.6) {\code{DetectorVictoria-}\\\code{Personalizada}};
+\node[clase] (asal) at (0,-4.6) {\code{ControlAsaltos}};
+\node[clase] (perg) at (4.6,-2.2) {\code{Pergamino}};
+\node[clase] (punt) at (-4.3,-6.8) {\code{PuntuacionCalculator}\\\code{MarcaPersonalizada}\\\code{MarcaGlobalService}};
+\node[clase] (rec) at (0,-6.8) {\code{RecordAsaltos}\\\code{RecordAsaltosService}\\\code{ModoAsaltos}};
+
+\draw[flecha] (menu) -- node[t, right]{la añade (sin conexión)} (fin);
+\draw[flecha, dashed] (fin) -- node[t, sloped, above]{notifica} (det);
+\draw[flecha, dashed] (fin) -- node[t, right]{notifica} (asal);
+\draw[flecha] (det) -- node[t, above]{AsaltoGanado} (asal);
+\draw[flecha] (fin) -- node[t, above]{usa} (perg);
+\draw[flecha] (asal.east) -| node[t, pos=0.25, below]{usa} (perg.south);
+\draw[flecha] (menu.east) -| node[t, pos=0.25, above]{usa (información)} (perg.north);
+\draw[flecha] (det) -- (punt);
+\draw[flecha] (asal) -- (rec);
+\end{tikzpicture}
+\caption{Clases que intervienen en el final de una partida sin conexión. Las flechas discontinuas son notificaciones por evento.}\label{fig:fin-clases}
+\end{figure}
+
+\paragraph{Una única fuente de verdad.} Cuando varios sistemas necesitan el mismo dato, uno solo lo decide y los demás lo derivan. En red, solo viaja el equipo de cada jugador y cada cliente reconstruye a partir de él las listas de enemigos y los colores de las barras (sección~\ref{sec:equipos}); en el menú, \code{CameraRaycasterManager} decide qué cámara corresponde a cada sala; y el final de la partida lo decide solo \code{FinDePartida}. Varios errores de la fase de consolidación del modo en línea venían precisamente de tener dos o tres sistemas escribiendo el mismo dato (retos~6 y~15).
+
+\paragraph{Datos entre escenas.} La configuración elegida en el menú pasa a la escena de juego a través de una clase estática (\code{SceneData}). El modo Asaltos aprovecha este mecanismo para entregar la combinación de cada asalto como si se hubiera elegido en el menú, de modo que la escena de juego no distingue ambos casos.
+
+\paragraph{Ejecución de corrutinas desde clases estáticas.} Los servicios de Firebase son clases estáticas que necesitan corrutinas para esperar las peticiones HTTP. \code{CoroutineRunner} es un objeto persistente único (\textit{singleton}) que las ejecuta por ellos.
+
+\paragraph{Comentarios que explican el porqué.} El código documenta con comentarios las decisiones y los errores que motivaron cada solución, como muestra el método que calcula la distancia entre personajes de distinto tamaño:
+
+\begin{lstlisting}[language=CSharp, caption={Distancia entre personajes como si fueran del mismo tamaño (\texttt{HealthController.cs}).}, label={lst:distancia}]
+// Radio del cuerpo de un personaje de tamaño 1: el de la capsula del Warrok.
+// Crece con el tamaño (power), que es lo que escala a los Warroks.
+public const float RadioBase = 0.5f;
+
+// Distancia a otro personaje como si los dos fueran del mismo tamaño: se le
+// quita lo que el otro es mas grande (o se le suma lo que es mas pequeño).
+// Las distancias de los ataques y de la IA estan pensadas entre iguales, y
+// entre centros: un Warrok pequeño no llegaba nunca a pegar a uno grande,
+// porque sus cuerpos chocaban antes de que los centros estuvieran tan cerca.
+// Antes solo se compensaba en el daño y solo con rivales mas grandes. Entre
+// iguales (el caballero y un Warrok normal, power 1) es la de siempre.
+public float DistanciaComoIguales(Transform otro)
+{
+    var salud = otro != null ? otro.GetComponent<HealthController>() : null;
+    float suPower = salud != null ? salud.power : power;
+    return Vector3.Distance(transform.position, otro.position) - RadioBase * (suPower - power);
+}
+\end{lstlisting}
+
+\subsubsection{Componentes principales}
+
+\begin{table}[H]
+\centering
+\caption{Scripts de mayor tamaño y su responsabilidad.}\label{tab:scripts-principales}
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}rL@{}}
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\code{RetoquesEsteticos} & 3\,148 & Herramienta de editor que genera la interfaz \\
+\code{KnightController} & 772 & Entrada unificada, movimiento, acciones, invocación de Warroks y reparto de enemigos a los invocados \\
+\code{HealthController} & 745 & Vida, daño, bloqueo, reacciones, muerte, victoria, resurrección y barra de vida \\
+\code{Pergamino} & 307 & Pergaminos del HUD: animación, escalado y pergaminos de datos \\
+\code{AuthService} & 289 & Registro, inicio de sesión, sesión persistente, renovación del token y recuperación de contraseña \\
+\code{ControlAsaltos} & 287 & Marcador, récord, flecha de siguiente asalto y guardado de los asaltos \\
+\code{WarrokController} & 264 & Inteligencia artificial del Warrok y envío explícito de su estado de animación \\
+\code{CuracionVictoria} & 246 & Destello, curación, sonido y parpadeo durante la celebración \\
+\code{PanelLogin} & 226 & Tarjeta de cuenta: inicio de sesión, registro y recuperación \\
+\code{Sounds} & 225 & Efectos de sonido del combate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cámara}
+
+La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo; con el stick derecho del mando se orienta, y vuelve sola a la espalda del personaje al soltarlo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
+
+\clearpage

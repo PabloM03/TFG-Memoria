@@ -1,0 +1,113 @@
+% =====================================================================
+%  12. Infraestructura y despliegue
+% =====================================================================
+\section{Infraestructura y despliegue}\label{sec:infraestructura}
+
+El modo multijugador necesita un servidor accesible desde Internet de forma continua. Esta sección describe la máquina de producción, su red, el despliegue automático desde el repositorio, la generación de las compilaciones y el control de versiones.
+
+\subsection{Servidor de producción}
+
+El servidor de juego corre en una máquina virtual de la capa gratuita de Oracle Cloud Infrastructure~\cite{oracle_free} (tabla~\ref{tab:servidor}). Se ejecuta como un servicio de \code{systemd} con reinicio automático, de modo que vuelve a arrancar si el proceso termina y tras reiniciar la máquina, sin necesidad de un script de vigilancia propio.
+
+\begin{table}[H]
+\centering
+\caption{Servidor de producción.}\label{tab:servidor}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Valor} \\
+\midrule
+Proveedor & Oracle Cloud Infrastructure, capa gratuita \\
+Región & Canada Southeast (Montreal) \\
+Sistema operativo & Ubuntu Linux \\
+Memoria & 1 GB (952 MB útiles) y 2 GB de \textit{swap} \\
+Servicio & \code{tekencombat.service} (\code{systemd}, \code{Restart=always}) \\
+Ejecución & \code{TekenCombat2.x86_64 -batchmode -nographics -port 7777} \\
+Registro & \code{server.log}, que se vacía en cada despliegue \\
+Consumo en reposo & $\approx$ 1,5 \% de CPU \\
+Acceso & SSH con clave \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sin \textit{swap}, la máquina llegó a bloquearse durante un despliegue: copiaba 35~MB mientras el proceso del servidor ocupaba unos 250~MB de los 952 disponibles. Se resolvió añadiendo 2~GB de \textit{swap} y parando el servicio antes de copiar (reto~3).
+
+\subsection{Red y cortafuegos}
+
+El tráfico atraviesa \textbf{dos cortafuegos}: la lista de seguridad de la red virtual de Oracle y \code{iptables} dentro de la máquina. Ambos deben abrir el puerto 7777/TCP, y la regla de \code{iptables} se hace persistente para que sobreviva a los reinicios. Que la consola de Oracle permitiera el puerto pero \code{iptables} no fue la causa de que ningún cliente pudiera conectar tras un reinicio (reto~2).
+
+\subsection{Integración y despliegue continuos}
+
+El \textit{workflow} \enquote{Deploy Linux Server Build} de GitHub Actions~\cite{github_actions} despliega el servidor automáticamente. Se dispara con cada \textit{push} a la rama principal que cambie la carpeta \code{builds/}, o manualmente, y ejecuta cuatro pasos (figura~\ref{fig:cicd}):
+\begin{enumerate}
+  \item obtiene el repositorio;
+  \item para el servicio por SSH, lo que libera memoria y evita sobrescribir los ficheros de un proceso vivo;
+  \item copia por SCP el contenido de \code{builds/} a la máquina, excluyendo registros y símbolos de depuración;
+  \item da permisos de ejecución, vacía el registro, recarga \code{systemd}, reinicia el servicio y muestra su estado.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=0.55cm]
+\node[caja, text width=2.2cm] (dev) {Compilación local del servidor};
+\node[caja, text width=2.1cm, right=of dev] (push) {\textit{push} a \texttt{main} con cambios en \texttt{builds/}};
+\node[caja, text width=1.9cm, right=of push] (stop) {SSH: parar el servicio};
+\node[caja, text width=1.9cm, right=of stop] (scp) {SCP: copiar \texttt{builds/}};
+\node[caja, text width=2.2cm, right=of scp] (start) {SSH: permisos, vaciar registro y reiniciar};
+\begin{scope}[on background layer]
+\node[grupo, fit=(stop)(start), label={[font=\footnotesize]above:GitHub Actions}] {};
+\end{scope}
+\draw[flecha] (dev) -- (push);
+\draw[flecha] (push) -- (stop);
+\draw[flecha] (stop) -- (scp);
+\draw[flecha] (scp) -- (start);
+\end{tikzpicture}
+\caption{\textit{Pipeline} de despliegue del servidor de juego.}\label{fig:cicd}
+\end{figure}
+
+Las credenciales (dirección, usuario y clave SSH) son secretos del repositorio y nunca aparecen en el código. El listado~\ref{lst:workflow} muestra el disparador y el paso que para el servicio.
+
+\begin{lstlisting}[caption={Extracto del \textit{workflow} de despliegue (\texttt{.github/workflows/main.yml}).}, label={lst:workflow}]
+name: Deploy Linux Server Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'builds/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      # La VM tiene 952 MB. Subir el build (~35 MB) mientras el servidor sigue
+      # corriendo y ocupando ~250 MB la deja sin margen. Pararlo antes libera
+      # esa memoria y evita sobrescribir ficheros de un proceso vivo.
+      - name: Stop Unity service before upload
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: sudo systemctl stop tekencombat.service || true
+\end{lstlisting}
+
+\paragraph{Evolución.} Los primeros intentos, en mayo y junio de 2025, compilaban Unity dentro de GitHub Actions con una licencia activada en la máquina de integración, lo que requirió decenas de iteraciones. El primer servidor era Windows, con un script de despliegue en PowerShell. En septiembre de 2025 el proceso se simplificó: compilación en local, servidor Linux con \code{systemd} y un \textit{pipeline} que solo copia y reinicia. En abril de 2026 el despliegue pasó a dispararse solo con cambios en \code{builds/}.
+
+\subsection{Generación de compilaciones}
+
+\begin{itemize}
+  \item \textbf{Servidor}: Linux x86-64 sin interfaz, generado desde el menú de editor \enquote{Build $\rightarrow$ Server Build} y guardado en \code{builds/}. Puede incluir todas las escenas, porque \code{ServerBootstrap} salta directamente a la arena multijugador.
+  \item \textbf{Cliente Android}: APK para ARM64 con todas las escenas, de unos 136~MB, firmado por ahora con la clave de depuración. Google Play exigirá una clave propia y el formato \textit{Android App Bundle}~\cite{android_aab}.
+  \item \textbf{Cliente Windows}: ejecutable de escritorio generado desde el editor.
+\end{itemize}
+
+\subsection{Control de versiones}
+
+El código está en un repositorio privado de GitHub con una única rama de desarrollo, \code{main}, a la que se suma una rama de documentación para el material de esta memoria. El \code{.gitignore} excluye las carpetas que Unity regenera (\code{Library}, \code{Temp}, \code{Obj}, \code{Logs}), los proyectos del IDE, los APK y AAB y las dependencias de Node.js, mientras que \code{builds/} se versiona a propósito, porque es la fuente del despliegue y deja constancia de qué versión corre en producción. Un fichero \code{.gitattributes} normaliza los finales de línea. Como contrapartida, el historial ocupa unos 1,1~GB por las compilaciones versionadas. El historial completo (183 commits entre mayo de 2025 y octubre de 2026) se resume en el apéndice~\ref{ap:historial}.
+
+\clearpage

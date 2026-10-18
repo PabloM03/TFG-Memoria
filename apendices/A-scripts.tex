@@ -1,0 +1,168 @@
+% Generado a partir del dossier del proyecto (sección 7.4). Cifras a 18/10/2026.
+\section{Catálogo de scripts}\label{ap:scripts}
+
+Este apéndice recoge los scripts propios del proyecto agrupados por área, con su número de líneas a 18 de octubre de 2026 y su responsabilidad. Las herramientas de editor y el código heredado sin uso se indican al final.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}r>{\raggedright\arraybackslash}X@{}}
+\caption{Scripts: Combate y juego.}\label{tab:scripts-1}\\
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{KnightController} & 772 & Control del caballero: entrada unificada (teclado, mando, táctil), movimiento, acciones, invocación de Warroks (con la carga) y reparto de enemigos a los lanzados; bloqueo del giro con escudo y en espadazos \\
+\code{HealthController} & 745 & Vida, daño (con distancia según el tamaño), bloqueo, reacciones, muerte (cadáver al suelo ignorando personajes; último fotograma de la muerte para quien entra tarde), victoria, resurrección y barra de vida; decide quién dispara las animaciones \\
+\code{WarrokController} & 264 & IA del Warrok (distancias según el tamaño) y envío explícito de su estado de animación \\
+\code{Sounds} & 225 & Efectos de sonido del combate \\
+\code{BattlefieldController} & 152 & Montaje de la batalla sin conexión (bandos, generación y escalado de Warroks); expone \code{Aliados} y \code{Enemigos} \\
+\code{RestrictToCircleMovement} & 23 & Limita el movimiento al círculo de la arena \\
+\code{DetectorVictoriaPersonalizada} & 49 & Puntúa la victoria de Personalizada cuando \code{FinDePartida} la da por ganada; en los asaltos avisa a \code{ControlAsaltos} \\
+\code{PuntuacionCalculator} & 13 & Fórmula de puntuación (sin el término del tiempo desde el 11/10) \\
+\code{ContadorEjercitos} & 60 & HUD de aliados/enemigos vivos con barras \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}r>{\raggedright\arraybackslash}X@{}}
+\caption{Scripts: Red (Mirror).}\label{tab:scripts-2}\\
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{online} & 207 & Configura el caballero según sea local o remoto (control, cámara, root motion) \\
+\code{TeamManager} & 144 & Asignación de equipos y reconstrucción local de listas de enemigos y colores; \code{AliadosLocales()} \\
+\code{HealthSync} & 101 & Autoridad y replicación de la vida (caballeros y Warroks) \\
+\code{SelectBuildType} & 94 & Arranca como servidor o cliente según el entorno de ejecución \\
+\code{ServerBootstrap} & 26 & Arranque del servidor headless: escena de juego y límite de 30 fps \\
+\code{MirrorIdentityErrorCatcher} & 37 & Filtra un error concreto de Mirror en consola \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}r>{\raggedright\arraybackslash}X@{}}
+\caption{Scripts: Servicios en la nube (Firebase, por REST).}\label{tab:scripts-3}\\
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{AuthService} & 289 & Login, registro (con nombre de usuario), sesión persistente, renovación automática del token, recuperación de contraseña; al cerrar sesión borra marca, récord y asalto guardado \\
+\code{MarcaGlobalService} & 186 & Marca propia y ranking global en Firestore (con el nombre de usuario) \\
+\code{ContactoManager} & 57 & Envío del formulario de contacto a la Cloud Function \\
+\code{FirebaseConfig} & 42 & Claves del proyecto y URLs de las funciones \\
+\code{CoroutineRunner} & 27 & Ejecuta corrutinas desde clases estáticas (singleton persistente) \\
+\code{MarcaPersonalizada} & 32 & Mejor marca local en PlayerPrefs \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}r>{\raggedright\arraybackslash}X@{}}
+\caption{Scripts: Cámara, interfaz y audio.}\label{tab:scripts-4}\\
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{CameraFollow} & 164 & Cámara en tercera persona con retorno automático, cambio de objetivo y vista amplia según la fuerza \\
+\code{CamaraEspectador} & 178 & Relevo de la cámara al siguiente aliado vivo (3 modos), \enquote{Visionando a} y si se está viendo a un aliado vivo \\
+\code{MenuPausa} & 167 & Menú del engranaje: pausa sin conexión / salida en línea; pergamino de información; lleva los dibujos y la fuente del HUD medieval \\
+\code{UIRuntimeFixer} & 89 & Corrige en ejecución configuraciones de UI que bloquean la entrada \\
+\code{WhiteToAlphaIcon} & 206 & Vuelve transparente el fondo blanco de los iconos \\
+\code{VirtualJoystick} & 203 & Joystick táctil flotante \\
+\code{ButtonBindings} & 45 & Referencias centralizadas a los botones táctiles \\
+\code{BindLookAtToMainCamera} & 62 & Orienta el Canvas de las barras de vida (y los nombres) hacia la cámara local \\
+\code{AjustesAudio} & 30 & Volúmenes por canal en PlayerPrefs \\
+\code{VolumenAjustable} & 32 & Aplica el volumen del canal a cada AudioSource \\
+\code{UIButtonHold} & 19 & Botones mantenidos \\
+\code{light} & 13 & Rotación de luces decorativas \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}r>{\raggedright\arraybackslash}X@{}}
+\caption{Scripts: Menú.}\label{tab:scripts-5}\\
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{PanelLogin} & 226 & Tarjeta Cuenta: login/registro (con nombre de usuario), recuperación con código, estado conectado \\
+\code{PantallaInicio} & 166 & Secuencia de la pantalla de inicio \\
+\code{VistaPreviaPuntuacion} & 178 & Tarjeta de puntuación: estimada, marca personal y global, récord de asaltos propio y global, sincronización automática \\
+\code{VolumeControl} & 62 & Deslizadores de volumen con porcentaje y muestra \\
+\code{PanelContacto} & 50 & Formulario de contacto \\
+CambioDeCamaras / cambioCamara & 44 / 36 & Navegación entre cámaras (el segundo, componente heredado sin uso real) \\
+\code{SceneChanger} & 39 & Cambios de escena y salida en línea con desconexión \\
+\code{PanelInstrucciones} & 38 & Pestañas de instrucciones \\
+\code{SliderValueToText} & 35 & Cifra de los deslizadores (enteros sin decimales, la fuerza con dos) \\
+SaveData / SaveData1 & 34 / 21 & Guardan la configuración antes de cargar la partida \\
+\code{EstablecerModo} & 15 & Botones del menú multijugador $\rightarrow$ arena en línea \\
+\code{SceneData} & 7 & Datos compartidos entre escenas (aliados, enemigos, nivel, caballero) \\
+ClickToChangeScene / DisconnectClient / Exit & 12 / 11 / 7 & Utilidades \\
+\end{xltabular}
+\endgroup
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{4.6cm}r>{\raggedright\arraybackslash}X@{}}
+\caption{Scripts: Añadidos en octubre de 2026.}\label{tab:scripts-6}\\
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{ModoAsaltos} & 196 & Modo Asaltos: generación de la combinación de cada asalto, progreso guardado, empezar / continuar / siguiente \\
+\code{ControlAsaltos} & 287 & Lo que solo pasa en un asalto: marcador-pergamino, récord, flecha de siguiente, guardado al salir, gasto del guardado al cargar y guardado automático \\
+\code{PartidaAsaltoGuardada} & 168 & Guarda y restaura la batalla de un asalto a medias (posición, rotación y vida de cada personaje, carga, Warroks lanzados) \\
+RecordAsaltos / RecordAsaltosService & 30 / 125 & Récord de asaltos en el dispositivo / en la cuenta y global (Firestore) \\
+\code{FinDePartida} & 179 & Decide el final de las partidas sin conexión (victoria / derrota), sonido, latido del engranaje y pergamino \\
+\code{Pergamino} & 307 & Pergamino del HUD: hoja entre dos rodillos, caída con rebote, apertura y cierre, escalado por densidad de pantalla, pergaminos de datos \\
+\code{InfoDePartida} & 82 & Texto del pergamino del menú de pausa según el modo \\
+\code{CargaWarrok} & 128 & Carga para invocar Warroks y barra del HUD \\
+\code{CuracionVictoria} & 246 & Brillo, curación, sonido y parpadeo durante la celebración del caballero \\
+\code{NombreJugador} & 100 & Nombre de usuario sincronizado y mostrado sobre el caballero en en línea \\
+\code{AnclajeAgachado} & 98 & Inmoviliza al caballero agachado \\
+\code{SinSubirseEncima} & 63 & Aparta a un Warrok que se queda de pie encima de otro personaje \\
+\code{IconosAsaltos} & 105 & Iconos dibujados por código del modo Asaltos \\
+CartelesAlViento (menú) & 171 & Columnas de carteles colgados que se mecen con el viento \\
+BotonModoAsaltos (menú) & 87 & Botón \enquote{Modo Asalto} del menú de Personalizada \\
+GraficoInvisible / ZonaToqueJoystick & 11 / 15 & Zona táctil invisible del joystick flotante \\
+\end{xltabular}
+\endgroup
+
+\paragraph{Herramientas de editor.} \code{RetoquesEsteticos} (3\,148 líneas, sección~\ref{sec:editor}), \code{ExtraerAnimaciones} (117), \code{BuildAndroidClient} (44, compilación del APK, desactualizado) y \code{BuildScript} (22, menú \enquote{Build $\rightarrow$ Server Build}).
+
+\paragraph{Código heredado sin uso activo.} \code{KnightController2} (222 líneas), \code{KnightManager} (34), \code{ActivateClient} (28) y \code{UIPointerLogger} (31, depuración).
+
+\clearpage

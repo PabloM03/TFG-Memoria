@@ -1,0 +1,51 @@
+% =====================================================================
+%  7. Animaciones y sonido
+% =====================================================================
+\section{Animaciones y sonido}\label{sec:animacion}
+
+La calidad de la experiencia de juego depende en gran medida de cómo se representan visual y sonoramente las acciones del jugador. En \juego{} las animaciones no son solo decoración: mueven a los personajes y marcan el instante en que ocurre cada golpe. Esta sección describe el sistema de animación y el apartado sonoro.
+
+\subsection{Sistema de animación}
+
+Cada personaje tiene su controlador de animación de Unity (\code{knight.controller} y \code{Warrok.controller}), que define sus estados (reposo, desplazamiento, ataques, patada, defensa, esquivas, salto, reacciones, muertes y celebración) y las transiciones entre ellos. El controlador del caballero tiene dos capas, y algunos estados, como las muertes, tienen varias variantes según la orientación del personaje.
+
+Ambos personajes se mueven por \textbf{\textit{root motion}}~\cite{unity_rootmotion}: el desplazamiento sale de la propia animación y no de una velocidad calculada por código. Así, los pies no patinan sobre el suelo y cada ataque avanza exactamente lo que muestra su animación. El código se limita a activar ataques, reacciones y muertes mediante parámetros, y la lógica se sincroniza con las animaciones mediante \textbf{\textit{Animation Events}}~\cite{unity_animevents}, llamadas a métodos desde un fotograma concreto de un clip (tabla~\ref{tab:eventos}).
+
+\begin{table}[H]
+\centering
+\caption{\textit{Animation Events} usados en el proyecto.}\label{tab:eventos}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}cL@{}}
+\toprule
+\textbf{Evento} & \textbf{Clips} & \textbf{Efecto} \\
+\midrule
+\code{ControllerLayer} & 23 & Desactiva capas de animación al morir \\
+\code{ApplyAttack} & 14 & Aplica el golpe en el fotograma del impacto \\
+\code{finish} & 4 & Congela el controlador al terminar la muerte \\
+\code{deathAnimationUpdate} & 4 & Marca el avance de la animación de muerte \\
+\code{ActivateShield} / \code{shieldActivate} & 3 / 2 & Escudo temporal / activación del escudo \\
+\code{RoarSound} & 2 & Rugido del Warrok \\
+\code{StartRotationLogic} & 1 & Activa la IA del Warrok al acabar su entrada \\
+\code{particleSystem} / \code{FireAttack} & 1 / 1 & Explosión y fuego \\
+\code{FireSound} / \code{ExplosionSound} & 1 / 1 & Sonidos de esos efectos \\
+\code{ResetWin} & 1 & Limpia la celebración \\
+\code{BrilloEspada}, \code{CurarVictoria}, \code{SonidoCuracion}, \code{ParpadeoVida} & 1 & Celebración del caballero: destello, curación, latido y parpadeo de la barra \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las acciones del caballero usan \textbf{booleanos activos durante 0,1~s} (\code{TriggerBool}) en lugar de \textit{triggers}: el componente de red \code{NetworkAnimator} replica los booleanos de forma automática, mientras que los \textit{triggers} necesitan un tratamiento específico (sección~\ref{sec:sync-animaciones}). Las reacciones y las muertes, que sí usan \textit{triggers}, se disparan solo desde la máquina con autoridad y se replican con \code{NetworkAnimator.SetTrigger}.
+
+\subsubsection{Animaciones editables}
+
+Las animaciones que vienen dentro de un \code{.fbx} de Mixamo son de solo lectura en Unity, lo que impide añadirles eventos o ajustarlas. La herramienta de editor propia \code{ExtraerAnimaciones} (117 líneas) saca una copia editable (\code{.anim}) de cada clip, conservando sus eventos, el bucle y el \textit{root motion}, y hace que los controladores pasen a usar la copia.
+
+\subsection{Sonido}
+
+\code{Sounds} centraliza los efectos sonoros del combate: ataques por tipo, golpes recibidos, bloqueos, rugidos, fuego, explosiones, patadas y muertes. El tipo de sonido de cada ataque es uno de los cuatro parámetros de su evento \code{ApplyAttack}, de modo que cada golpe suena acorde con lo que se ve. Los efectos proceden de Freesound~\cite{freesound}, de autores como mickfire, christopherderp o johandeecke, y la música es épica orquestal.
+% PENDIENTE (autor): procedencia y licencia de la música de fondo.
+
+El audio se organiza en dos canales independientes, \textbf{Música} (menús y partidas) y \textbf{Efectos} (botones, golpes y sonidos del combate), cuyo volumen ajusta el jugador desde Opciones (\code{AjustesAudio}). Los volúmenes se guardan en \code{PlayerPrefs} de forma explícita, porque en Android el sistema puede cerrar la aplicación sin avisar. Cada \code{AudioSource} de las escenas y los prefabs lleva el componente \code{VolumenAjustable}, que escala su volumen base por el de su canal: las fuentes en bucle con reproducción automática se consideran música y el resto, efectos. Al soltar el deslizador de efectos suena una muestra, y los clics de los botones suenan aunque el juego esté en pausa.
+
+Durante la pausa sin conexión se detiene el audio del combate, mientras que la música y los clics siguen sonando. Al terminar una partida sin conexión suena una explosión que acompaña al pergamino de \enquote{Victoria} o \enquote{Derrota} (sección~\ref{sec:fin-partida}).
+
+\clearpage

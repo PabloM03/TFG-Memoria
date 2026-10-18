@@ -1,0 +1,97 @@
+% =====================================================================
+%  16. Conclusiones
+% =====================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+
+\subsection{Cumplimiento de los objetivos}
+
+La realización de \juego{} ha permitido integrar conocimientos de muy diversas áreas de la Ingeniería Informática en un producto funcional. De los dieciséis objetivos de la tabla~\ref{tab:objetivos}, quince se han cumplido; el único pendiente es la publicación en Google Play (O5), que exige trámites y requisitos ajenos al desarrollo y se aborda como trabajo futuro.
+
+\begin{itemize}
+  \item \textbf{Juego multiplataforma} (O1): el juego funciona en Android y en Windows, con controles táctiles propios, teclado y mando combinables.
+  \item \textbf{Modos contra la IA con dificultad configurable} (O2): los modos Clásico y Personalizada, completados con el modo Asaltos y su progresión, ofrecen desde un duelo equilibrado hasta batallas de hasta 20 contra 20 con criaturas de distintos tamaños.
+  \item \textbf{Multijugador en un servidor propio} (O3 y O4): el modo en línea está en producción en un servidor dedicado de Oracle Cloud, con despliegue automático desde el repositorio y un consumo en reposo de alrededor del 1,5~\% de CPU.
+  \item \textbf{Objetivos añadidos} (O6 a O16): cuentas de usuario, puntuación y récords en tres niveles, contacto, recuperación de contraseña, nombres de usuario, invocación de varios Warroks, estética medieval legible en móvil y pantalla de fin de partida.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Estado del proyecto a 18 de octubre de 2026.}\label{tab:metricas}
+\begin{tabularx}{\textwidth}{@{}P{5cm}L@{}}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Versión del juego & 0.3.0 \\
+Historial & 183 commits (mayo de 2025 -- octubre de 2026) \\
+Código propio en C\# & 76 ficheros y 11\,785 líneas (8\,454 de juego y 3\,331 de editor) \\
+Funciones en la nube & 1 fichero de JavaScript, 199 líneas, 3 funciones \\
+Generadores de arte & 3 scripts de Python, 888 líneas, 20 imágenes generadas \\
+Escenas en uso & 5 (inicio, menú y tres de juego) \\
+Personajes & 2 (caballero y Warrok) \\
+Modos de juego & 3, más la variante Asaltos \\
+Conexiones simultáneas & Hasta 20 \\
+Servidor de juego & En producción, con despliegue automático \\
+Servicios en la nube & En producción (Authentication, Firestore y 3 funciones) \\
+Tamaño del APK & $\approx$ 136 MB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Más allá de las funcionalidades, el proyecto ha supuesto enfrentarse a problemas reales de ingeniería: sistemas distribuidos con latencia y autoridad (sección~\ref{sec:red}), seguridad de cuentas y datos (sección~\ref{sec:firebase}), operación de un servicio en producción con recursos muy limitados (sección~\ref{sec:infraestructura}) y diseño de interfaces para pantallas muy distintas (sección~\ref{sec:interfaz}). Muchas de las decisiones más valiosas consistieron en simplificar: descartar un gestor de partidas que no aportaba valor proporcional a su complejidad, dejar de compilar en la integración continua, usar Firebase por REST en lugar de su SDK nativo o derivar en cada cliente los datos en lugar de replicarlos.
+
+\subsection{Limitaciones}\label{sec:limitaciones}
+
+\begin{xltabular}{\textwidth}{@{}P{3.8cm}LP{1.9cm}@{}}
+\caption{Limitaciones conocidas y deuda técnica.}\label{tab:limitaciones}\\
+\toprule
+\textbf{Aspecto} & \textbf{Descripción} & \textbf{Tipo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Aspecto} & \textbf{Descripción} & \textbf{Tipo} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Autoridad de cliente & Un cliente modificado podría falsear la vida o el daño de sus personajes. & Asumida \\
+Marca global falseable & Es el cliente quien envía la puntuación a Firestore. & Asumida \\
+Latencia & Los personajes ajenos se ven con unos milisegundos de retraso, y la IA apunta a la posición interpolada. & Asumida \\
+Sin comprobación de versión & Un cliente desactualizado se queda enganchado al conectar, sin explicación. & Pendiente \\
+Controlador de batalla en línea & La escena en línea incluye el controlador de las batallas sin conexión, que lee la última configuración personalizada y puede crear Warroks locales inertes. & Mejora \\
+Sentido de sincronización & El caballero se sincroniza del servidor a los clientes y el Warrok, del cliente al servidor. & Mejora \\
+Dirección del servidor fija & La dirección IP está escrita en la configuración de red; convendría reservarla o usar un dominio. & Mejora \\
+Entrega de correo & Desde una cuenta de Gmail, algunos proveedores pueden marcar los correos como correo no deseado. & Asumida \\
+Sincronización sin conexión & La marca conseguida sin red se sube en la siguiente sincronización, no al volver la conexión. & Asumida \\
+Asaltos y cierres bruscos & Si el juego se cierra de golpe a mitad de un asalto, se vuelve al primero. & Asumida \\
+Guardado de asaltos local & La partida a medias no viaja con la cuenta; solo el récord. & Asumida \\
+HUD en píxeles fijos & Solo los pergaminos y la flecha se escalan en móvil. & Mejora \\
+Sin pruebas automatizadas & Todas las pruebas son manuales (sección~\ref{sec:pruebas-auto}). & Pendiente \\
+Elementos heredados & Escenas, componentes y controladores de etapas anteriores sin uso. & Limpieza \\
+Identidad de la aplicación & Identificador de la plantilla de Unity y firma de depuración. & Pendiente \\
+Tamaño del repositorio & Unos 1,1~GB por las compilaciones versionadas. & Asumida \\
+\end{xltabular}
+
+\subsection{Trabajo futuro}\label{sec:futuro}
+
+\paragraph{Publicación en Google Play.} Es el siguiente objetivo del proyecto. Requiere firmar la aplicación con una clave propia, fijar su identificador definitivo, generarla en formato \textit{Android App Bundle}~\cite{android_aab}, cumplir el nivel de API de destino exigido por la tienda y, probablemente, actualizar Unity a la última versión 6000.0. La ficha de la tienda necesita descripción, capturas, icono adaptativo, gráfico promocional y una política de privacidad, obligatoria ahora que el juego gestiona cuentas y correos, además de la clasificación de contenido y el formulario de seguridad de los datos. Con una cuenta de desarrollador personal, la tienda exige además una prueba cerrada con al menos doce probadores durante catorce días antes de la publicación~\cite{play_testers}; una cuenta de organización, a nombre de Montero SL, evitaría ese requisito.
+
+\paragraph{Otras líneas.}
+\begin{itemize}
+  \item Pruebas automatizadas con el \textit{Unity Test Framework}, integradas en el \textit{pipeline} (sección~\ref{sec:pruebas-auto}).
+  \item Comprobación de versión al conectar: enviar la versión del cliente y, si no coincide con la del servidor, pedir que se actualice con un enlace a la tienda.
+  \item Validación de las puntuaciones en el servidor o un servidor autoritativo, para eliminar las limitaciones de seguridad asumidas.
+  \item Servicio de correo transaccional con dominio propio.
+  \item Reintento automático de la subida de la marca al recuperar la conexión, y guardado de la partida de asaltos en la cuenta.
+  \item Escalado de todo el HUD según la densidad de la pantalla.
+  \item Inicio de sesión con Google y versión para iOS.
+  \item Más personajes jugables, nuevas arenas y un modo historia que desarrolle el universo de Valdren.
+  \item Limpieza de los elementos heredados.
+\end{itemize}
+
+\subsection{Valoración personal}
+
+% PENDIENTE (autor): valoración personal del proyecto (qué ha aprendido, qué
+% haría distinto, qué competencias del grado ha aplicado). Debe escribirla el autor.
+\juego{} representa un trabajo que aúna creatividad, técnica y rigor de ingeniería. Su desarrollo ha supuesto un reto integral que ha exigido poner en práctica gran parte de las competencias del grado, desde la programación y el diseño de algoritmos hasta los sistemas distribuidos, la seguridad, la gestión de proyectos y la documentación formal, y sienta una base sólida para continuar el proyecto hacia su publicación.
+
+\clearpage

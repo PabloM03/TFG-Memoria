@@ -1,0 +1,68 @@
+% =====================================================================
+%  15. Retos técnicos y decisiones de diseño
+% =====================================================================
+\section{Retos técnicos y decisiones de diseño}\label{sec:retos}
+
+A lo largo del desarrollo se resolvieron 57 retos técnicos, recogidos en el apéndice~\ref{ap:retos} con su problema, su causa y su solución. Esta sección comenta los más representativos, agrupados por área, y resume las decisiones de diseño que han dado forma al proyecto.
+
+\subsection{Retos más significativos}
+
+\paragraph{Coherencia de la vida en red (retos 6--8).} Al principio, la vida de un mismo personaje era distinta en cada pantalla: todas las máquinas aplicaban el daño del golpe que veían, cada una con su propio retraso, y había además dos sistemas de sincronización en paralelo. Se estableció una única autoridad sobre la vida, el dueño del receptor, y un solo canal por eventos (sección~\ref{sec:red}). Dos defectos derivados confirmaron lo delicado de esta parte: un golpe final dejaba la vida en negativo, valor que los receptores confundían con \enquote{sin dato}, y los personajes muertos no lo estaban para quien entraba tarde porque el valor replicado llegaba antes de la inicialización. Se resolvieron saturando la vida en 0 y aplicando el último valor al inicializar.
+
+\paragraph{Animaciones distintas en cada pantalla (retos 11--13).} Mirror no replica los \textit{triggers} del controlador de animación, por lo que las reacciones y las muertes eran invisibles para los demás; el Warrok sorteaba su ataque en cada fotograma, y el \textit{root motion} y la física movían las copias remotas a la vez que la red. Las soluciones fueron enviar los \textit{triggers} explícitamente, sortear el ataque solo al volver al reposo y anunciar el estado de animación, y desactivar el \textit{root motion} y la física en las copias remotas.
+
+\paragraph{Un servidor que arrancaba como cliente y no aceptaba conexiones (retos 1--4).} El rol dependía de una casilla de la escena, y además el puerto estaba cerrado en el cortafuegos interno de la máquina, aunque abierto en la consola de Oracle. Una vez en marcha, el servidor consumía un núcleo entero con la arena vacía, y la máquina se bloqueaba durante los despliegues por falta de memoria. Cada problema llevó a una mejora permanente: detección automática del rol, regla persistente de \code{iptables}, límite de 30 fotogramas por segundo (del 103~\% al 1,5~\% de CPU) y \textit{swap} con parada del servicio antes de copiar.
+
+\paragraph{Errores ocultos por mensajes genéricos (retos 27 y 30).} El inicio de sesión fallaba con un \enquote{No se pudo conectar} que ocultaba que el proveedor de correo y contraseña no estaba activado. Más tarde, tras actualizar dependencias, el código de recuperación dejó de llegar porque la nueva versión de \code{firebase-admin} había eliminado la API antigua, y un \code{catch} genérico lo disfrazaba de \enquote{sesión no válida}. En ambos casos la solución pasó por registrar los errores no reconocidos, una práctica que se mantuvo en todo el proyecto.
+
+\paragraph{Abandonar un asalto para no perderlo (reto 44).} La partida guardada seguía en el dispositivo mientras se jugaba, de modo que cerrar el juego a punto de perder permitía volver al estado anterior. La solución, inspirada en los juegos de tipo \textit{roguelike}, fue gastar el guardado al cargarlo y reescribirlo solo con el estado del momento (sección~\ref{sec:asaltos}).
+
+\paragraph{Warroks pequeños que nunca atacaban a los grandes (reto 45).} La distancia de ataque se medía entre centros y era proporcional al tamaño del atacante, así que los cuerpos chocaban antes de alcanzarla. La distancia \enquote{como iguales} (ecuación~\eqref{eq:distancia}) lo resolvió con una sola fórmula, válida también en línea, que no cambia nada entre personajes del mismo tamaño.
+
+\paragraph{Enemigos que celebraban en bucle (reto 47).} Al volver a un asalto guardado con el caballero muerto, los enemigos celebraban sin parar, sin barra de vida, y no atacaban al Warrok aliado que seguía vivo. La causa era que, con el caballero muerto, su controlador dejaba de ejecutar el reparto de enemigos a los Warroks invocados, de modo que los restaurados no figuraban en las listas de nadie. La corrección fue ejecutar el reparto (y permitir invocar) también con el caballero muerto, sin tocar la celebración, que ya funcionaba correctamente.
+
+\paragraph{El menú de pausa roto solo en línea (reto 50).} La escena del modo en línea guardaba valores antiguos sobrescritos sobre el prefab del menú, de un diseño anterior en columna, que anulaban el nuevo. Bastó con eliminar esos valores de la escena, pero el caso ilustra un riesgo propio de Unity: los cambios guardados en una escena sobre un prefab pueden ocultar silenciosamente los cambios posteriores del prefab.
+
+\paragraph{Legibilidad en móvil (reto 52).} El lienzo del HUD trabaja en píxeles fijos y un móvil tiene unas cuatro veces más píxeles por centímetro que un monitor, así que los textos pequeños resultaban ilegibles. La solución fue escalar los pergaminos según la densidad de la pantalla (listado~\ref{lst:escala}).
+
+\subsection{Decisiones de diseño}\label{sec:decisiones}
+
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.6cm}P{4.3cm}L@{}}
+\caption{Decisiones de diseño.}\label{tab:decisiones}\\
+\toprule
+\textnormal{\textbf{\#}} & \textbf{Decisión} & \textbf{Motivo} \\
+\midrule
+\endfirsthead
+\toprule
+\textnormal{\textbf{\#}} & \textbf{Decisión} & \textbf{Motivo} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Una única arena en línea, sin gestor de partidas & Se diseñó e implementó en parte un gestor con salas, espera de 30~s y bots de relleno, y se revirtió en septiembre de 2026: multiplicaba la complejidad sin un valor proporcional a la escala del proyecto. \\
+2 & Autoridad de cliente sobre los personajes & Combate basado en animaciones y servidor con pocos recursos (sección~\ref{sec:red}). \\
+3 & Replicar lo que ya funciona & El Warrok reutiliza el patrón de sincronización del caballero y solo se amplía donde es imprescindible. \\
+4 & Replicar lo mínimo y derivar el resto & Solo viaja el equipo de cada jugador; las listas de enemigos y los colores se derivan en cada cliente. \\
+5 & Compilación local y servidor Linux & Compilar Unity en la integración continua exigía activar una licencia en la máquina de integración y costó decenas de iteraciones; compilar en local y desplegar en Linux con \code{systemd} simplificó el proceso. \\
+6 & Despliegue desde el repositorio & La compilación versionada en \code{builds/} es la fuente del despliegue y registra qué versión corre. \\
+7 & Marcas locales en \code{PlayerPrefs} & Basta con guardar un número; no hace falta una base de datos ni un fichero propio. \\
+8 & Firebase por REST, sin SDK nativo & Evita dependencias nativas y problemas de compilación en Android, y deja el código portable. \\
+9 & Recuperación de contraseña con código propio & El autor quería introducir el código dentro del juego. Se implementó primero el enlace estándar de Firebase, se descartó y se rehízo con funciones en la nube y Firestore. \\
+10 & La marca global y el contacto exigen cuenta & Decisión de producto: incentiva el registro y cada mensaje llega identificado. \\
+11 & La marca personal sigue a la cuenta & Se sincroniza entre dispositivos y se borra del dispositivo al cerrar sesión. \\
+12 & Sin inicio de sesión con Google & En Android exige el SDK nativo, la huella del certificado y fijar antes el identificador definitivo de la aplicación; la alternativa sin SDK es frágil. \\
+13 & Sin versión para iPhone por ahora & Compilar para iOS exige macOS y Xcode y una cuenta de desarrollador de Apple. Al no usar SDK nativos, el código es portable. \\
+14 & Correo por Gmail SMTP & Suficiente para el alcance del proyecto frente a un servicio transaccional con dominio propio. \\
+15 & Interfaz generada por herramientas de editor & Hace la interfaz reproducible y fácil de ajustar (sección~\ref{sec:editor}). \\
+16 & Asaltos dentro de Personalizada & Reutiliza la escena, la generación de la batalla y la fórmula de puntuación. \\
+17 & Dificultad por marca & El asalto $n$ apunta a una marca de alrededor de $n$ con combinaciones aleatorias: progresión continua y asaltos distintos. \\
+18 & El guardado de los asaltos se gasta al cargarlo & Impide abandonar para no perder, a cambio de perder la partida si el juego se cierra de golpe. \\
+19 & Arte propio generado por código & Sin problemas de licencias, con estilo coherente y fácil de rehacer a cualquier tamaño. \\
+20 & Fuente Almendra para los pergaminos & La gótica era ilegible en palabras sueltas; se eligió comparando siete fuentes. \\
+21 & Escalar en móvil solo los elementos nuevos & Cambiar el escalado del lienzo habría movido todos los botones, ya probados. \\
+22 & Distancia \enquote{como iguales} & Una sola fórmula, válida en línea, que conserva el equilibrio del modo Clásico. \\
+23 & Victoria sin aliados vivos & Lo que cuenta es que no quede ningún enemigo. \\
+24 & Invocar con el caballero muerto solo viendo a un aliado vivo & Sin nadie del bando en pie, la partida ya está perdida. \\
+\end{xltabular}
+
+\clearpage

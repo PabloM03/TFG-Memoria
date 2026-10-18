@@ -1,0 +1,85 @@
+% =====================================================================
+%  1. Introducción
+% =====================================================================
+\section{Introducción}\label{sec:introduccion}
+
+\subsection{Contexto y motivación}
+
+Los videojuegos se han convertido en un pilar fundamental de la industria del entretenimiento y de la cultura moderna. Lejos de ser un simple pasatiempo, la industria del videojuego se ha consolidado como una poderosa fuerza tecnológica y cultural que influye en numerosos ámbitos de la vida cotidiana. Su relevancia económica es innegable: según Newzoo, el mercado mundial del videojuego generó 182{,}7 miles de millones de dólares en 2024~\cite{newzoo2024}, más de seis veces lo que ingresó la música grabada en todo el mundo en 2023 (28{,}6 miles de millones)~\cite{ifpi2024}. Estos datos reflejan cómo el medio interactivo ha evolucionado desde sus humildes inicios hasta convertirse en una parte esencial de la sociedad actual.
+
+En este contexto, el desarrollo de videojuegos trasciende el ámbito del ocio para convertirse en un campo multidisciplinar que aúna ingeniería, arte, diseño narrativo e innovación tecnológica. Crear un videojuego moderno exige competencias en programación, inteligencia artificial, gráficos 3D, física, redes y gestión de proyectos, entre otras áreas. Por ello, los proyectos de desarrollo de juegos son una excelente plataforma para aplicar y demostrar las competencias adquiridas durante el Grado en Ingeniería Informática y Tecnologías Virtuales.
+
+El presente trabajo consiste en el diseño e implementación de un videojuego multijugador denominado \juego{}, que enfrenta a un caballero de la orden \textit{Ignite} contra criaturas mutantes conocidas como \textit{Warroks}. A lo largo de este documento se detallan tanto los aspectos creativos (narrativa, estética e interfaz) como los técnicos (mecánicas de juego, inteligencia artificial, juego en línea, servicios en la nube y arquitectura de software) involucrados en el proyecto.
+
+El objetivo principal es desarrollar un juego de acción en tercera persona que ofrezca combates dinámicos y modos de juego variados, con especial énfasis en el juego en línea con Unity y la librería Mirror. Asimismo, se busca que la solución sea robusta y mantenible, incorporando buenas prácticas de ingeniería del software como el control de versiones, la integración y el despliegue continuos y la ejecución en un servidor dedicado.
+
+La tabla~\ref{tab:datos} resume los datos generales del proyecto.
+
+\begin{table}[H]
+\centering
+\caption{Datos generales del proyecto.}\label{tab:datos}
+\begin{tabularx}{\textwidth}{@{}P{5cm}L@{}}
+\toprule
+\textbf{Campo} & \textbf{Valor} \\
+\midrule
+Título del juego & \juego{} \\
+Nombre interno & Teken Combat 2 (carpetas y ejecutable \code{TekenCombat2.x86_64}) \\
+Autor & Pablo Montero García (desarrollador único) \\
+Desarrolladora que figura en el juego & Montero SL \\
+Género & Lucha 3D en tercera persona, combate en arena \\
+Plataformas & Android (ARM64, Android 6.0 o superior) y Windows \\
+Motor & Unity 6 (6000.0.29f1) \\
+Versión del juego & 0.3.0 \\
+Periodo de desarrollo & Mayo de 2025 -- octubre de 2026 (183 commits) \\
+Repositorio & GitHub, privado \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Objetivos}\label{sec:objetivos}
+
+El proyecto partió de cinco objetivos iniciales, recogidos en la documentación técnica previa, a los que se sumaron otros once durante el desarrollo (septiembre y octubre de 2026). La tabla~\ref{tab:objetivos} los enumera junto con su grado de cumplimiento; el detalle se discute en la sección~\ref{sec:conclusiones}.
+
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1cm}L>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\caption{Objetivos del proyecto y grado de cumplimiento.}\label{tab:objetivos}\\
+\toprule
+\textnormal{\textbf{Id}} & \textbf{Objetivo} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textnormal{\textbf{Id}} & \textbf{Objetivo} & \textbf{Estado} \\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\textit{Objetivos iniciales}} \\
+O1 & Desarrollar un juego de lucha 3D jugable en Android y PC, con controles táctiles, de teclado y de mando. & Cumplido \\
+O2 & Ofrecer modos para un jugador contra la IA, con dificultad configurable por el propio jugador. & Cumplido \\
+O3 & Implementar un modo multijugador en línea en tiempo real sobre un servidor dedicado propio. & Cumplido, en producción \\
+O4 & Automatizar el despliegue del servidor a partir del repositorio. & Cumplido \\
+O5 & Publicar el juego en Google Play. & Pendiente \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Objetivos añadidos durante el desarrollo}} \\
+O6 & Pulido estético: pantalla de inicio, menús rediseñados, instrucciones por pestañas, opciones de audio y menú de pausa. & Cumplido \\
+O7 & Inicio de sesión con correo y contraseña. & Cumplido \\
+O8 & Sistema de puntos en el modo Personalizada, con marca personal y global. & Cumplido \\
+O9 & Sección de contacto en el menú. & Cumplido \\
+O10 & Recuperación de contraseña con un código enviado al correo. & Cumplido \\
+O11 & Contador de aliados y enemigos en la partida personalizada. & Cumplido \\
+O12 & Modo Asaltos con progresión, guardado de partida y récords en el dispositivo, en la cuenta y globales. & Cumplido \\
+O13 & Nombres de usuario elegidos al registrarse y visibles en las clasificaciones y en el modo en línea. & Cumplido \\
+O14 & Invocar varios Warroks por partida mediante una carga que se rellena con el daño hecho. & Cumplido \\
+O15 & Estética medieval unificada en menús, menú de pausa y HUD, legible también en móvil. & Cumplido \\
+O16 & Pantalla de fin de partida sin conexión (Victoria o Derrota). & Cumplido \\
+\bottomrule
+\end{xltabular}
+
+Quedaron descartados de forma explícita una sección de donativos, el inicio de sesión con Google y una versión para iPhone; los motivos se explican en la sección~\ref{sec:decisiones}.
+
+\subsection{Alcance}
+
+El alcance del trabajo comprende el juego completo para Android y Windows, el servidor de juego en Linux sin interfaz gráfica, el \textit{pipeline} de despliegue, los servicios en la nube (Firebase) y las herramientas propias de editor y de generación de arte. Quedan fuera de este trabajo la publicación en la tienda de Google Play, que se aborda como trabajo futuro (sección~\ref{sec:futuro}), y las versiones para otras plataformas.
+
+\subsection{Estructura del documento}
+
+La sección~\ref{sec:historia} sitúa el proyecto en la evolución histórica del videojuego hasta la llegada del juego en línea. La sección~\ref{sec:narrativa} describe la narrativa y el universo del juego. La sección~\ref{sec:analisis} recoge el análisis del sistema: actores, requisitos funcionales y no funcionales y casos de uso. Las secciones~\ref{sec:modos} a~\ref{sec:interfaz} describen el juego tal como lo vive el jugador: los modos de juego y la puntuación, las mecánicas de combate y la inteligencia artificial, las animaciones y el sonido, y la interfaz con su arte generado por código. Las secciones~\ref{sec:arquitectura} a~\ref{sec:infraestructura} detallan el diseño técnico: la arquitectura y la estructura del código, el modo multijugador en red, los servicios en la nube con Firebase y la infraestructura de despliegue. La sección~\ref{sec:metodologia} expone la metodología de desarrollo; la sección~\ref{sec:pruebas}, la estrategia de pruebas y su resultado; y la sección~\ref{sec:retos}, los principales retos técnicos y decisiones de diseño. Por último, la sección~\ref{sec:conclusiones} presenta las conclusiones, las limitaciones y el trabajo futuro. Los apéndices incluyen el catálogo de scripts, la lista completa de retos resueltos, el historial de desarrollo y un glosario.
+
+\clearpage

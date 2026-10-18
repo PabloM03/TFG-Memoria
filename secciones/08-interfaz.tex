@@ -1,0 +1,211 @@
+% =====================================================================
+%  8. Interfaz de usuario y arte
+% =====================================================================
+\section{Interfaz de usuario y arte}\label{sec:interfaz}
+
+La interfaz de \juego{} ha evolucionado desde un menú de texto inicial hasta una identidad visual medieval coherente en todos los menús y en el HUD de la partida (figura~\ref{fig:evolucion-menu}). Esta sección describe la pantalla de inicio, el menú principal, el HUD, el menú de pausa y los pergaminos, y cómo se generan por código tanto la interfaz en Unity como su arte.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{evolucion_menu.jpg}
+\caption{Evolución del menú: (a) menú inicial de texto; (b) tarjetas oscuras con letras doradas; (c) carteles de madera colgados con cadenas (selección de modo).}\label{fig:evolucion-menu}
+\end{figure}
+
+\subsection{Pantalla de inicio}
+
+La primera escena del juego (\code{Scene_Begining}) encadena tres fases controladas por \code{PantallaInicio}: el logo de Montero SL, que se ilumina desde negro y se apaga; un vídeo del escudo del juego, que entra con un destello de luz a pantalla completa; y la imagen del escudo iluminada (figura~\ref{fig:inicio}). Después salta automáticamente al menú principal. Los fundidos se hacen animando con una curva la transparencia de una imagen negra, y los vídeos se preparan por adelantado sobre una \textit{RenderTexture} mientras corren las fases anteriores, para que arranquen sin fotogramas negros. El servidor dedicado también arranca en esta escena, pero el script se desactiva cuando el juego se ejecuta sin interfaz.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{pantalla_inicio.png}
+\caption{Imágenes de la pantalla de inicio: (a) logo de Montero SL y (b) escudo del juego; entre ambas se reproduce el vídeo del escudo.}\label{fig:inicio}
+\end{figure}
+
+\subsection{Menú principal en 3D}
+
+El menú principal (\code{OutdoorsScene}) está construido en 3D: cada pantalla es un \textit{Canvas} en el espacio del mundo, de $1920 \times 1080$, con su propia cámara, y navegar entre pantallas consiste en cambiar de cámara, lo que produce transiciones entre paneles. El componente \code{CameraRaycasterManager} es la fuente de verdad de qué cámara corresponde a cada sala: menú principal, selección de modo, opciones, instrucciones, multijugador, personalizada y contacto. Un panel superpuesto dibuja un marco de madera alrededor de la vista que se adapta a la resolución de cada dispositivo, y el fondo de cada sala es una ilustración de castillos en tono pergamino.
+
+Las pantallas del menú son:
+\begin{itemize}
+  \item \textbf{Menú principal}: \enquote{Jugar}, \enquote{Opciones}, \enquote{Instrucciones}, \enquote{Contacto} y \enquote{Salir}.
+  \item \textbf{Selección de modo}: Clásico, Personalizada y Multijugador, cada uno con una línea de detalle.
+  \item \textbf{Personalizada}: ajustes de la batalla, botón \enquote{Modo Asalto}, tarjeta de puntuación y cartel \enquote{¡Pelear!} (figura~\ref{fig:personalizada}).
+  \item \textbf{Multijugador}: opciones de partida y campo de identificador (sección~\ref{sec:modo-multijugador}).
+  \item \textbf{Instrucciones}: panel por pestañas (\enquote{Modos de juego}, \enquote{Controles}, con una captura numerada del HUD real, y \enquote{Combos}), que sustituyó a un texto largo con barra de desplazamiento.
+  \item \textbf{Opciones}: volúmenes de música y efectos con su porcentaje, y tarjeta \enquote{Cuenta} para iniciar sesión, registrarse o recuperar la contraseña (sección~\ref{sec:firebase}).
+  \item \textbf{Contacto}: formulario con título y mensaje, que exige haber iniciado sesión.
+\end{itemize}
+
+\subsubsection{Carteles de madera colgados}
+
+En septiembre de 2026 los menús adoptaron un primer estilo unificado de títulos góticos negros y tarjetas oscuras semitransparentes con texto dorado. En octubre, las tarjetas se sustituyeron por elementos medievales dibujados por código (sección~\ref{sec:arte}) sin tocar la lógica de los botones:
+\begin{itemize}
+  \item Las opciones son \textbf{tablas de madera en forma de flecha}, con remaches de cabeza piramidal y letras doradas; dentro de cada columna alternan el lado hacia el que apuntan.
+  \item Cada columna de carteles \textbf{cuelga del tablón del título} y unos de otros con cadenas, y \textbf{se mece con el viento} (\code{CartelesAlViento}). Cada cartel es un péndulo cuyo punto de suspensión es el cartel de encima, una cadena de péndulos con acoplamiento parcial empujada por ráfagas y remolinos de ruido de Perlin~\cite{perlin1985}. El vaivén baja por la columna con retraso, en lugar de moverse como una barra rígida, y funciona con tiempo real, también durante la pausa.
+  \item Los \textbf{títulos} van sobre un tablón rectangular de la misma madera, estirado en nueve partes para no deformar los remaches.
+  \item El botón de \textbf{volver} es un cartel colgado de una barra de hierro que se prolonga hasta el borde izquierdo de la pantalla. Su largo se calcula con las cámaras para que no asome en las salas vecinas, que están una junto a otra en el mundo 3D.
+\end{itemize}
+
+\subsection{HUD de la partida}\label{sec:hud}
+
+El HUD de la partida es el prefab \code{Buttons} (figura~\ref{fig:hud}). Incluye el joystick virtual, los botones de acción con iconos (cuyo fondo blanco se vuelve transparente en ejecución con \code{WhiteToAlphaIcon}), el botón de invocar el Warrok con la barra amarilla de su carga, las barras de vida flotantes sobre cada personaje, los nombres de usuario y el aviso \enquote{Visionando a} en el modo espectador. En el modo Personalizada se añade el \textbf{contador de ejércitos} (\code{ContadorEjercitos}): dos filas, aliados en verde y enemigos en rojo, cada una con un círculo con el símbolo del Warrok, el número de vivos y una barra que se vacía según caen.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{hud_partida.jpg}
+\caption{HUD de una partida personalizada (antes del engranaje de hierro): joystick, botones de acción, escudo, invocar Warrok y contador de ejércitos.}\label{fig:hud}
+\end{figure}
+
+Las barras de vida flotantes siempre miran a la cámara local (\textit{billboard}). Para ello se orienta el \textit{Canvas} de la barra y no la barra, porque el \textit{Canvas} tiene una escala negativa y distinta en cada eje y, en el modo Clásico, una rotación propia que torcía la barra (reto~42).
+
+\subsubsection{Menú de pausa}
+
+El engranaje del HUD abre el menú de pausa (\code{MenuPausa}), cuyo comportamiento depende del modo:
+\begin{itemize}
+  \item \textbf{Sin conexión}: título \enquote{PAUSA}; congela el juego (\code{Time.timeScale = 0}) y ofrece \enquote{Continuar}, \enquote{Reiniciar} y \enquote{Salir al menú} (\enquote{Guardar y salir} en los asaltos). El juego se pausa solo si la aplicación pasa a segundo plano.
+  \item \textbf{En línea}: título \enquote{MENU} (la fuente gótica no tiene tildes); no congela nada, no ofrece \enquote{Reiniciar}, y \enquote{Salir} desconecta del servidor antes de volver al menú. Es la única salida de la arena en línea.
+\end{itemize}
+
+Desde octubre de 2026 el menú de pausa tiene el mismo aspecto que los menús principales: el título va sobre un tablón y las opciones son flechas de madera que cuelgan con cadenas y se mecen (figuras~\ref{fig:pausa-maqueta} y~\ref{fig:pausa}). Al abrirlo, además, cae un \textbf{pergamino con la información de la partida} (\code{InfoDePartida}): en el Clásico, el duelo y la fuerza de la IA; en Personalizada, los aliados, los enemigos, la fuerza y la marca; en los asaltos, el número de asalto, la fuerza y la marca; y en Multijugador, el nombre del jugador, su equipo y los jugadores conectados.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.38\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{menu_pausa_maqueta.png}
+  \caption{Maqueta con los dibujos y medidas reales.}\label{fig:pausa-maqueta}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.58\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{menu_pausa.jpg}
+  \caption{Menú en el juego, con el pergamino de información arriba a la izquierda.}\label{fig:pausa}
+\end{subfigure}
+\caption{Menú de pausa medieval.}
+\end{figure}
+
+\subsubsection{Fin de partida}\label{sec:fin-partida}
+
+El final de las partidas sin conexión lo decide \code{FinDePartida} con la regla de la figura~\ref{fig:fin-partida}. Al acabar suena una explosión, el engranaje empieza a latir y junto a él cae un pergamino enrollado que se abre de arriba abajo con la palabra \enquote{Victoria}, en verde, o \enquote{Derrota}, en rojo oscuro (figura~\ref{fig:fin}). El componente avisa con un evento (\code{Terminada}) al que se suscriben la puntuación y los asaltos, de modo que ninguna otra clase necesita volver a comprobar si quedan enemigos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, font=\small]
+\node[caja] (frame) {Cada fotograma};
+\node[decision, below=0.7cm of frame] (enem) {¿Queda algún\\enemigo vivo?};
+\node[caja, right=1.6cm of enem, text width=4.2cm] (vic) {\textbf{Victoria}: explosión, engranaje que late, pergamino verde, puntuación y récord};
+\node[decision, below=0.9cm of enem] (bando) {¿Queda alguien vivo\\del bando del jugador?};
+\node[decision, below=0.9cm of bando] (espera) {¿Lleva así 1,5~s?};
+\node[caja, right=1.6cm of espera, text width=4.2cm] (der) {\textbf{Derrota}: explosión, engranaje que late, pergamino rojo};
+
+\draw[flecha] (frame) -- (enem);
+\draw[flecha] (enem) -- node[etiqueta, above]{No} (vic);
+\draw[flecha] (enem) -- node[etiqueta, right]{Sí} (bando);
+\draw[flecha] (bando) -- node[etiqueta, right]{No} (espera);
+\draw[flecha] (espera) -- node[etiqueta, above]{Sí} (der);
+\draw[flecha] (bando.west) -- node[etiqueta, above]{Sí} ++(-1.4,0) |- (frame.west);
+\draw[flecha] (espera.west) -- node[etiqueta, above]{No} ++(-1.9,0) |- (frame.west);
+\end{tikzpicture}
+\caption{Decisión del final de una partida sin conexión. El margen de 1,5~s deja que un golpe ya lanzado remate al último enemigo.}\label{fig:fin-partida}
+\end{figure}
+
+\subsubsection{Pergaminos}
+
+Los pergaminos del HUD (el de fin de partida, el marcador de los asaltos y el de información del menú) comparten la clase \code{Pergamino}: una hoja entre dos rodillos que cae enrollada desde encima de la pantalla, rebota al llegar y se desenrolla deslizando el rodillo inferior, de modo que el texto se descubre con el papel (figura~\ref{fig:pergamino}). Las animaciones usan tiempo real, por lo que funcionan con el juego en pausa. En los asaltos, el marcador cae al empezar, se queda tres segundos y se enrolla de nuevo; al acabar vuelve, ya fijo, debajo del pergamino de \enquote{Victoria} o \enquote{Derrota}, y si se ha ganado aparece a su derecha una flecha de madera con una flecha dorada pintada que lleva al siguiente asalto (figuras~\ref{fig:hud-pc-movil} y~\ref{fig:fin}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{pergamino_secuencia.png}
+\caption{Entrada de un pergamino: cae enrollado, rebota al llegar y se desenrolla; el texto se descubre con el papel.}\label{fig:pergamino}
+\end{figure}
+
+\paragraph{Legibilidad en móvil.} El lienzo del HUD trabaja en píxeles fijos, y en un móvil de unos 400~ppp las letras pequeñas medían menos de un milímetro. Los pergaminos y la flecha se agrandan según la densidad de la pantalla: a partir de 300~ppp, de forma proporcional, hasta un 60~\% más. En el ordenador no cambian. Solo se escalan los elementos nuevos, porque el resto del HUD ya estaba probado así y cambiar el escalado del lienzo habría movido todos los botones.
+
+\begin{lstlisting}[language=CSharp, caption={Escala de los pergaminos según la densidad de la pantalla (\texttt{Pergamino.cs}).}, label={lst:escala}]
+// A partir de 300 puntos por pulgada (un movil; un ordenador anda por 100)
+// crece con la densidad de la pantalla, hasta un 60 % mas. Con 400 (un
+// movil normal) las letras pequeñas pasan de 26 a 35 px. Sin el dato
+// (Screen.dpi da 0 en algunos aparatos), sin agrandar.
+private const float PuntosPorPulgadaSinAgrandar = 300f;
+private const float EscalaMaxima = 1.6f;
+public static float Escala
+{
+    get
+    {
+        float dpi = Screen.dpi;
+        return dpi > 0f ? Mathf.Clamp(dpi / PuntosPorPulgadaSinAgrandar, 1f, EscalaMaxima) : 1f;
+    }
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{hud_pc_movil.png}
+\caption{Maqueta del final de un asalto ganado en (a) un ordenador y (b) un móvil, donde los pergaminos se agrandan según la densidad de la pantalla.}\label{fig:hud-pc-movil}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fin_de_partida.jpg}
+\caption{Fin de partida en el juego: (a) pergamino de \enquote{Victoria} en una partida personalizada; (b) asalto ganado, con el marcador debajo, la flecha de siguiente asalto y el caballero celebrando.}\label{fig:fin}
+\end{figure}
+
+\subsubsection{Engranaje de hierro}
+
+El botón de pausa es un engranaje de hierro forjado dibujado por código, con la misma silueta de ocho dientes que el icono original. La primera versión se perdía sobre los fondos recargados del escenario, porque su gris tenía el mismo tono que las paredes y su contorno era fino; la versión final añade un halo oscuro, un contorno grueso y un filo pulido, y su textura se genera al doble del tamaño del botón para que se vea nítida (figura~\ref{fig:engranaje}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{engranaje.png}
+\caption{Engranaje sobre un fondo recargado del escenario: (a) icono original, (b) primera versión de hierro y (c) versión final con halo, contorno grueso y filo pulido.}\label{fig:engranaje}
+\end{figure}
+
+\subsection{Construcción de la interfaz por código}\label{sec:editor}
+
+Toda la interfaz rediseñada se genera con una herramienta de editor propia, \code{RetoquesEsteticos} (3\,148 líneas), que añade a Unity el menú \enquote{ShadowSteel}. Cada opción es \textbf{idempotente}, es decir, puede repetirse sin duplicar nada, y conserva las referencias y llamadas ya conectadas en la escena. Entre sus comandos están el rediseño de todos los menús, la incorporación de la puntuación, del modo Asaltos, del contador de ejércitos, de la sección de contacto y del nombre de usuario, los carteles de madera y el HUD medieval, que además crea el recurso de fuente de TextMesh Pro~\cite{unity_tmp} con todas las letras del castellano en su textura.
+
+La motivación es que maquetar decenas de elementos de uGUI a mano es lento y propenso a errores, mientras que generarlos por código hace el resultado reproducible y fácil de ajustar. La lección aprendida (reto~49) es que un comando que rehace un objeto debe conservar los campos que no crea: una versión anterior rehacía el menú de pausa y borraba enlaces añadidos después.
+
+\subsection{Arte generado por código}\label{sec:arte}
+
+Los carteles de madera, los pergaminos, el engranaje y la flecha del HUD no son imágenes de terceros: se dibujan desde cero con tres scripts de Python (888 líneas) que usan Pillow~\cite{pillow}, NumPy~\cite{numpy} y SciPy~\cite{scipy} (tabla~\ref{tab:arte}, figura~\ref{fig:arte}).
+
+\begin{table}[H]
+\centering
+\caption{Generadores de arte en Python.}\label{tab:arte}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+\toprule
+\textbf{Script} & \textbf{Genera} \\
+\midrule
+\code{carteles.py} (562) & Flechas de madera hacia ambos lados, tablón de títulos en nueve partes, cartel colgante de volver con barra o poste, remate en punta y cadena repetible \\
+\code{pergamino.py} (184) & Hoja de papel envejecido con los lados rasgados y rodillo de madera con el papel enrollado y pomos torneados, ambos en nueve partes \\
+\code{hud_medieval.py} (142) & Engranaje de hierro forjado y flecha de siguiente asalto con una flecha dorada pintada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las técnicas empleadas son:
+\begin{itemize}
+  \item \textbf{Supersampling}: se dibuja a tres veces el tamaño final y se reduce, para obtener bordes suaves.
+  \item \textbf{Vetas de madera} con ruido a varias escalas y senos deformados.
+  \item \textbf{Bisel y relieve} calculados a partir del gradiente de la máscara.
+  \item \textbf{Bordes quemados} del papel mediante la transformada de distancia.
+  \item \textbf{Sombras proyectadas} con desenfoque gaussiano y remaches de cabeza piramidal sombreados por caras.
+\end{itemize}
+
+Las imágenes se generan al doble de su tamaño en pantalla para que se vean nítidas, y las que se estiran se cortan en nueve partes (\textit{9-slicing}~\cite{unity_9slice}) para que los bordes y los remaches no se deformen. Antes de llevarlas a Unity se validaron con maquetas montadas en Python con las medidas del código, para PC y para móvil. Generar el arte por código evita problemas de licencias, mantiene un estilo coherente y permite rehacer cualquier pieza a otro tamaño.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{arte_generado.png}
+\caption{Arte de la interfaz generado con Python: flechas de madera, tablón de títulos, cartel colgante, cadena, pergamino, engranaje de hierro, flecha de siguiente asalto y texturas del pergamino.}\label{fig:arte}
+\end{figure}
+
+\paragraph{Tipografía.} Para los pergaminos se compararon siete fuentes medievales libres sobre el propio pergamino: Cinzel Decorative, Uncial Antiqua, MedievalSharp, Almendra, IM Fell English SC, Pirata One y la gótica Heraldic Shadows que ya usaba el proyecto (figura~\ref{fig:fuentes}). La gótica se descartó porque no se leía: \enquote{Derrota} parecía \enquote{Deccota}. Se eligió Almendra Bold~\cite{almendra}, publicada con licencia SIL OFL~1.1~\cite{ofl}, que combina el aire medieval con la legibilidad de una fuente normal.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fuentes.png}
+\caption{Comparación de fuentes medievales libres sobre el pergamino; se eligió Almendra Bold.}\label{fig:fuentes}
+\end{figure}
+
+\clearpage

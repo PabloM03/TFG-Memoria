@@ -1,0 +1,122 @@
+% =====================================================================
+%  14. Pruebas y validación
+% =====================================================================
+\section{Pruebas y validación}\label{sec:pruebas}
+
+Esta sección describe cómo se ha verificado que el sistema cumple sus requisitos: la estrategia de pruebas, los entornos utilizados, los casos de prueba con su trazabilidad a los requisitos y su resultado, y la gestión de los defectos encontrados. Todas las pruebas realizadas hasta la fecha son manuales; las pruebas automatizadas se plantean al final de la sección.
+
+\subsection{Estrategia}
+
+Un videojuego es un sistema muy interactivo, gráfico y dependiente del tiempo, en el que buena parte del comportamiento (la sensación del control, la sincronización de animaciones, la legibilidad en una pantalla concreta) solo puede juzgarse jugando. Por ello la estrategia se ha basado en pruebas manuales en cuatro niveles:
+
+\begin{enumerate}
+  \item \textbf{Compilación}: cada cambio se compila, en el editor o con el compilador \code{csc} de Unity, antes de probarlo.
+  \item \textbf{Pruebas funcionales en el editor}: cada funcionalidad se prueba en el editor de Unity, en el modo correspondiente, siguiendo el procedimiento de verificación que acompaña a su plan de cambios.
+  \item \textbf{Pruebas en dispositivo}: la interfaz y los controles se prueban en el \textit{Device Simulator} de Unity y en un móvil Android real con el APK, porque el tamaño de los elementos y la respuesta táctil no se pueden juzgar en el ordenador.
+  \item \textbf{Pruebas de red e integración}: el modo multijugador se prueba con varios clientes simultáneos contra el servidor de producción, y las funciones en la nube, con llamadas reales a los servicios desplegados.
+\end{enumerate}
+
+Además, cada vez que se corregía un defecto se repetía el escenario que lo había provocado (prueba de regresión manual).
+
+\subsection{Entornos de prueba}
+
+\begin{table}[H]
+\centering
+\caption{Entornos de prueba.}\label{tab:entornos}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+\toprule
+\textbf{Entorno} & \textbf{Uso} \\
+\midrule
+Editor de Unity (Windows) & Pruebas funcionales de todos los modos sin conexión y como cliente del modo en línea \\
+Device Simulator & Resolución, densidad de pantalla y zona segura de modelos de móvil concretos \\
+Móvil Android (APK) & Controles táctiles, legibilidad del HUD y rendimiento en un dispositivo real \\
+Servidor de producción & Pruebas multijugador con varios clientes simultáneos y diagnóstico del servidor \\
+Firebase (producción) & Registro, inicio de sesión, marcas, contacto y recuperación de contraseña \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% PENDIENTE (autor): modelo de móvil Android usado en las pruebas.
+
+\subsection{Casos de prueba}
+
+La tabla~\ref{tab:casos-prueba} recoge los casos de prueba principales, su trazabilidad con los requisitos funcionales de la sección~\ref{sec:analisis} y su resultado. Se marca como \textbf{Superada} la prueba que el autor ha realizado con resultado correcto, y como \textbf{Pendiente} la que corresponde a funcionalidad implementada y compilada pero aún no probada en el juego a la fecha de esta memoria.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.15cm}p{1.35cm}LL>{\raggedright\arraybackslash}p{1.7cm}@{}}
+\caption{Casos de prueba y resultado.}\label{tab:casos-prueba}\\
+\toprule
+\textnormal{\textbf{Id}} & \textbf{RF} & \textbf{Procedimiento} & \textbf{Resultado esperado} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textnormal{\textbf{Id}} & \textbf{RF} & \textbf{Procedimiento} & \textbf{Resultado esperado} & \textbf{Estado} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+PR-01 & RF-01 & Mover al caballero con el joystick, el teclado y el mando, también a la vez. & El caballero se mueve con cualquiera de las entradas. & Superada \\
+PR-02 & RF-01 & Tocar en distintos huecos de la mitad izquierda de la pantalla del móvil. & El joystick aparece bajo el dedo y vuelve a su sitio al soltar. & Superada \\
+PR-03 & RF-02, RF-07 & Ejecutar cada ataque contra un Warrok. & El daño se aplica en el fotograma del impacto, con su reacción y su sonido. & Superada \\
+PR-04 & RF-03 & Recibir un golpe con el escudo activo, de frente y de espaldas. & De frente no hay daño y suena el bloqueo; de espaldas sí hay daño. & Superada \\
+PR-05 & RF-04 & Pulsar el giro durante un ataque con espada, con la patada y sin atacar. & Durante el espadazo el giro está deshabilitado; en los otros casos funciona. & Pendiente \\
+PR-06 & RF-05 & Llenar la carga e invocar varios Warroks en una misma partida. & Cada invocación gasta la carga; el botón se deshabilita hasta llenarla de nuevo. & Superada \\
+PR-07 & RF-05 & Con el caballero muerto, intentar invocar viendo a un aliado vivo y sin aliados vivos. & Solo se puede invocar mientras se observa a un aliado vivo. & Pendiente \\
+PR-08 & RF-06, RF-07 & En Personalizada, enfrentar Warroks pequeños (fuerza baja) con Warroks grandes. & Los pequeños llegan a atacar y quitan vida a los grandes. & Pendiente \\
+PR-09 & RF-08 & Morir encima de un grupo de Warroks pequeños. & El cadáver queda apoyado en el suelo, no en el aire. & Pendiente \\
+PR-10 & RF-09 & Derrotar a un enemigo con el caballero. & Celebra con destello y recupera $15 \times P$ de vida una sola vez. & Superada \\
+PR-11 & RF-10 & Jugar una partida del modo Clásico hasta ganarla y hasta perderla. & Se muestra el pergamino de \enquote{Victoria} o de \enquote{Derrota}. & Superada \\
+PR-12 & RF-11, RF-16 & Configurar una batalla personalizada y comprobar la puntuación mostrada y la obtenida. & La batalla respeta la configuración y la puntuación obtenida coincide con la anunciada. & Superada \\
+PR-13 & RF-12 & Jugar sin caballero y dejar que caiga el aliado observado. & La cámara pasa al siguiente aliado vivo tras 2~s y muestra \enquote{Visionando a}. & Superada \\
+PR-14 & RF-13 & Ganar un asalto y pasar al siguiente; reiniciar desde el menú de pausa. & El asalto siguiente tiene una marca mayor; reiniciar vuelve al asalto~1. & Superada \\
+PR-15 & RF-13 & \enquote{Guardar y salir} a mitad de un asalto y volver a entrar. & La batalla aparece tal como estaba, sin repetir entradas ni celebraciones. & Superada \\
+PR-16 & RF-13 & Cerrar el juego a mitad de un asalto sin guardar y volver a entrar. & No se continúa desde un guardado anterior. & Pendiente \\
+PR-17 & RF-14 & Conectar varios clientes al servidor y combatir entre equipos. & Todos ven los mismos movimientos, animaciones y vida; cada uno ve su equipo en verde. & Superada \\
+PR-18 & RF-14 & Entrar en la partida en línea cuando ya hay personajes muertos. & Los muertos aparecen tumbados y sin vida. & Superada \\
+PR-19 & RF-14 & Comprobar los nombres de usuario sobre los caballeros en línea. & Cada caballero muestra el nombre de su jugador, también para quien entra después. & Superada \\
+PR-20 & RF-15 & Ganar con todo el bando del jugador muerto (un Warrok remata al último enemigo). & La partida se da por ganada. & Superada \\
+PR-21 & RF-17, RF-18 & Mejorar la marca y el récord con sesión iniciada; iniciar sesión en otro dispositivo. & La marca y el récord siguen a la cuenta; se muestran la marca y el récord globales. & Pendiente \\
+PR-22 & RF-19, RF-20 & Registrarse, cerrar la aplicación y volver a abrirla. & La cuenta se crea y la sesión se mantiene sin pedir la contraseña. & Superada \\
+PR-23 & RF-21 & Cerrar sesión después de conseguir marca y guardar un asalto. & Se borran la marca, el récord y el asalto guardado del dispositivo. & Pendiente \\
+PR-24 & RF-22 & Solicitar un código de recuperación para una cuenta existente. & El código se genera, se guarda y se envía por correo. & Superada \\
+PR-25 & RF-23 & Llamar a la función de contacto con un token no válido. & La función rechaza la petición por el motivo correcto. & Superada \\
+PR-26 & RF-22, RF-23 & Recibir el correo de recuperación y el de contacto con el remitente actual. & Los correos llegan a su destino. & Pendiente \\
+PR-27 & RF-24 & Abrir el menú de pausa sin conexión y en línea. & Sin conexión congela el juego; en línea no, y \enquote{Salir} desconecta. & Superada \\
+PR-28 & RF-25 & Abrir el menú de pausa en cada modo. & Cae el pergamino con la información del modo. & Pendiente \\
+PR-29 & RF-26 & Cambiar los volúmenes, cerrar el juego y volver a abrirlo. & Cada canal cambia por separado y el ajuste se conserva. & Superada \\
+PR-30 & RF-29, RF-30 & Subir una compilación del servidor a \code{builds/}. & El \textit{workflow} la despliega y el servicio arranca como servidor. & Superada \\
+\end{xltabular}
+\endgroup
+% PENDIENTE (autor): confirmar en el juego las pruebas marcadas como Pendiente y
+% actualizar su estado (PR-05, PR-07, PR-08, PR-09, PR-16, PR-21, PR-23, PR-26, PR-28),
+% y revisar que el estado del resto refleja lo que se ha probado.
+
+\subsection{Requisitos no funcionales}
+
+Algunos requisitos no funcionales se han verificado con mediciones o comprobaciones concretas:
+\begin{itemize}
+  \item \textbf{Rendimiento del servidor} (RNF-03): con el límite de 30 fotogramas por segundo, el proceso del servidor consume en reposo alrededor del 1,5~\% de CPU, frente al 103~\% sin límite.
+  \item \textbf{Disponibilidad} (RNF-05): el servicio de \code{systemd} con reinicio automático mantiene el servidor en marcha tras los reinicios de la máquina y los despliegues.
+  \item \textbf{Coherencia} (RNF-06): validada con varios clientes simultáneos, incluidos clientes que entran con la partida empezada (PR-17 y PR-18).
+  \item \textbf{Legibilidad en móvil} (RNF-08): comprobada en el \textit{Device Simulator} y en un móvil real, donde motivó el escalado de los pergaminos (reto~52).
+  \item \textbf{Seguridad} (RNF-11 a RNF-13): las reglas de Firestore y la verificación de tokens se comprobaron con peticiones reales (PR-25); la recuperación de contraseña aplica caducidad, límite de intentos y un solo uso.
+\end{itemize}
+
+\subsection{Gestión de defectos}
+
+Los defectos encontrados durante las pruebas se analizaron hasta localizar su causa en el código antes de corregirlos. La sección~\ref{sec:retos} expone los más significativos y el apéndice~\ref{ap:retos} recoge los 57 retos técnicos resueltos, cada uno con su problema, su causa y su solución. Por áreas, 20 corresponden a la consolidación del modo en línea, 14 a los servicios en la nube, la puntuación y el pulido de la interfaz, y 23 a la jugabilidad, el modo Asaltos y la estética medieval.
+
+\subsection{Pruebas automatizadas}\label{sec:pruebas-auto}
+
+El proyecto no dispone todavía de pruebas automatizadas, lo que se recoge como limitación (sección~\ref{sec:limitaciones}). Buena parte de la lógica, sin embargo, es determinista y puede probarse de forma aislada con el \textit{Unity Test Framework}. Como trabajo futuro inmediato se proponen pruebas unitarias en modo editor para:
+\begin{itemize}
+  \item la fórmula de puntuación (\code{PuntuacionCalculator}), con los ejemplos de la tabla~\ref{tab:ejemplos-puntuacion} y casos negativos;
+  \item la generación de asaltos (\code{ModoAsaltos.Generar}): que la marca de cada asalto quede dentro del margen del objetivo y que se respeten los límites de fuerza y de número de Warroks;
+  \item la distancia \enquote{como iguales} (\code{DistanciaComoIguales}): igualdad con la distancia entre centros para personajes del mismo tamaño y compensación en ambos sentidos;
+  \item la serialización y restauración de una partida de asaltos guardada (\code{PartidaAsaltoGuardada});
+  \item la decisión del final de la partida (\code{FinDePartida}), separando la regla de los componentes de Unity;
+\end{itemize}
+y pruebas en modo juego para la muerte y resurrección de un personaje y para el ciclo de un asalto. Integradas en el \textit{workflow} de GitHub Actions, permitirían detectar regresiones antes de cada despliegue.
+% PENDIENTE (autor/asistente): implementar estas pruebas en el repositorio del juego
+% y actualizar esta sección con sus resultados.
+
+\clearpage

@@ -1,0 +1,82 @@
+% =====================================================================
+%  13. Metodología de desarrollo
+% =====================================================================
+\section{Metodología de desarrollo}\label{sec:metodologia}
+
+\subsection{Enfoque iterativo por bloques}
+
+\juego{} lo ha desarrollado una única persona entre mayo de 2025 y octubre de 2026, con un enfoque \textbf{iterativo e incremental por bloques} de trabajo. Cada bloque se centraba en un área (el despliegue del servidor, la consolidación del modo en línea, los servicios en la nube, la estética, el modo Asaltos\ldots) y avanzaba en ciclos cortos: se implementaba una lista de cambios, el autor la probaba en el editor y en un móvil, y devolvía las correcciones con capturas de pantalla. Los cambios de mayor alcance se planificaban por escrito, con los ficheros afectados y el modo de verificarlos, y el plan se aprobaba antes de implementarlo. Ante un fallo, primero se localizaba su causa en el código y solo después se corregía; los retos de la sección~\ref{sec:retos} recogen esa relación entre causa y solución.
+
+La figura~\ref{fig:commits} muestra la actividad del repositorio por meses. Se distinguen tres fases: la puesta a punto del despliegue (junio de 2025, con decenas de iteraciones cortas sobre el \textit{pipeline}), un periodo de trabajo intermitente sobre el juego y la red (septiembre de 2025 a abril de 2026) y un bloque final intenso (septiembre y octubre de 2026) en el que se consolidó el modo en línea y se añadieron los servicios en la nube, la puntuación, el modo Asaltos y la estética medieval. El apéndice~\ref{ap:historial} detalla los hitos de cada periodo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=7pt,
+  width=\textwidth, height=6cm,
+  ymin=0, ymax=100,
+  ylabel={Commits},
+  symbolic x coords={may25,jun25,jul25,ago25,sep25,oct25,nov25,dic25,ene26,feb26,mar26,abr26,may26,jun26,jul26,ago26,sep26,oct26},
+  xtick=data,
+  xticklabels={may 25,jun 25,jul 25,ago 25,sep 25,oct 25,nov 25,dic 25,ene 26,feb 26,mar 26,abr 26,may 26,jun 26,jul 26,ago 26,sep 26,oct 26},
+  x tick label style={rotate=60, anchor=east, font=\scriptsize},
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  enlarge x limits=0.04,
+  axis lines*=left, ymajorgrids, grid style={black!10}
+]
+\addplot[fill=black!35, draw=black!60] coordinates {
+  (may25,10) (jun25,93) (jul25,2) (ago25,0) (sep25,20) (oct25,5) (nov25,5) (dic25,0) (ene26,0)
+  (feb26,6) (mar26,0) (abr26,13) (may26,0) (jun26,0) (jul26,0) (ago26,0) (sep26,20) (oct26,9)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Commits por mes (183 en total; octubre de 2026 hasta el día 18).}\label{fig:commits}
+\end{figure}
+
+El número de commits no mide el esfuerzo de cada periodo: en junio de 2025 abundan los commits pequeños de prueba del \textit{pipeline}, mientras que en septiembre y octubre de 2026 cada commit agrupa varios días de trabajo.
+% PENDIENTE (autor): horas dedicadas por fase, si la memoria pide planificación
+% temporal o estimación de esfuerzo; desarrollo previo a mayo de 2025.
+
+\subsection{Herramientas}
+
+\begin{table}[H]
+\centering
+\caption{Herramientas de desarrollo.}\label{tab:herramientas}
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}L@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Uso} \\
+\midrule
+Unity 6 y Visual Studio Code & Desarrollo del juego y del código C\# \\
+Device Simulator de Unity & Prueba de la interfaz en móviles concretos sin compilar: resolución, densidad de pantalla y zona segura de cada modelo \\
+Git, GitHub y GitHub Actions & Control de versiones y despliegue continuo \\
+Oracle Cloud y SSH & Servidor de producción y diagnóstico (\code{systemctl}, registro del servidor, \code{iptables}) \\
+Firebase CLI, Node.js y npm & Despliegue de las funciones en la nube y gestión de secretos \\
+Cloud Logging & Diagnóstico de las funciones en la nube \\
+Python (Pillow, NumPy, SciPy) & Generación del arte de la interfaz y maquetas \\
+Compilador \code{csc} de Unity & Validación del código sin abrir el editor \\
+Overleaf y \LaTeX & Redacción de esta memoria \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Prácticas de trabajo}
+
+\paragraph{Validación sin abrir Unity.} Cuando el editor estaba ocupado, el código se compilaba con el compilador \code{csc} que incluye Unity~6 contra sus bibliotecas, lo que permite detectar errores de compilación en segundos.
+
+\paragraph{Herramientas de editor propias.} La interfaz se construye con herramientas de editor idempotentes (sección~\ref{sec:editor}) y las compilaciones del servidor, con un menú propio. Así los cambios de interfaz son reproducibles y revisables en el control de versiones.
+
+\paragraph{Maquetas antes de implementar.} En octubre de 2026, los elementos visuales nuevos (pergaminos, HUD en PC y en móvil, menú de pausa, comparación de fuentes y de engranajes) se montaron primero como imágenes en Python con las medidas exactas del código, para decidir el diseño antes de tocar Unity (figuras~\ref{fig:pausa-maqueta}, \ref{fig:hud-pc-movil}, \ref{fig:engranaje} y~\ref{fig:fuentes}).
+
+\paragraph{Diagnóstico en producción.} Los problemas del servidor se diagnosticaban por SSH con el estado del servicio, su registro y las reglas del cortafuegos; los de Firebase, con Cloud Logging y la lectura directa de Firestore.
+
+\paragraph{Una lección recurrente.} En el flujo \enquote{herramienta de editor + escena}, si se añade un campo serializado a un script, la escena guardada no lo tiene conectado hasta volver a ejecutar el comando de editor, lo que produce excepciones por referencias nulas. Se mitigó con estados iniciales seguros y comprobaciones de nulos donde el riesgo era real (retos~25 y~26).
+
+\subsection{Uso de asistentes de inteligencia artificial}
+
+% PENDIENTE (autor): redactar según la normativa de la universidad. Datos verificados:
+% en septiembre y octubre de 2026 se usó un asistente de programación (Claude) como
+% herramienta; los commits de ese periodo incluyen la línea Co-Authored-By: Claude.
+Durante septiembre y octubre de 2026 se utilizó un asistente de programación basado en inteligencia artificial como herramienta de apoyo al desarrollo; los commits de ese periodo lo reflejan como coautor. El diseño del juego, las decisiones de producto y la validación de cada cambio corresponden al autor.
+
+\clearpage

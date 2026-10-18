@@ -1,0 +1,98 @@
+% =====================================================================
+%  11. Servicios en la nube con Firebase
+% =====================================================================
+\section{Servicios en la nube con Firebase}\label{sec:firebase}
+
+Las cuentas de usuario, las marcas globales, el formulario de contacto y la recuperación de contraseña se apoyan en Firebase, la plataforma de servicios en la nube de Google. Esta sección explica por qué se integró por REST, cómo funcionan la autenticación, la base de datos y las funciones en la nube, y qué medidas de seguridad se aplicaron.
+
+\subsection{Decisión de arquitectura: REST sin SDK nativo}
+
+El proyecto de Firebase usa cuatro servicios: \textbf{Authentication} (correo y contraseña), \textbf{Cloud Firestore} (marcas, récords y códigos de recuperación), \textbf{Cloud Functions} de segunda generación (Node.js~22, región \code{us-central1}) y \textbf{Secret Manager} para las credenciales del correo.
+
+La decisión clave fue \textbf{comunicarse con Firebase mediante su API REST}~\cite{firebase_auth_rest,firestore_rest}, con \code{UnityWebRequest}, en lugar de usar el SDK nativo de Firebase para Unity. El SDK nativo obliga a modificar Gradle y Google Play Services en la compilación de Android, algo frágil y difícil de depurar; añade dependencias nativas; aumenta el tamaño del APK; y exige un fichero de configuración ligado al identificador de la aplicación. Con REST basta con la clave web y el identificador del proyecto, y el código queda libre de dependencias de plataforma, lo que facilitaría una futura versión para iOS. Por eso la aplicación se registró en Firebase como aplicación web. La clave web no es secreta: la seguridad la dan las reglas de Firestore y la verificación de los tokens.
+
+Se valoraron dos alternativas: un servicio propio en el servidor de Oracle, descartado porque la máquina virtual solo aloja el juego y tiene 1~GB de memoria, y Unity Gaming Services. El servidor de juego no interviene en nada de lo descrito en esta sección: el cliente habla directamente con Firebase (figura~\ref{fig:arquitectura}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\node[caja, text width=3.2cm] (auth) at (0,0) {\code{AuthService}};
+\node[caja, text width=3.2cm] (marca) at (0,-1.5) {\code{MarcaGlobalService}\\\code{RecordAsaltosService}};
+\node[caja, text width=3.2cm] (cont) at (0,-3.0) {\code{ContactoManager}};
+\node[caja, text width=3.2cm] (rec) at (0,-4.5) {\code{AuthService}\\(recuperación)};
+\begin{scope}[on background layer]
+\node[grupo, fit=(auth)(rec), label={[font=\footnotesize]above:Cliente Unity}] {};
+\end{scope}
+
+\node[caja, text width=4.0cm] (it) at (6.0,0) {Identity Toolkit y Secure Token\\(registro, inicio de sesión, refresco)};
+\node[caja, text width=4.0cm] (fs) at (6.0,-1.5) {Cloud Firestore\\\texttt{marcas/\{uid\}}};
+\node[caja, text width=4.0cm] (fc) at (6.0,-3.0) {Función \code{enviarContacto}};
+\node[caja, text width=4.0cm] (fr) at (6.0,-4.5) {Funciones \code{solicitarCodigo-}\\\code{Recuperacion} y \code{restablecer-}\\\code{ContrasenaConCodigo}};
+\node[caja] (gm) at (10.6,-3.75) {Gmail\\SMTP};
+
+\draw[flecha] (auth) -- node[etiqueta, above]{REST} (it);
+\draw[flecha] (marca) -- node[etiqueta, above]{REST + token} (fs);
+\draw[flecha] (cont) -- node[etiqueta, above]{HTTPS + token} (fc);
+\draw[flecha] (rec) -- node[etiqueta, above]{HTTPS} (fr);
+\draw[flecha] (fc.east) -- (gm);
+\draw[flecha] (fr.east) -- (gm);
+\end{tikzpicture}
+\caption{Componentes del cliente y servicios de Firebase con los que se comunican.}\label{fig:firebase}
+\end{figure}
+
+\subsection{Autenticación}
+
+\code{AuthService} implementa el registro y el inicio de sesión contra la API de Identity Toolkit~\cite{firebase_auth_rest}:
+\begin{itemize}
+  \item \textbf{Registro} (\code{accounts:signUp}), con un nombre de usuario de 3 a 12 caracteres que se guarda como nombre visible del perfil. Es el nombre que ven los demás en las clasificaciones y en el modo en línea; las cuentas anteriores a este cambio aparecen como \enquote{Jugador}.
+  \item \textbf{Inicio de sesión} (\code{accounts:signInWithPassword}), que devuelve el token de sesión (\textit{idToken}), el token de refresco, el identificador del usuario y el correo.
+  \item \textbf{Errores traducidos}: los códigos de error de la API, en inglés y mayúsculas, se muestran en castellano (por ejemplo, \code{EMAIL_EXISTS} se traduce como \enquote{Ese correo ya tiene una cuenta}). Los no reconocidos se registran en la consola, y así se diagnosticó que el proveedor de correo y contraseña no estaba activado (reto~27).
+  \item \textbf{Sesión persistente}: el token de refresco y el correo se guardan en el dispositivo y, al arrancar, se cambian por un \textit{idToken} nuevo sin pedir la contraseña.
+  \item \textbf{Renovación automática}: el \textit{idToken} caduca a la hora, de modo que antes de cada llamada autenticada se renueva si le quedan menos de cinco minutos. Sin esto, el contacto fallaba con un error de sesión no válida (reto~29).
+  \item \textbf{Cierre de sesión}: borra el token, la marca personal local, el récord de asaltos local y la partida de asaltos guardada, para que nadie pueda continuarla con otra cuenta en el mismo dispositivo.
+\end{itemize}
+
+Las contraseñas nunca se guardan en la aplicación ni en Firestore: las almacena Firebase Authentication de forma cifrada con \textit{hash}, y ni siquiera el autor puede verlas.
+
+La tarjeta \enquote{Cuenta} de Opciones (\code{PanelLogin}) presenta tres vistas con la misma altura, para no mover el resto de la pantalla: el formulario de inicio de sesión o registro, la recuperación de contraseña en dos pasos y la vista de sesión iniciada.
+
+\subsection{Base de datos y reglas de seguridad}
+
+La colección \code{marcas} de Firestore guarda un documento por jugador, cuyo identificador es el del usuario, con su puntuación, su récord de asaltos y su nombre de usuario. Cada escritura solo toca su campo y el nombre, para que la marca y el récord no se pisen. Las reglas de seguridad~\cite{firestore_rules} publicadas son las del listado~\ref{lst:reglas}.
+
+\begin{lstlisting}[caption={Reglas de seguridad de Firestore.}, label={lst:reglas}]
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /marcas/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+\end{lstlisting}
+
+Solo se pueden leer las marcas con la sesión iniciada (ver la marca global es, por decisión del autor, una ventaja de registrarse), y cada jugador solo puede escribir su propio documento. La colección de códigos de recuperación no tiene regla, de modo que queda denegada a cualquier cliente; solo la usan las funciones en la nube con el SDK de administrador, que no está sujeto a las reglas.
+% PENDIENTE (autor): región de la base de datos de Firestore.
+
+\subsection{Funciones en la nube}
+
+Las tres funciones (\code{functions/index.js}, 199 líneas) se despliegan con la herramienta de línea de órdenes de Firebase~\cite{firebase_functions} y usan \code{firebase-functions}~7.4.0, \code{firebase-admin}~14.5.0 y nodemailer.
+
+\begin{enumerate}
+  \item \textbf{\code{enviarContacto}} recibe el título y el cuerpo del mensaje con el \textit{idToken} en la cabecera \code{Authorization}. Verifica el token en el servidor, sin fiarse del correo que diga el cliente, y envía un correo al buzón del proyecto con el correo del jugador como dirección de respuesta.
+  \item \textbf{\code{solicitarCodigoRecuperacion}} recibe un correo. Si tiene cuenta, genera un código de seis cifras, lo guarda con su caducidad (15 minutos) y un contador de intentos y lo envía por correo. Si no tiene cuenta, responde con éxito igualmente sin enviar nada, para que el formulario no sirva para averiguar qué correos están registrados.
+  \item \textbf{\code{restablecerContrasenaConCodigo}} comprueba que el código existe, no ha caducado y coincide, con un máximo de cinco intentos. Si es correcto, cambia la contraseña con el SDK de administrador (un cliente no puede hacerlo) y borra el código, que es de un solo uso.
+\end{enumerate}
+
+Los errores se devuelven en castellano y el cliente los muestra tal cual; los inesperados se registran en Cloud Logging. Fue precisamente el registro de errores el que permitió diagnosticar que la versión 14 de \code{firebase-admin} había eliminado la API antigua y un \code{catch} genérico disfrazaba el fallo de \enquote{sesión no válida} (reto~30).
+
+\subsection{Correo y secretos}
+
+El correo se envía por Gmail SMTP con una contraseña de aplicación de la cuenta del proyecto, que requiere la verificación en dos pasos. Las credenciales se guardan como secretos de Secret Manager~\cite{firebase_secrets}, introducidos a mano con la herramienta de línea de órdenes y nunca escritos en ningún fichero; el buzón de destino es una constante del código.
+
+\subsection{Despliegue y coste}
+
+Las funciones de segunda generación obligan a usar el plan Blaze, de pago por uso, aunque no se supere la capa gratuita. Al volumen de un TFG el coste esperado es nulo: la capa gratuita incluye dos millones de invocaciones de funciones al mes y, en Firestore, 50\,000 lecturas y 20\,000 escrituras diarias~\cite{firebase_pricing}. Para evitar costes de almacenamiento, una política borra automáticamente las imágenes de contenedor de más de un día. Ni el servidor de juego ni los clientes necesitan Node.js: los clientes solo hacen peticiones HTTPS.
+
+\clearpage

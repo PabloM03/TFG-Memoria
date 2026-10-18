@@ -1,0 +1,284 @@
+% =====================================================================
+%  4. Análisis del sistema
+% =====================================================================
+\section{Análisis del sistema}\label{sec:analisis}
+
+Esta sección recoge el análisis de \juego{} como sistema software: quién interactúa con él, qué debe hacer (requisitos funcionales), con qué propiedades de calidad debe hacerlo (requisitos no funcionales) y cómo se concretan las interacciones principales en casos de uso. Los requisitos se han obtenido de los objetivos de la sección~\ref{sec:objetivos} y de las decisiones de producto tomadas por el autor durante el desarrollo; todos están implementados en la versión actual, salvo que se indique lo contrario.
+
+\subsection{Actores}
+
+\begin{table}[H]
+\centering
+\caption{Actores del sistema.}\label{tab:actores}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+\toprule
+\textbf{Actor} & \textbf{Descripción} \\
+\midrule
+Jugador & Persona que usa el juego en Android o PC sin haber iniciado sesión. Puede jugar a todos los modos, configurar el audio y consultar las instrucciones. Su marca y su récord se guardan solo en el dispositivo. \\
+Jugador registrado & Especialización del jugador con una cuenta iniciada. Además, sincroniza su marca y su récord con la cuenta, ve las marcas globales, aparece con su nombre de usuario y puede escribir al formulario de contacto. \\
+Servidor de juego & Instancia del juego sin interfaz gráfica que aloja la arena en línea: acepta conexiones, crea los objetos de red, asigna equipos y retransmite el estado. \\
+Firebase & Sistema externo (Google) que autentica a los usuarios, almacena marcas y récords y ejecuta las funciones de contacto y recuperación de contraseña. \\
+Desarrollador & Autor del proyecto. Genera las versiones del servidor y de los clientes; el despliegue del servidor lo ejecuta GitHub Actions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requisitos funcionales}
+
+Los requisitos funcionales se agrupan por área. Cada uno lleva un identificador que se usa en la trazabilidad con las pruebas (sección~\ref{sec:pruebas}).
+
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.3cm}L@{}}
+\caption{Requisitos funcionales.}\label{tab:rf}\\
+\toprule
+\textnormal{\textbf{Id}} & \textbf{Requisito} \\
+\midrule
+\endfirsthead
+\toprule
+\textnormal{\textbf{Id}} & \textbf{Requisito} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\textit{Combate}} \\
+RF-01 & El jugador debe poder mover al caballero con un joystick táctil, con el teclado o con un mando, y combinar los tres a la vez. \\
+RF-02 & El caballero debe poder realizar dos ataques con espada, una patada, un salto, dos esquivas, agacharse y defenderse con el escudo. \\
+RF-03 & Un golpe recibido con el escudo activo y de frente al atacante (±30°) no debe causar daño. \\
+RF-04 & El caballero debe poder girar alrededor del centro de la arena, salvo mientras se defiende o ejecuta un ataque con espada. \\
+RF-05 & El jugador debe poder invocar un Warrok aliado cada vez que se llena una carga que se rellena con el daño que hace su caballero. Con el caballero muerto, solo mientras observa a un aliado vivo. \\
+RF-06 & Los Warroks deben perseguir y atacar de forma autónoma al enemigo vivo más cercano y celebrar cuando no queden enemigos. \\
+RF-07 & El daño debe aplicarse en el fotograma de impacto de cada animación, a los enemigos situados dentro del cono y del alcance del ataque, con una reacción según la dirección del golpe. \\
+RF-08 & Un personaje sin vida debe morir con su animación y quedar apoyado en el suelo; si recupera vida, debe reincorporarse. \\
+RF-09 & El caballero debe recuperar vida al celebrar la derrota de un enemigo. \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Modos de juego}} \\
+RF-10 & El juego debe ofrecer un modo Clásico: duelo del caballero contra un Warrok. \\
+RF-11 & El modo Personalizada debe permitir elegir el número de aliados (0--20) y de enemigos (1--20), su nivel de fuerza (0,3--4) y si participa el caballero del jugador. \\
+RF-12 & Si el caballero no participa o muere, la cámara debe seguir a los aliados vivos (modo espectador) e indicar a quién se está viendo. \\
+RF-13 & El modo Asaltos debe generar batallas encadenadas de dificultad creciente y permitir pasar al siguiente asalto, reiniciar desde el primero y guardar la partida para continuarla. \\
+RF-14 & El modo Multijugador debe conectar al jugador con el servidor dedicado, asignarle un equipo y mostrar el nombre de usuario de cada jugador sobre su caballero. \\
+RF-15 & Las partidas sin conexión deben terminar con victoria cuando no quede ningún enemigo vivo y con derrota cuando no quede nadie vivo del bando del jugador, mostrándolo en pantalla. \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Puntuación y récords}} \\
+RF-16 & El modo Personalizada debe calcular una puntuación a partir de la configuración de la batalla y mostrarla antes de jugar. \\
+RF-17 & El sistema debe guardar la mejor marca del jugador en el dispositivo y en su cuenta y mostrar la mejor marca global. \\
+RF-18 & El modo Asaltos debe guardar el récord de asaltos superados en el dispositivo, en la cuenta y como récord global, con el nombre de quien lo tiene. \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Cuentas de usuario}} \\
+RF-19 & El jugador debe poder registrarse con correo, contraseña y nombre de usuario. \\
+RF-20 & El jugador debe poder iniciar sesión, y la sesión debe mantenerse entre ejecuciones sin volver a pedir la contraseña. \\
+RF-21 & Al cerrar sesión deben borrarse del dispositivo la marca, el récord y la partida de asaltos guardada. \\
+RF-22 & El jugador debe poder recuperar su contraseña mediante un código enviado a su correo. \\
+RF-23 & Un jugador registrado debe poder enviar un mensaje a los desarrolladores desde el juego. \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Interfaz}} \\
+RF-24 & El menú de pausa debe congelar la partida sin conexión y, en línea, permitir salir desconectando del servidor sin detener la partida de los demás. \\
+RF-25 & Al abrir el menú de pausa debe mostrarse la información de la partida en curso. \\
+RF-26 & El jugador debe poder ajustar por separado el volumen de la música y de los efectos. \\
+RF-27 & El juego debe incluir instrucciones de los modos, los controles y los combos. \\
+RF-28 & Durante la partida deben mostrarse barras de vida coloreadas por bando, la carga del Warrok y, en Personalizada, el número de aliados y enemigos vivos. \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Servidor y despliegue}} \\
+RF-29 & Un ejecutable sin interfaz gráfica debe arrancar siempre como servidor, sin configuración manual. \\
+RF-30 & Subir una nueva versión del servidor al repositorio debe desplegarla automáticamente en la máquina de producción. \\
+\end{xltabular}
+
+\subsection{Requisitos no funcionales}
+
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.5cm}P{2.6cm}L@{}}
+\caption{Requisitos no funcionales.}\label{tab:rnf}\\
+\toprule
+\textnormal{\textbf{Id}} & \textbf{Categoría} & \textbf{Requisito} \\
+\midrule
+\endfirsthead
+\toprule
+\textnormal{\textbf{Id}} & \textbf{Categoría} & \textbf{Requisito} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RNF-01 & Portabilidad & El cliente debe funcionar en Android (ARM64, API~23 o superior, horizontal) y en Windows con el mismo código. \\
+RNF-02 & Portabilidad & Los servicios en la nube deben usarse sin SDK nativos, para no ligar el código a una plataforma. \\
+RNF-03 & Rendimiento & El servidor debe funcionar en una máquina virtual de 1~GB de memoria; en reposo no debe ocupar más de un pequeño porcentaje de CPU (medido: 1,5~\%). \\
+RNF-04 & Capacidad & El servidor debe admitir hasta 20 conexiones simultáneas en una arena compartida. \\
+RNF-05 & Disponibilidad & El servidor debe reiniciarse solo si el proceso termina y tras reiniciar la máquina. \\
+RNF-06 & Coherencia & La vida de cada personaje debe ser la misma en todas las pantallas, también para quien entra con la partida empezada. \\
+RNF-07 & Usabilidad & Los controles táctiles deben poder usarse sin mirar (joystick flotante) y admitir pulsaciones mantenidas. \\
+RNF-08 & Usabilidad & Los textos del HUD deben ser legibles en móvil, escalando según la densidad de la pantalla. \\
+RNF-09 & Usabilidad & Toda la interfaz y los mensajes de error deben estar en castellano. \\
+RNF-10 & Seguridad & Las contraseñas no deben guardarse ni en la app ni en la base de datos. \\
+RNF-11 & Seguridad & Cada jugador solo puede escribir sus propios datos; leer las marcas exige sesión. \\
+RNF-12 & Seguridad & La identidad de quien llama a una función en la nube debe verificarse en el servidor. \\
+RNF-13 & Seguridad & La recuperación de contraseña debe caducar (15~min), limitar los intentos (5), ser de un solo uso y no revelar qué correos están registrados. \\
+RNF-14 & Seguridad & Las credenciales (correo, SSH) deben guardarse como secretos, nunca en el código. \\
+RNF-15 & Mantenibilidad & La interfaz debe poder regenerarse de forma reproducible desde herramientas de editor. \\
+RNF-16 & Mantenibilidad & El código debe estar versionado y el despliegue del servidor, automatizado. \\
+RNF-17 & Coste & La infraestructura debe caber en capas gratuitas (Oracle Cloud Free Tier y la cuota gratuita de Firebase). \\
+RNF-18 & Persistencia & Los ajustes y marcas locales deben guardarse de forma explícita, porque Android puede cerrar la app sin avisar. \\
+RNF-19 & Legalidad & Los recursos de terceros deben tener licencia compatible; el arte de la interfaz es propio. \\
+\end{xltabular}
+
+\subsection{Casos de uso}
+
+La figura~\ref{fig:casos-uso} muestra el diagrama de casos de uso del sistema. El jugador registrado hereda todos los casos del jugador y añade los que dependen de la cuenta. Los casos de juego en línea involucran al servidor, y los de cuenta, a Firebase.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cu/.style={draw, ellipse, fill=black!4, minimum width=5.2cm, minimum height=0.68cm, font=\footnotesize, align=center, inner sep=1pt},
+  actor/.style={font=\footnotesize, align=center},
+  linea/.style={thin}
+]
+% Monigote de actor: posición y nombre
+\newcommand{\monigote}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw (0,0.55) circle (0.15);
+    \draw (0,0.4) -- (0,0) (-0.25,0.28) -- (0.25,0.28) (0,0) -- (-0.18,-0.3) (0,0) -- (0.18,-0.3);
+    \node[actor, below] at (0,-0.32) {#2};
+  \end{scope}}
+
+% Casos de uso en una columna
+\foreach \nom/\txt [count=\k] in {clasico/Jugar Clásico, perso/Jugar Personalizada, asaltos/Jugar Asaltos,
+    online/Jugar Multijugador, invocar/Invocar Warrok, pausa/Pausar o salir, ajustes/Ajustar audio,
+    instr/Consultar instrucciones, registro/Registrarse, login/Iniciar sesión,
+    recup/Recuperar contraseña, marcas/Consultar marcas y récords, contacto/Enviar mensaje de contacto,
+    logout/Cerrar sesión}
+  \node[cu] (\nom) at (0,-0.8*\k) {\txt};
+
+\begin{scope}[on background layer]
+\node[draw, rounded corners=4pt, fit=(clasico)(logout), inner sep=8pt, label={[font=\small\bfseries]above:ShadowSteel Clash}] {};
+\end{scope}
+
+% Actores
+\monigote{(-5.2,-5.0)}{Jugador}
+\coordinate (jug) at (-4.9,-4.7);
+\monigote{(-5.2,-10.6)}{Jugador\\registrado}
+\coordinate (reg) at (-4.9,-10.3);
+\draw[-{Triangle[open,length=2.5mm]}] (-5.2,-10.1) -- (-5.2,-6.15);
+
+\monigote{(5.2,-9.4)}{Firebase}
+\coordinate (fb) at (4.9,-9.1);
+\monigote{(5.2,-3.9)}{Servidor\\de juego}
+\coordinate (srv) at (4.9,-3.6);
+
+% Asociaciones
+\foreach \c in {clasico,perso,asaltos,online,invocar,pausa,ajustes,instr,registro,login,recup}
+  \draw[linea] (jug) -- (\c.west);
+\foreach \c in {marcas,contacto,logout}
+  \draw[linea] (reg) -- (\c.west);
+\foreach \c in {registro,login,recup,marcas,contacto}
+  \draw[linea] (fb) -- (\c.east);
+\draw[linea] (srv) -- (online.east);
+\draw[linea] (srv) -- (invocar.east);
+\end{tikzpicture}
+\caption{Diagrama de casos de uso.}\label{fig:casos-uso}
+\end{figure}
+
+A continuación se describen los casos de uso principales. Los casos de uso sencillos (ajustar el audio, consultar las instrucciones, pausar o cerrar sesión) se recogen solo en el diagrama y en los requisitos funcionales.
+
+% Plantilla de caso de uso: id, nombre, actores, precondición, flujo, alternativas, postcondición
+\newcommand{\casodeuso}[7]{%
+\begin{table}[H]
+\centering
+\small
+\caption{Caso de uso #1: #2.}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}P{2.9cm}L@{}}
+\toprule
+Actores & #3 \\
+Precondición & #4 \\
+Flujo principal & #5 \\
+Alternativas & #6 \\
+Postcondición & #7 \\
+\bottomrule
+\end{tabularx}
+\end{table}}
+
+\casodeuso{CU-01}{Jugar una partida personalizada}
+{Jugador.}
+{El jugador está en el menú principal.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item El jugador elige \enquote{Jugar} y después \enquote{Personalizada}.
+\item El sistema muestra los ajustes de la batalla y la puntuación que obtendría al ganar, que se recalcula al mover los deslizadores.
+\item El jugador ajusta aliados, enemigos y fuerza, decide si participa con su caballero y pulsa \enquote{¡Pelear!}.
+\item El sistema guarda la configuración, carga la arena y genera los Warroks de cada bando escalados según la fuerza.
+\item El jugador combate hasta que no queda ningún enemigo vivo.
+\item El sistema muestra el pergamino de \enquote{Victoria}, calcula la puntuación y actualiza la marca personal si la mejora.
+\end{enumerate}}
+{3a. Sin caballero, la partida se sigue como espectador. 5a. Si no queda nadie vivo del bando del jugador durante 1,5~s, el sistema muestra \enquote{Derrota} y no puntúa. 6a. Con sesión iniciada, la marca también se sube a la cuenta si la mejora.}
+{La marca personal refleja la mejor puntuación conseguida.}
+
+\casodeuso{CU-02}{Jugar un asalto}
+{Jugador.}
+{El jugador está en el menú de Personalizada.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item El jugador pulsa \enquote{Modo Asalto} y después \enquote{¡Pelear!}.
+\item El sistema carga la partida guardada (y la borra del dispositivo) o, si no hay, genera el asalto 1.
+\item El sistema muestra el marcador del asalto (número, fuerza de la IA y marca en juego) durante 3~s.
+\item El jugador gana el asalto.
+\item El sistema guarda el récord, el asalto siguiente y muestra una flecha para continuar.
+\item El jugador pulsa la flecha y el sistema genera el asalto $n+1$.
+\end{enumerate}}
+{4a. Si el jugador pierde, se borra lo guardado; puede reiniciar desde el asalto 1. 4b. Si elige \enquote{Guardar y salir}, se guarda la batalla tal cual (posición, rotación y vida de cada personaje, carga y Warroks invocados). 4c. Si la app pasa a segundo plano o se cierra normalmente, también se guarda el estado del momento.}
+{El récord de asaltos y la partida guardada reflejan el progreso real del jugador.}
+
+\casodeuso{CU-03}{Invocar un Warrok}
+{Jugador; Servidor de juego (en línea).}
+{Hay una partida en curso y la carga del Warrok está llena.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item El jugador pulsa el botón con la silueta del Warrok.
+\item El sistema gasta la carga y crea un Warrok aliado sobre el caballero, que entra con un salto y un rugido.
+\item El Warrok busca al enemigo vivo más cercano y combate de forma autónoma.
+\item La carga se rellena con el daño que hace el caballero hasta llenarse de nuevo.
+\end{enumerate}}
+{1a. Con la carga sin llenar, el botón está deshabilitado. 1b. Con el caballero muerto, solo se puede invocar mientras la cámara sigue a un aliado vivo. 2a. En línea, el cliente lo pide al servidor con un \textit{Command} y el servidor lo crea con autoridad del cliente y lo anuncia a todos.}
+{Hay un Warrok más en el bando del jugador.}
+
+\casodeuso{CU-04}{Jugar una partida multijugador}
+{Jugador; Servidor de juego.}
+{El dispositivo tiene conexión a Internet.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item El jugador elige \enquote{Multijugador} y una de las opciones de partida.
+\item El sistema carga la arena en línea y conecta con el servidor.
+\item El servidor crea el caballero del jugador y le asigna el equipo menos poblado.
+\item El cliente envía el nombre de usuario, que el servidor reparte a todos.
+\item El jugador combate contra el equipo rival; el estado del resto de jugadores se reproduce desde la red.
+\item El jugador abre el menú y pulsa \enquote{Salir}.
+\item El sistema desconecta del servidor y vuelve al menú; el servidor destruye sus objetos.
+\end{enumerate}}
+{2a. Si el cliente tiene una versión del código de red distinta a la del servidor, la conexión falla sin explicación (limitación conocida, sección~\ref{sec:limitaciones}). 5a. Si el caballero muere y hay compañeros vivos, la cámara los sigue.}
+{El jugador ha salido de la partida y los demás siguen jugando.}
+
+\casodeuso{CU-05}{Registrarse}
+{Jugador; Firebase.}
+{El jugador no ha iniciado sesión.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item En Opciones, tarjeta \enquote{Cuenta}, el jugador elige \enquote{Regístrate}.
+\item Introduce correo, contraseña y nombre de usuario (3--12 caracteres) y pulsa \enquote{Crear cuenta}.
+\item El sistema crea la cuenta en Firebase Authentication, guarda el nombre como nombre visible y almacena la sesión en el dispositivo.
+\end{enumerate}}
+{3a. Si el correo ya existe, la contraseña es débil (menos de 6 caracteres) o el correo no es válido, se muestra el error en castellano.}
+{El jugador queda registrado y con la sesión iniciada.}
+
+\casodeuso{CU-06}{Recuperar la contraseña}
+{Jugador; Firebase.}
+{El jugador tiene una cuenta y no recuerda la contraseña.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item El jugador pulsa \enquote{¿Olvidaste tu contraseña?} e introduce su correo.
+\item La función en la nube genera un código de 6 cifras válido 15~minutos y lo envía por correo.
+\item El jugador introduce el código y la nueva contraseña.
+\item La función comprueba el código, cambia la contraseña con el SDK de administrador y borra el código.
+\end{enumerate}}
+{2a. Si el correo no tiene cuenta, la respuesta es la misma pero no se envía nada. 4a. Código caducado: se borra y se informa. 4b. Al quinto intento fallido el código se borra.}
+{La contraseña de la cuenta ha cambiado y el código ya no es válido.}
+
+\casodeuso{CU-07}{Enviar un mensaje de contacto}
+{Jugador registrado; Firebase.}
+{El jugador ha iniciado sesión.}
+{\begin{enumerate}[leftmargin=*, nosep]
+\item El jugador abre \enquote{Contacto}, escribe un título y un mensaje y pulsa \enquote{Enviar}.
+\item El sistema renueva el token de sesión si le quedan menos de 5 minutos y llama a la función de contacto.
+\item La función verifica el token y envía el mensaje al buzón del proyecto con el correo del jugador como dirección de respuesta.
+\end{enumerate}}
+{1a. Sin sesión iniciada no se puede enviar el mensaje. 3a. Token no válido: se rechaza y se muestra el error del servidor.}
+{El mensaje llega identificado al buzón del proyecto.}
+
+\clearpage
