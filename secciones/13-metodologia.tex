@@ -79,6 +79,7 @@ Cloud Logging & Diagnóstico de las funciones en la nube \\
 Python (Pillow, NumPy, SciPy) & Generación del arte de la interfaz y maquetas \\
 Compilador \code{csc} de Unity & Validación del código sin abrir el editor \\
 Overleaf y \LaTeX & Redacción de esta memoria \\
+Claude Code, Termux y la aplicación de Claude & Asistente de programación con IA para el código y la memoria, también desde el móvil (sección~\ref{sec:uso-ia}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -101,6 +102,39 @@ Overleaf y \LaTeX & Redacción de esta memoria \\
 % commits de septiembre y octubre de 2026 incluyen la línea Co-Authored-By: Claude.
 La base de \juego{} la construyó el autor a mano, sin herramientas de inteligencia artificial: las escenas, los personajes, el sistema de combate, las animaciones, la IA de los Warroks, la primera versión del modo en línea, el servidor y el \textit{pipeline} de despliegue. Ese trabajo va desde los primeros desarrollos hasta abril de 2026. Se hizo pieza a pieza, con periodos largos dedicados a entender y resolver un mismo error.
 
-A partir de septiembre de 2026, el autor usó un asistente de programación basado en inteligencia artificial (Claude) como herramienta de apoyo. Lo empleó sobre todo en la fase final del proyecto: en los retoques y la estética, y también en las funciones añadidas en ese periodo. Los commits de septiembre y octubre de 2026 lo reflejan como coautor. El diseño del juego, las decisiones de producto y la validación de cada cambio corresponden al autor.
+A partir de septiembre de 2026, el autor incorporó un asistente de programación basado en inteligencia artificial, Claude Code. Es una herramienta que trabaja sobre los ficheros de un proyecto: lee el código, edita ficheros y ejecuta órdenes~\cite{claude_code}. La empleó sobre todo en la fase final del proyecto: en los retoques y la estética, y también en las funciones añadidas en ese periodo. Los commits de septiembre y octubre de 2026 incluyen la línea \texttt{Co-Authored-By: Claude}, que la herramienta añade para dejar constancia de su intervención en cada cambio.
+
+\paragraph{Entorno de trabajo.} El asistente forma parte de un entorno pensado para trabajar desde cualquier sitio (figura~\ref{fig:entorno-ia}):
+\begin{itemize}
+  \item \textbf{Juego.} Claude Code trabaja sobre el repositorio del juego en el ordenador de desarrollo, junto al editor de Unity. El autor prueba cada cambio en el editor y en el móvil antes de darlo por bueno. Los cambios del servidor se despliegan con el \textit{pipeline} de la sección~\ref{sec:infraestructura}.
+  \item \textbf{Memoria.} Se escribe en \LaTeX{} en un repositorio de GitHub sincronizado con Overleaf, que es donde se compila el PDF~\cite{overleaf_github}. Para no depender de tener el ordenador encendido, Claude Code se ejecuta en el propio móvil, dentro de un Ubuntu sobre Termux, un entorno Linux para Android~\cite{termux}. El autor se conecta a esa sesión desde la aplicación de Claude gracias a su modo de control remoto~\cite{claude_remote}. Los cambios se suben a GitHub, Overleaf los incorpora y el autor revisa el resultado en el PDF.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[caja/.append style={font=\footnotesize, text width=4.4cm, minimum height=1.1cm}]
+% Memoria (izquierda)
+\node[caja] (app) at (0,0) {Aplicación de Claude\\(móvil o navegador)};
+\node[caja] (movil) at (0,-2.3) {Móvil (Termux y Ubuntu)\\Claude Code};
+\node[caja] (ghm) at (0,-4.6) {GitHub\\repositorio de la memoria};
+\node[caja] (ovl) at (0,-6.9) {Overleaf\\compilación del PDF};
+\draw[dobleflecha] (app) -- node[etiqueta, right=3pt]{control remoto} (movil);
+\draw[dobleflecha] (movil) -- node[etiqueta, right=3pt]{\texttt{git pull} / \texttt{push}} (ghm);
+\draw[dobleflecha] (ghm) -- node[etiqueta, right=3pt]{sincronización} (ovl);
+% Juego (derecha)
+\node[caja] (pc) at (8,0) {Ordenador\\Unity~6 y Claude Code};
+\node[caja] (ghj) at (8,-2.3) {GitHub\\repositorio del juego};
+\node[caja] (srv) at (8,-4.6) {Servidor de juego\\Oracle Cloud};
+\draw[dobleflecha] (pc) -- node[etiqueta, right=3pt]{\texttt{git pull} / \texttt{push}} (ghj);
+\draw[flecha] (ghj) -- node[etiqueta, right=3pt]{GitHub Actions} (srv);
+\begin{scope}[on background layer]
+\node[grupo, fit=(app)(ovl), label={[font=\footnotesize]above:Memoria}] {};
+\node[grupo, fit=(pc)(srv), label={[font=\footnotesize]above:Juego}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Entorno de trabajo con el asistente de programación: el juego se edita en el ordenador y la memoria, desde cualquier sitio a través del móvil.}\label{fig:entorno-ia}
+\end{figure}
+
+\paragraph{Una herramienta, no un autor.} Claude Code es una herramienta de trabajo, como el editor de Unity o el compilador, y no una persona que participe en el proyecto. No toma las decisiones del proyecto: propone y aplica cambios a petición del autor, que los revisa y los valida. Su aportación es práctica: optimiza los resultados y permite trabajar de forma más cómoda, flexible y eficiente, también desde el móvil. El diseño del juego, las decisiones de producto y la validación de cada cambio corresponden al autor.
 
 \clearpage
