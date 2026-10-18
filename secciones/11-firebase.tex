@@ -24,11 +24,11 @@ Se valoraron dos alternativas: un servicio propio en el servidor de Oracle, desc
 \node[grupo, fit=(auth)(rec), label={[font=\footnotesize]above:Cliente Unity}] {};
 \end{scope}
 
-\node[caja, text width=4.0cm] (it) at (6.5,0) {Identity Toolkit y Secure Token\\(registro, inicio de sesión, refresco)};
-\node[caja, text width=4.0cm] (fs) at (6.5,-1.5) {Cloud Firestore\\\texttt{marcas/\{uid\}}};
-\node[caja, text width=4.0cm] (fc) at (6.5,-3.0) {Función \code{enviarContacto}};
-\node[caja, text width=4.0cm] (fr) at (6.5,-4.5) {Funciones de recuperación\\de contraseña};
-\node[caja] (gm) at (10.2,-3.75) {Gmail\\SMTP};
+\node[caja, text width=4.0cm] (it) at (7.2,0) {Identity Toolkit y Secure Token\\(registro, inicio de sesión, refresco)};
+\node[caja, text width=4.0cm] (fs) at (7.2,-1.5) {Cloud Firestore\\\texttt{marcas/\{uid\}}};
+\node[caja, text width=4.0cm] (fc) at (7.2,-3.0) {Función \code{enviarContacto}};
+\node[caja, text width=4.0cm] (fr) at (7.2,-4.5) {Funciones de recuperación\\de contraseña};
+\node[caja] (gm) at (10.9,-3.75) {Gmail\\SMTP};
 
 \draw[flecha] (auth) -- node[etiqueta, above]{REST} (it);
 \draw[flecha] (marca) -- node[etiqueta, above]{REST + token} (fs);
