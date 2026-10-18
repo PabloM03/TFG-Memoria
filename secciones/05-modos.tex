@@ -13,9 +13,9 @@
 \textbf{Modo} & \textbf{Escena} & \textbf{Descripción} \\
 \midrule
 Clásico & \code{scene1} & Duelo del caballero contra un Warrok. \\
-Personalizada & \code{scene1 1} & El jugador diseña la batalla: aliados, enemigos, fuerza y si participa con su caballero. Tiene puntuación y contador de ejércitos. \\
-Asaltos & \code{scene1 1} & Variante de Personalizada: batallas encadenadas de dificultad creciente, con guardado y récord. \\
-Multijugador & \code{scene1 2} & Arena compartida en un servidor dedicado, por equipos, con hasta 20 conexiones simultáneas. \\
+Personalizada & \texttt{scene1 1} & El jugador diseña la batalla: aliados, enemigos, fuerza y si participa con su caballero. Tiene puntuación y contador de ejércitos. \\
+Asaltos & \texttt{scene1 1} & Variante de Personalizada: batallas encadenadas de dificultad creciente, con guardado y récord. \\
+Multijugador & \texttt{scene1 2} & Arena compartida en un servidor dedicado, por equipos, con hasta 20 conexiones simultáneas. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -66,7 +66,7 @@ $E$ & $A$ & $P$ & \textbf{Puntuación} \\
 \end{tabular}
 \end{table}
 
-Hasta el 11 de octubre de 2026 la fórmula restaba además $S/600$, siendo $S$ los segundos de partida. Se eliminó a petición del autor: así, la puntuación que se muestra antes de jugar (\enquote{Si ganas ahora}, recalculada en vivo al mover los deslizadores) es exactamente la que se obtiene al ganar. La fórmula está implementada en \code{PuntuacionCalculator.Calcular(enemigos, aliados, poder)} y se aplica con los valores con los que se montó la batalla.
+Hasta el 11 de octubre de 2026 la fórmula restaba además $S/600$, siendo $S$ los segundos de partida. Se eliminó a petición del autor: así, la puntuación que se muestra antes de jugar (\enquote{Si ganas ahora}, recalculada en vivo al mover los deslizadores) es exactamente la que se obtiene al ganar. La fórmula está implementada en \texttt{PuntuacionCalculator.Calcular(enemigos, aliados, poder)} y se aplica con los valores con los que se montó la batalla.
 
 La victoria la decide \code{FinDePartida} (sección~\ref{sec:fin-partida}), y \code{DetectorVictoriaPersonalizada} se suscribe a su evento para puntuar. De este modo, la marca, el récord y el pergamino de \enquote{Victoria} siempre van juntos.
 
@@ -88,7 +88,7 @@ El modo Asaltos, añadido en octubre de 2026, encadena una partida tras otra con
 \begin{equation}
   E = \frac{\text{objetivo}}{P^{3}} + 2A + 0{,}8
 \end{equation}
-Se queda con la primera combinación que cae dentro de un margen de $\max(0{,}15;\ 5\,\%\ \text{del objetivo})$ o, si ninguna lo hace, con la más cercana. Para que una marca baja no se consiga con un gran número de Warroks pequeños, la suma de aliados y enemigos no pasa de $10/P$, acotada entre 3 y 10. La combinación se pasa a la escena como si se hubiera elegido en el menú, de modo que \code{BattlefieldController} no necesita saber nada de los asaltos.
+Se queda con la primera combinación que cae dentro de un margen de 0,15 o del 5~\% del objetivo (el mayor de los dos) o, si ninguna lo hace, con la más cercana. Para que una marca baja no se consiga con un gran número de Warroks pequeños, la suma de aliados y enemigos no pasa de $10/P$, acotada entre 3 y 10. La combinación se pasa a la escena como si se hubiera elegido en el menú, de modo que \code{BattlefieldController} no necesita saber nada de los asaltos.
 
 \paragraph{Durante el asalto.} \code{ControlAsaltos} muestra un pergamino-marcador con el número de asalto, la fuerza de la IA y la marca en juego (sección~\ref{sec:hud}). Al ganar se actualiza el récord de asaltos superados y aparece una flecha para pasar al siguiente asalto, que recarga la misma escena con la nueva combinación.
 

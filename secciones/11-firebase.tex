@@ -16,19 +16,19 @@ Se valoraron dos alternativas: un servicio propio en el servidor de Oracle, desc
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\footnotesize]
-\node[caja, text width=3.2cm] (auth) at (0,0) {\code{AuthService}};
-\node[caja, text width=3.2cm] (marca) at (0,-1.5) {\code{MarcaGlobalService}\\\code{RecordAsaltosService}};
-\node[caja, text width=3.2cm] (cont) at (0,-3.0) {\code{ContactoManager}};
-\node[caja, text width=3.2cm] (rec) at (0,-4.5) {\code{AuthService}\\(recuperación)};
+\node[caja, text width=3.7cm] (auth) at (0,0) {\code{AuthService}};
+\node[caja, text width=3.7cm] (marca) at (0,-1.5) {\code{MarcaGlobalService}\\\code{RecordAsaltosService}};
+\node[caja, text width=3.7cm] (cont) at (0,-3.0) {\code{ContactoManager}};
+\node[caja, text width=3.7cm] (rec) at (0,-4.5) {\code{AuthService}\\(recuperación)};
 \begin{scope}[on background layer]
 \node[grupo, fit=(auth)(rec), label={[font=\footnotesize]above:Cliente Unity}] {};
 \end{scope}
 
-\node[caja, text width=4.0cm] (it) at (6.0,0) {Identity Toolkit y Secure Token\\(registro, inicio de sesión, refresco)};
-\node[caja, text width=4.0cm] (fs) at (6.0,-1.5) {Cloud Firestore\\\texttt{marcas/\{uid\}}};
-\node[caja, text width=4.0cm] (fc) at (6.0,-3.0) {Función \code{enviarContacto}};
-\node[caja, text width=4.0cm] (fr) at (6.0,-4.5) {Funciones \code{solicitarCodigo-}\\\code{Recuperacion} y \code{restablecer-}\\\code{ContrasenaConCodigo}};
-\node[caja] (gm) at (10.6,-3.75) {Gmail\\SMTP};
+\node[caja, text width=4.0cm] (it) at (5.9,0) {Identity Toolkit y Secure Token\\(registro, inicio de sesión, refresco)};
+\node[caja, text width=4.0cm] (fs) at (5.9,-1.5) {Cloud Firestore\\\texttt{marcas/\{uid\}}};
+\node[caja, text width=4.0cm] (fc) at (5.9,-3.0) {Función \code{enviarContacto}};
+\node[caja, text width=4.0cm] (fr) at (5.9,-4.5) {Funciones \code{solicitarCodigo-}\\\code{Recuperacion} y \code{restablecer-}\\\code{ContrasenaConCodigo}};
+\node[caja] (gm) at (9.6,-3.75) {Gmail\\SMTP};
 
 \draw[flecha] (auth) -- node[etiqueta, above]{REST} (it);
 \draw[flecha] (marca) -- node[etiqueta, above]{REST + token} (fs);

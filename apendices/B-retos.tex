@@ -20,7 +20,7 @@ Este apéndice recoge los 57 retos técnicos resueltos durante el desarrollo, nu
 2 & Los clientes no conectaban tras reiniciar la VM & Dos cortafuegos; iptables sin regla para 7777 & Regla añadida y persistida (\code{netfilter-persistent}) \\
 3 & La VM se bloqueaba en los despliegues & 1 GB sin swap con el servidor en marcha durante la copia & 2 GB de swap y parar el servicio antes de copiar \\
 4 & El servidor consumía un núcleo entero vacío & Bucle headless sin límite de fps & Límite de 30 fps: del 103 \% al 1,5 \% de CPU \\
-5 & \code{Found no receiver for incoming ClientRpc} & Cliente y servidor con distinto código de red & Regeneración conjunta de ambos builds \\
+5 & \texttt{Found no receiver for incoming ClientRpc} & Cliente y servidor con distinto código de red & Regeneración conjunta de ambos builds \\
 6 & La vida divergía entre pantallas & Todas las máquinas aplicaban el daño; dos sistemas de sincronización paralelos & Autoridad única sobre la vida y un solo sistema por eventos \\
 7 & Muertos con la barra llena en otras pantallas & El valor negativo del golpe final se confundía con \enquote{sin dato} & Vida saturada en 0 al restar y al enviar \\
 8 & Personajes que no morían para quien entraba tarde & El valor replicado llegaba antes de la inicialización & Inicialización anticipada y reaplicación del último valor \\

@@ -19,7 +19,7 @@ El núcleo de \juego{} es el combate cuerpo a cuerpo en una arena circular. Las 
 
 \subsection{Sistema de combate}
 
-\paragraph{Impacto sincronizado con la animación.} Cada animación de ataque tiene un \textit{Animation Event}~\cite{unity_animevents} en el fotograma del impacto que llama al método \code{ApplyAttack} con cuatro parámetros codificados como texto: \code{"ángulo/alcance/daño/tipo"}, es decir, la apertura del cono de ataque, el alcance, el daño y el tipo de sonido. Así, el daño se aplica exactamente cuando el jugador ve el golpe, y ajustar un ataque solo exige cambiar los parámetros del evento.
+\paragraph{Impacto sincronizado con la animación.} Cada animación de ataque tiene un \textit{Animation Event}~\cite{unity_animevents} en el fotograma del impacto que llama al método \code{ApplyAttack} con cuatro parámetros codificados como texto: \texttt{"ángulo/alcance/daño/tipo"}, es decir, la apertura del cono de ataque, el alcance, el daño y el tipo de sonido. Así, el daño se aplica exactamente cuando el jugador ve el golpe, y ajustar un ataque solo exige cambiar los parámetros del evento.
 
 \paragraph{Detección de objetivos.} El golpe alcanza a los enemigos situados dentro del cono, medido respecto a la dirección del atacante, y a menos distancia que el alcance. Con Warroks de tamaños muy distintos, medir la distancia entre centros resulta injusto: un Warrok pequeño chocaba con el cuerpo de uno grande antes de llegar a su distancia de ataque y se quedaba andando contra él sin atacar nunca. Desde octubre de 2026 la distancia se mide \enquote{como si los dos fueran del mismo tamaño} (\code{HealthController.DistanciaComoIguales}):
 \begin{equation}
