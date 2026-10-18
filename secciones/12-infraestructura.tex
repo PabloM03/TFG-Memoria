@@ -96,7 +96,7 @@ jobs:
           script: sudo systemctl stop tekencombat.service || true
 \end{lstlisting}
 
-\paragraph{Evolución.} Los primeros intentos, en mayo y junio de 2025, compilaban Unity dentro de GitHub Actions con una licencia activada en la máquina de integración, lo que requirió decenas de iteraciones. El primer servidor era Windows, con un script de despliegue en PowerShell. En septiembre de 2025 el proceso se simplificó: compilación en local, servidor Linux con \code{systemd} y un \textit{pipeline} que solo copia y reinicia. En abril de 2026 el despliegue pasó a dispararse solo con cambios en \code{builds/}.
+\paragraph{Evolución.} Este \textit{pipeline} es el resultado de varias etapas, del despliegue manual por SSH a la compilación en la nube de Unity, que la sección~\ref{sec:evolucion} describe. Su forma actual data de septiembre de 2025, cuando se pasó a compilar en local y a desplegar en un servidor Linux con \code{systemd}. En abril de 2026 el despliegue pasó a dispararse solo con cambios en \code{builds/}.
 
 \subsection{Generación de compilaciones}
 

@@ -9,7 +9,7 @@ Para encontrarlos todos, busca `PENDIENTE` en Overleaf (Ctrl+Shift+F).
 - [ ] **Normativa de la universidad.** Plantilla oficial (si la hay), extensión
       máxima, apartados obligatorios, portada (tutor/a, convocatoria) y estilo de
       citas. Si hay plantilla, el contenido se pasa a ella sin reescribirlo.
-- [ ] **Uso de IA.** Cómo declarar el asistente de programación (sección 14.4 y
+- [ ] **Uso de IA.** Cómo declarar el asistente de programación (sección 14.5 y
       resumen). Hay un párrafo provisional.
 - [ ] **Valoración personal** (17.4): qué has aprendido, qué harías distinto y qué
       competencias del grado has aplicado.
@@ -38,8 +38,12 @@ PR-28 (pergamino de información del menú).
       integran en GitHub Actions, la 13.3.
 - [x] **Estado del arte** (sección 3, `secciones/02b-estado-arte.tex`): juegos de
       referencia, soluciones de red y servicios en la nube, con referencias
-      comprobadas el 18/10/2026. Falta que el autor diga por qué eligió Mirror y por
-      qué descartó Unity Gaming Services (comentarios `PENDIENTE` en la sección).
+      comprobadas el 18/10/2026. Falta que el autor diga por qué descartó Unity
+      Gaming Services (comentario `PENDIENTE` en la sección).
+- [ ] **Evolución del flujo de trabajo** (14.2): confirmar el orden y las fechas de
+      los servidores (primer servidor manual, Unity Cloud con Windows, AWS, Oracle),
+      qué servicio de Unity se usó, quién ponía la máquina Windows y qué problemas
+      dieron las migraciones.
 - [ ] **Planificación y costes.** Diagrama de Gantt por bloques (datos del
       apéndice C) y presupuesto. Infraestructura: Oracle Free Tier y Firebase dentro
       de la capa gratuita (0 €). Google Play: cuenta de 25 $. Coste de personal:

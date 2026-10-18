@@ -91,12 +91,13 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
 
 - Del autor:
   - normativa o plantilla de la universidad;
-  - cómo declarar el uso de IA (hay un párrafo provisional en 14.4);
+  - cómo declarar el uso de IA (hay un párrafo provisional en 14.5);
   - valoración personal (17.4);
   - modelo de móvil de las pruebas;
   - licencias de la música y del escenario;
   - región de Firestore;
-  - por qué eligió Mirror y descartó Unity Gaming Services (estado del arte);
+  - por qué descartó Unity Gaming Services (estado del arte);
+  - orden y fechas de los servidores: Unity Cloud, AWS y Oracle (metodología, 14.2);
   - desarrollo anterior a mayo de 2025.
 - **Pruebas pendientes de confirmar en el juego:** PR-05, 07, 08, 09, 16, 21, 23, 26
   y 28.

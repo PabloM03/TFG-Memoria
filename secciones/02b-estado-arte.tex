@@ -74,8 +74,7 @@ La predicción en el cliente y la compensación de latencia que traen Fusion y F
 
 En conjunto, Mirror cumple los requisitos de red del proyecto: no cobra por jugador, la partida no depende de un servicio externo, tiene un largo recorrido y lo usan juegos comerciales. Por modelo de coste y de alojamiento, la alternativa más cercana sería FishNet.
 
-% PENDIENTE (autor): el dossier no recoge por qué se eligió Mirror. Si hubo motivos
-% concretos (documentación, tutoriales, experiencia previa...), añadirlos aquí.
+\paragraph{Por qué Mirror.} El motivo decisivo fue práctico: los componentes de Mirror ya resuelven lo que \juego{} necesita sincronizar. \code{NetworkTransformHybrid} replica la posición y la rotación de cada personaje, y \code{NetworkAnimator}, sus animaciones (sección~\ref{sec:red}). Con esos tres datos cubiertos, el resto de la mecánica (el daño, la vida, los equipos) se construye encima. Llegar a ese planteamiento llevó tiempo. Al principio el autor sincronizaba el estado a mano con \textit{SyncVar}, mientras aprendía cómo funcionaba la librería, y solo después pasó a apoyarse en sus componentes.
 
 \subsection{Servicios en la nube para videojuegos}\label{sec:alt-backend}
 
