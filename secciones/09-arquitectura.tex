@@ -11,14 +11,14 @@ El sistema tiene tres piezas independientes (figura~\ref{fig:arquitectura}). El 
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\small]
+\begin{tikzpicture}[font=\footnotesize, caja/.append style={font=\footnotesize}]
 \node[caja, text width=3.2cm, minimum height=1.4cm] (cliente) at (0,0) {\textbf{Cliente Unity}\\Android / PC\\combate, IA, interfaz};
-\node[caja, text width=3.2cm, minimum height=1.4cm] (servidor) at (8.4,0) {\textbf{Servidor de juego}\\sin interfaz, Mirror\\TCP 7777};
-\node[caja, text width=2.4cm] (auth) at (-3.3,-3.2) {Authentication\\cuentas};
+\node[caja, text width=3.2cm, minimum height=1.4cm] (servidor) at (8.6,0) {\textbf{Servidor de juego}\\sin interfaz, Mirror\\TCP 7777};
+\node[caja, text width=2.4cm] (auth) at (-3.4,-3.2) {Authentication\\cuentas};
 \node[caja, text width=2.6cm] (store) at (0,-3.2) {Cloud Firestore\\marcas y récords};
-\node[caja, text width=3.0cm] (func) at (3.8,-3.2) {Cloud Functions\\contacto y recuperación};
-\node[caja] (gmail) at (3.8,-5.2) {Gmail SMTP};
-\node[caja, text width=2.8cm] (github) at (8.4,-3.2) {\textbf{GitHub}\\repositorio y Actions};
+\node[caja, text width=3.4cm] (func) at (4.0,-3.2) {Cloud Functions\\contacto y recuperación};
+\node[caja] (gmail) at (4.0,-5.2) {Gmail SMTP};
+\node[caja, text width=2.8cm] (github) at (8.6,-3.2) {\textbf{GitHub}\\repositorio y Actions};
 
 \begin{scope}[on background layer]
 \node[grupo, fit=(servidor), label={[font=\footnotesize]above:Oracle Cloud, VM Linux}] {};

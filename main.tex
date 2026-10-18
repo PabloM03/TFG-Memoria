@@ -73,6 +73,11 @@
 % --- Bibliografía ----------------------------------------------------
 \usepackage[backend=biber,style=numeric-comp,sorting=none,urldate=long]{biblatex}
 \addbibresource{referencias.bib}
+% Las URL largas de la bibliografía pueden partirse tras cualquier carácter,
+% para no dejar huecos entre sus partes
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
 
 % --- Enlaces (siempre al final) --------------------------------------
 \usepackage{url}

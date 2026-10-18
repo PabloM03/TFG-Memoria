@@ -114,8 +114,8 @@ Se queda con la primera combinación que cae dentro de un margen de 0,15 o del 5
 \draw[flecha] (gan.north) to[bend right=28] node[t, above]{flecha: asalto $n{+}1$} (jug.north);
 \draw[flecha] ([xshift=-12pt]jug.south) -- node[t, left=2pt]{sin nadie\\del bando} ([xshift=-12pt]per.north);
 \draw[flecha] ([xshift=12pt]per.north) -- node[t, right=2pt]{Reiniciar:\\asalto 1} ([xshift=12pt]jug.south);
-\draw[flecha] (jug.south east) -- node[t, sloped, above=1pt, pos=0.62]{Guardar y salir (batalla tal cual)} (menu.north west);
-\draw[flecha] ([xshift=-14pt]menu.north west) -- node[t, sloped, below=1pt, pos=0.38]{¡Pelear!} ([xshift=-14pt]jug.south east);
+\draw[flecha] ([xshift=10pt]jug.south east) -- node[t, sloped, above=3pt, pos=0.55]{Guardar y salir (batalla tal cual)} ([xshift=10pt]menu.north west);
+\draw[flecha] ([xshift=-16pt]menu.north west) -- node[t, sloped, below=3pt, pos=0.45]{¡Pelear!} ([xshift=-16pt]jug.south east);
 \draw[flecha] (gan.south) -- node[t, right=2pt]{Guardar y salir\\(asalto $n{+}1$)} (menu.north);
 \draw[flecha] (per.east) -- node[t, below=2pt]{salir (se borra lo guardado)} (menu.west);
 \end{tikzpicture}

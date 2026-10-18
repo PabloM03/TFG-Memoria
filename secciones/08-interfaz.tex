@@ -92,10 +92,10 @@ El final de las partidas sin conexión lo decide \code{FinDePartida} con la regl
 \begin{tikzpicture}[node distance=0.8cm, font=\small]
 \node[caja] (frame) {Cada fotograma};
 \node[decision, below=0.7cm of frame] (enem) {¿Queda algún\\enemigo vivo?};
-\node[caja, right=1.6cm of enem, text width=4.6cm] (vic) {\textbf{Victoria}: explosión, engranaje que late, pergamino verde, puntuación y récord};
+\node[caja, right=1.6cm of enem, align=left] (vic) {\textbf{Victoria}: explosión,\\engranaje que late,\\pergamino verde,\\puntuación y récord};
 \node[decision, below=0.9cm of enem] (bando) {¿Queda alguien vivo\\del bando del jugador?};
 \node[decision, below=0.9cm of bando] (espera) {¿Lleva así 1,5~s?};
-\node[caja, right=1.6cm of espera, text width=4.6cm] (der) {\textbf{Derrota}: explosión, engranaje que late, pergamino rojo};
+\node[caja, right=1.6cm of espera, align=left] (der) {\textbf{Derrota}: explosión,\\engranaje que late,\\pergamino rojo};
 
 \draw[flecha] (frame) -- (enem);
 \draw[flecha] (enem) -- node[etiqueta, above]{No} (vic);
