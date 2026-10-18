@@ -36,7 +36,7 @@ Léelo entero antes de tocar nada. Todo en **español**.
 | Ruta | Contenido |
 |---|---|
 | `main.tex` | Preámbulo, macros, portada, índices y orden de las secciones |
-| `secciones/00-resumen` … `16-conclusiones` | Resumen y abstract, introducción y objetivos, historia, narrativa, análisis (RF, RNF y casos de uso), modos y puntuación, mecánicas e IA, animación y sonido, interfaz y arte, arquitectura y código, red, Firebase, infraestructura, metodología, pruebas, retos y decisiones, conclusiones |
+| `secciones/00-resumen` … `16-conclusiones` | Resumen y abstract, introducción y objetivos, historia, estado del arte (`02b-estado-arte`), narrativa, análisis (RF, RNF y casos de uso), modos y puntuación, mecánicas e IA, animación y sonido, interfaz y arte, arquitectura y código, red, Firebase, infraestructura, metodología, pruebas, retos y decisiones, conclusiones |
 | `apendices/A`–`D` | Catálogo de scripts, retos, historial y glosario (generados desde el dossier) |
 | `referencias.bib` | biblatex + biber; URL comprobadas el 18/10/2026 |
 | `img/` | Figuras: capturas del juego y arte propio |
@@ -75,7 +75,7 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
 
 - **Si pregunta algo, se responde; no se implementa** sin que lo pida.
 - **No inventes** cifras, resultados de pruebas, encuestas, referencias ni
-  estructura. El estado de cada caso de prueba (14.3) solo cambia a "Superada"
+  estructura. El estado de cada caso de prueba (15.3) solo cambia a "Superada"
   cuando el autor confirma que lo ha probado.
 - **No escribas secretos** (contraseñas, claves, tokens) en ningún fichero.
 - **Imágenes:** solo capturas del juego y arte propio. Nada de capturas de la consola
@@ -91,17 +91,16 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
 
 - Del autor:
   - normativa o plantilla de la universidad;
-  - cómo declarar el uso de IA (hay un párrafo provisional en 13.4);
-  - valoración personal (16.4);
+  - cómo declarar el uso de IA (hay un párrafo provisional en 14.4);
+  - valoración personal (17.4);
   - modelo de móvil de las pruebas;
   - licencias de la música y del escenario;
   - región de Firestore;
+  - por qué eligió Mirror y descartó Unity Gaming Services (estado del arte);
   - desarrollo anterior a mayo de 2025.
 - **Pruebas pendientes de confirmar en el juego:** PR-05, 07, 08, 09, 16, 21, 23, 26
   y 28.
 - **Contenido por desarrollar:**
-  - estado del arte (juegos similares y alternativas técnicas: Netcode for
-    GameObjects, Photon, Fish-Net, PlayFab, Unity Gaming Services);
   - planificación (Gantt por bloques) y costes;
   - UML adicional si lo piden;
   - pruebas automatizadas reales. Esto toca el repo del juego, así que antes hay

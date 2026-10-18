@@ -9,21 +9,21 @@ Para encontrarlos todos, busca `PENDIENTE` en Overleaf (Ctrl+Shift+F).
 - [ ] **Normativa de la universidad.** Plantilla oficial (si la hay), extensión
       máxima, apartados obligatorios, portada (tutor/a, convocatoria) y estilo de
       citas. Si hay plantilla, el contenido se pasa a ella sin reescribirlo.
-- [ ] **Uso de IA.** Cómo declarar el asistente de programación (sección 13.4 y
+- [ ] **Uso de IA.** Cómo declarar el asistente de programación (sección 14.4 y
       resumen). Hay un párrafo provisional.
-- [ ] **Valoración personal** (16.4): qué has aprendido, qué harías distinto y qué
+- [ ] **Valoración personal** (17.4): qué has aprendido, qué harías distinto y qué
       competencias del grado has aplicado.
 - [ ] **Desarrollo previo a mayo de 2025** (apéndice C).
 - [ ] **Horas de trabajo por fase**, si piden planificación temporal o presupuesto.
-- [ ] **Modelo de móvil** de las pruebas (14.2).
+- [ ] **Modelo de móvil** de las pruebas (15.2).
 - [ ] **Licencias de terceros.** Procedencia y licencia del escenario de la arena,
-      de la música y de las fuentes Heraldic Shadows y Circus Age (9.2 y 7.2).
-- [ ] **Región de Firestore** (11.3).
-- [ ] **Narrativa.** Confirmar que el trasfondo (Valdren, Ignite...) sigue vigente (3).
+      de la música y de las fuentes Heraldic Shadows y Circus Age (10.2 y 8.2).
+- [ ] **Región de Firestore** (12.3).
+- [ ] **Narrativa.** Confirmar que el trasfondo (Valdren, Ignite...) sigue vigente (4).
 
 ## Pruebas pendientes de confirmar en el juego
 
-Actualizar el estado en la tabla de casos de prueba (14.3):
+Actualizar el estado en la tabla de casos de prueba (15.3):
 PR-05 (giro bloqueado en espadazos), PR-07 (invocar muerto viendo a un aliado),
 PR-08 (Warroks pequeños contra grandes), PR-09 (cadáver en el suelo),
 PR-16 (cerrar a mitad de asalto), PR-21 (marca y récord en otro dispositivo),
@@ -34,12 +34,12 @@ PR-28 (pergamino de información del menú).
 
 - [ ] **Pruebas automatizadas reales** (Unity Test Framework): puntuación,
       generación de asaltos, distancia "como iguales", guardado de asaltos y final
-      de partida. Después, actualizar la sección 14.6 con los resultados y, si se
-      integran en GitHub Actions, la 12.3.
-- [ ] **Estado del arte.** Comparativa con juegos de lucha y arena similares y con
-      alternativas tecnológicas (Mirror frente a Netcode for GameObjects, Photon o
-      Fish-Net; Firebase frente a PlayFab o Unity Gaming Services). Cada referencia,
-      comprobada.
+      de partida. Después, actualizar la sección 15.6 con los resultados y, si se
+      integran en GitHub Actions, la 13.3.
+- [x] **Estado del arte** (sección 3, `secciones/02b-estado-arte.tex`): juegos de
+      referencia, soluciones de red y servicios en la nube, con referencias
+      comprobadas el 18/10/2026. Falta que el autor diga por qué eligió Mirror y por
+      qué descartó Unity Gaming Services (comentarios `PENDIENTE` en la sección).
 - [ ] **Planificación y costes.** Diagrama de Gantt por bloques (datos del
       apéndice C) y presupuesto. Infraestructura: Oracle Free Tier y Firebase dentro
       de la capa gratuita (0 €). Google Play: cuenta de 25 $. Coste de personal:

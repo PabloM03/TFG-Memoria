@@ -11,7 +11,7 @@ El proyecto de Firebase usa cuatro servicios: \textbf{Authentication} (correo y 
 
 La decisión clave fue \textbf{comunicarse con Firebase mediante su API REST}~\cite{firebase_auth_rest,firestore_rest}, con \code{UnityWebRequest}, en lugar de usar el SDK nativo de Firebase para Unity. El SDK nativo obliga a modificar Gradle y Google Play Services en la compilación de Android, algo frágil y difícil de depurar; añade dependencias nativas; aumenta el tamaño del APK; y exige un fichero de configuración ligado al identificador de la aplicación. Con REST basta con la clave web y el identificador del proyecto, y el código queda libre de dependencias de plataforma, lo que facilitaría una futura versión para iOS. Por eso la aplicación se registró en Firebase como aplicación web. La clave web no es secreta: la seguridad la dan las reglas de Firestore y la verificación de los tokens.
 
-Se valoraron dos alternativas: un servicio propio en el servidor de Oracle, descartado porque la máquina virtual solo aloja el juego y tiene 1~GB de memoria, y Unity Gaming Services. El servidor de juego no interviene en nada de lo descrito en esta sección: el cliente habla directamente con Firebase (figura~\ref{fig:arquitectura}).
+Se valoraron dos alternativas: un servicio propio en el servidor de Oracle, descartado porque la máquina virtual solo aloja el juego y tiene 1~GB de memoria, y Unity Gaming Services, que la sección~\ref{sec:alt-backend} compara con Firebase y PlayFab. El servidor de juego no interviene en nada de lo descrito en esta sección: el cliente habla directamente con Firebase (figura~\ref{fig:arquitectura}).
 
 \begin{figure}[H]
 \centering

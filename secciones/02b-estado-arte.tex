@@ -1,0 +1,140 @@
+% =====================================================================
+%  3. Estado del arte
+% =====================================================================
+\section{Estado del arte}\label{sec:estado-arte}
+
+Esta sección sitúa \juego{} desde dos puntos de vista: los juegos publicados que comparten parte de su propuesta y las tecnologías que podrían ocupar el lugar de las elegidas para el juego en red y para los servicios en la nube. Las alternativas técnicas se valoran frente a los requisitos de la sección~\ref{sec:analisis}, sobre todo la máquina del servidor (RNF-03), la capacidad de la arena (RNF-04), el uso de servicios sin SDK nativos (RNF-02) y el coste (RNF-17). Los precios y las cuotas citados son los que publicaba cada proveedor el 18 de octubre de 2026 y pueden cambiar.
+
+\subsection{Juegos de referencia}\label{sec:referentes}
+
+El combate cuerpo a cuerpo medieval en línea cuenta con títulos consolidados en ordenador. \textit{For Honor}, de Ubisoft, es un juego de lucha cuerpo a cuerpo en tercera persona, por equipos y contra otros jugadores, con modos que van del duelo al 4 contra 4 y un sistema de combate en tres direcciones para atacar, desviar y bloquear~\cite{forhonor}. \textit{Chivalry~2}, de Torn Banner Studios, y \textit{Mordhau}, de Triternion, llevan ese combate a batallas de hasta 64 jugadores: el primero en primera persona~\cite{chivalry2} y el segundo con cámara en primera o en tercera persona~\cite{mordhau}.
+
+Otra familia de juegos se centra en batallas entre ejércitos que controla la máquina. En \textit{Totally Accurate Battle Simulator}, de Landfall, el jugador dispone de un catálogo de más de cien unidades, con campañas, un modo libre (\textit{sandbox}) y la opción de tomar el control de una unidad durante la batalla~\cite{tabs}.
+
+En el móvil, \textit{Shadow Fight~3}, de Nekki, es un juego de lucha con elementos de rol que exige conexión a Internet. Sus duelos contra otros jugadores se libran contra los héroes de esos jugadores manejados por la IA, sin que el rival participe en directo~\cite{shadowfight3}. La tabla~\ref{tab:referentes} resume estos títulos.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Juegos de referencia.}\label{tab:referentes}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{4.2cm}L@{}}
+\toprule
+\textbf{Juego (estudio)} & \textbf{Propuesta} & \textbf{Punto en común con \juego{}} \\
+\midrule
+\textit{For Honor} (Ubisoft) & Lucha cuerpo a cuerpo en tercera persona, por equipos y en línea & Combate medieval cuerpo a cuerpo en tercera persona y en línea \\
+\textit{Chivalry~2} (Torn Banner Studios) & Batallas medievales en línea de hasta 64 jugadores, en primera persona & Combate medieval cuerpo a cuerpo en línea \\
+\textit{Mordhau} (Triternion) & Batallas medievales en línea de hasta 64 jugadores, en primera o tercera persona & Combate medieval cuerpo a cuerpo en línea, con cámara en tercera persona \\
+\textit{Totally Accurate Battle Simulator} (Landfall) & Simulador de batallas entre ejércitos & Batallas configurables entre criaturas controladas por la IA, con la opción de luchar dentro de ellas \\
+\textit{Shadow Fight~3} (Nekki) & Lucha con elementos de rol para móvil & Lucha con armas en el móvil, con caballeros entre sus héroes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La propuesta de \juego{} se sitúa entre esos grupos. Del primero toma el combate cuerpo a cuerpo medieval en tercera persona y el juego en línea en tiempo real. Del segundo toma las batallas configurables entre criaturas controladas por la IA, de hasta 20 contra 20, en las que el jugador participa con su caballero o las sigue como espectador (sección~\ref{sec:modos}). Frente a los tres primeros títulos, consultados en su versión para ordenador, se ha diseñado también para el móvil, con controles táctiles propios (RF-01 y RNF-01). Y, a diferencia de \textit{Shadow Fight~3}, sus partidas en línea enfrentan a jugadores conectados a la vez. Su escala, en cambio, es la de un proyecto individual: una sola arena, un único tipo de criatura y un servidor de hasta 20 conexiones, frente a los 64 jugadores por batalla de \textit{Chivalry~2} y \textit{Mordhau}.
+
+\subsection{Soluciones de red para Unity}\label{sec:alt-red}
+
+Unity no impone una única forma de programar el juego en red. En Unity~6, la ventana \textit{Multiplayer Center} propone una lista de paquetes y servicios según el tipo de juego multijugador que se quiere hacer~\cite{unity_mpcenter}. Las soluciones más extendidas son cuatro.
+
+\paragraph{Mirror.} Librería de código abierto con licencia MIT, basada en origen en UNET, la antigua solución de red de Unity, y en uso desde 2014~\cite{mirror_github}. El servidor y el cliente forman un único proyecto, que es como lo usa \juego{} (sección~\ref{sec:rol}). Según su repositorio, no tiene muros de pago ni costes por CCU (\textit{concurrent users}, usuarios conectados a la vez). Incluye transportes por UDP fiable (KCP, el predeterminado), por TCP (Telepathy, el que usa el juego) y por WebSockets. La usan juegos comerciales como \textit{Population: ONE} o \textit{SCP: Secret Laboratory}~\cite{mirror_github}.
+
+\paragraph{Netcode for GameObjects.} Es la librería de red de alto nivel oficial de Unity~\cite{ngo}. Admite dos modelos de autoridad. El primero es el cliente-servidor, con un servidor dedicado o con una instancia que hace a la vez de servidor y de cliente (\textit{listen server}). El segundo es la autoridad distribuida: las instancias del juego se reparten la propiedad de los objetos y ningún servidor simula la partida~\cite{ngo_topologias}. Se complementa con los servicios multijugador de Unity: Relay, que conecta a los jugadores sin servidores dedicados, Lobby y Matchmaker~\cite{ugs}. El alojamiento de servidores dedicados de la propia Unity, Multiplay, no admite nuevas asignaciones desde el 1 de abril de 2026~\cite{unity_multiplay}. Desde entonces, un servidor dedicado necesita otro proveedor o una máquina propia.
+
+\paragraph{Photon.} Familia de productos comerciales de Photon Engine. PUN~2, su librería clásica para Unity, está en modo de mantenimiento, y su documentación recomienda Fusion o Quantum para los proyectos nuevos~\cite{photon_pun}. Fusion~2 ofrece, con la misma API, tres modos: servidor dedicado, cliente anfitrión y autoridad compartida. Además, trae de serie la predicción en el cliente y la compensación de latencia~\cite{photon_fusion}. Se cobra por usuarios conectados a la vez. El plan de desarrollo, gratuito, está limitado a 20 CCU y no sirve para producción. El de lanzamiento ofrece 100 CCU gratis para una sola aplicación. El de 500 CCU cuesta 125 dólares al mes~\cite{photon_fusion_precios}.
+
+\paragraph{FishNet.} Fish-Networking es una solución gratuita para Unity, sin límites ni pagos por CCU, autoritativa en el servidor por diseño y compatible con servidores dedicados~\cite{fishnet}. Se presenta como la única solución gratuita con predicción en el cliente integrada; la compensación de latencia figura entre sus funciones \textit{pro}~\cite{fishnet_funciones}.
+
+La tabla~\ref{tab:alt-red} compara las cuatro soluciones.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Soluciones de red para Unity.}\label{tab:alt-red}
+\begin{tabularx}{\textwidth}{@{}P{2.4cm}P{3.9cm}LP{3.2cm}@{}}
+\toprule
+\textbf{Solución} & \textbf{Licencia y coste} & \textbf{Modelos de red} & \textbf{Alojamiento del servidor} \\
+\midrule
+Mirror & Código abierto (MIT), sin coste por CCU & Cliente-servidor; servidor y cliente en un mismo proyecto & El que elija el desarrollador \\
+Netcode for GameObjects & Paquete oficial de Unity & Cliente-servidor (dedicado o \textit{listen server}) y autoridad distribuida & Propio o de terceros; Multiplay retirado en 2026 \\
+Photon Fusion~2 & Comercial; gratis hasta 20 CCU en desarrollo y 100 CCU en el plan de lanzamiento & Servidor dedicado, cliente anfitrión y autoridad compartida; predicción y compensación de latencia & Planes de Photon por CCU y tráfico \\
+FishNet & Gratuita, sin límites por CCU; funciones \textit{pro} aparte & Autoritativa en el servidor; predicción en el cliente & El que elija el desarrollador \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Valoración.} Las cuatro soluciones permiten un servidor dedicado. Para este proyecto las distinguen el coste, la dependencia de servicios externos y las funciones de red que incluyen:
+
+\begin{itemize}
+  \item \textbf{Mirror y FishNet} no cobran por usuario conectado y su servidor puede alojarse en cualquier máquina. Encajan, por tanto, con un servidor propio en la capa gratuita de Oracle (RNF-17, sección~\ref{sec:infraestructura}).
+  \item \textbf{Photon} admite las 20 conexiones de RNF-04 en sus planes gratuitos. Pero el de desarrollo no puede usarse en producción y el de lanzamiento se limita a una aplicación y 100 CCU; por encima, el coste crece con los jugadores.
+  \item \textbf{Netcode for GameObjects} tiene como principal ventaja su integración con los servicios de Unity. Esa ventaja pierde peso con un servidor propio, y más aún desde la retirada de Multiplay.
+\end{itemize}
+
+La predicción en el cliente y la compensación de latencia que traen Fusion y FishNet son las técnicas que la literatura recomienda para un servidor autoritativo~\cite{gambetta,bernier2001}. \juego{}, en cambio, da a cada cliente la autoridad sobre sus personajes (decisión~2 de la tabla~\ref{tab:decisiones}): el dueño ve sus acciones al instante y las demás máquinas reproducen el resultado (sección~\ref{sec:red}). Con este modelo, esas funciones aportarían poco. Serían relevantes si en el futuro se pasara a un servidor autoritativo, para evitar que un cliente modificado falsee su estado (sección~\ref{sec:limitaciones}).
+
+En conjunto, Mirror cumple los requisitos de red del proyecto: no cobra por jugador, la partida no depende de un servicio externo, tiene un largo recorrido y lo usan juegos comerciales. Por modelo de coste y de alojamiento, la alternativa más cercana sería FishNet.
+
+% PENDIENTE (autor): el dossier no recoge por qué se eligió Mirror. Si hubo motivos
+% concretos (documentación, tutoriales, experiencia previa...), añadirlos aquí.
+
+\subsection{Servicios en la nube para videojuegos}\label{sec:alt-backend}
+
+Las cuentas de usuario, las clasificaciones y la lógica en el servidor pueden resolverse con varias plataformas. Aquí se compara Firebase, la que usa el proyecto, con las dos más próximas: PlayFab y Unity Gaming Services.
+
+\paragraph{Firebase.} Plataforma de Google de propósito general, no específica de videojuegos. Ofrece autenticación, la base de datos documental Cloud Firestore y funciones en la nube; la autenticación y la base de datos tienen API REST~\cite{firebase_auth_rest,firestore_rest}. El plan gratuito (Spark) no pide medio de pago. El de pago por uso (Blaze), obligatorio para las funciones de segunda generación (sección~\ref{sec:firebase}), mantiene las mismas cuotas sin coste: en Firestore, 1~GiB de datos, 50\,000 lecturas y 20\,000 escrituras al día; en funciones, dos millones de invocaciones al mes~\cite{firebase_pricing}.
+
+\paragraph{PlayFab.} Plataforma de Microsoft sobre la infraestructura de Azure, que se presenta como un \textit{backend} completo para juegos~\cite{playfab}. Incluye:
+\begin{itemize}
+  \item autenticación con cuentas que pueden vincularse entre plataformas;
+  \item clasificaciones y estadísticas de los jugadores;
+  \item lógica en la nube con CloudScript y Azure Functions;
+  \item emparejamiento y servidores dedicados;
+  \item servicios de economía virtual.
+\end{itemize}
+Su API también es REST. Incluye, por ejemplo, el inicio de sesión con correo y contraseña~\cite{playfab_login} y el envío de un correo con un enlace para cambiar la contraseña~\cite{playfab_recuperacion}. El modo de desarrollo es gratuito hasta 1\,000 cuentas de jugador creadas por título. Por encima hay que contratar un plan; el más básico, de pago por uso, no tiene cuota mensual~\cite{playfab_precios}.
+
+\paragraph{Unity Gaming Services.} Servicios de Unity integrados con el motor~\cite{ugs}:
+\begin{itemize}
+  \item autenticación anónima, de plataforma o personalizada;
+  \item Cloud Save, para guardar los datos del jugador;
+  \item clasificaciones (\textit{Leaderboards});
+  \item Cloud Code, para ejecutar lógica como funciones sin servidor;
+  \item los servicios multijugador citados en la sección anterior.
+\end{itemize}
+Su proveedor nativo de usuario y contraseña identifica al jugador con un nombre de usuario; su documentación no contempla el correo electrónico~\cite{ugs_usuario}. En cuanto al coste, la autenticación es gratuita. Cloud Save incluye un millón de lecturas y un millón de escrituras al mes, y Cloud Code, un millón de invocaciones al mes. Las clasificaciones se ofrecen gratis por tiempo limitado~\cite{ugs_precios}.
+
+La tabla~\ref{tab:alt-backend} compara las tres plataformas.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Plataformas de servicios en la nube.}\label{tab:alt-backend}
+\begin{tabularx}{\textwidth}{@{}P{2.2cm}P{3.4cm}P{3.0cm}L@{}}
+\toprule
+\textbf{Plataforma} & \textbf{Cuentas} & \textbf{Datos y lógica} & \textbf{Uso sin coste} \\
+\midrule
+Firebase & Correo y contraseña (la que usa el juego), con API REST & Cloud Firestore y Cloud Functions & Plan Spark; cuotas diarias y mensuales, también en Blaze \\
+PlayFab & Varias formas, vinculables entre plataformas; correo y contraseña por REST & Estadísticas, clasificaciones, CloudScript y Azure Functions & Modo de desarrollo, hasta 1\,000 cuentas por título \\
+Unity Gaming Services & Anónima, de plataforma, personalizada y usuario y contraseña & Cloud Save, Leaderboards y Cloud Code & Autenticación gratuita; cuotas mensuales en el resto \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Valoración.} Las tres plataformas cubren las cuentas y las marcas de \juego{} (RF-17 a RF-20) y caben en sus capas gratuitas al volumen de un TFG (RNF-17). Eso sí, el límite de 1\,000 cuentas del modo de desarrollo de PlayFab obligaría a cambiar de plan al publicar el juego. Las diferencias aparecen en los requisitos de las cuentas:
+
+\begin{itemize}
+  \item \textbf{Registro con correo (RF-19).} Firebase y PlayFab permiten registrarse e iniciar sesión con correo y contraseña. El proveedor de usuario y contraseña de Unity no usa el correo, así que habría que añadirlo con otro mecanismo.
+  \item \textbf{Recuperación con código (RF-22).} La recuperación estándar de Firebase envía un enlace, y la de PlayFab también. El autor quería introducir un código dentro del juego (decisión~9 de la tabla~\ref{tab:decisiones}), así que en las tres plataformas habría que programarlo con lógica en el servidor. En \juego{} se hizo con Cloud Functions y Firestore (sección~\ref{sec:firebase}).
+  \item \textbf{Sin SDK nativos (RNF-02).} Firebase y PlayFab ofrecen API REST, y el proyecto ha comprobado en la práctica que Firebase puede usarse solo así desde Unity. La documentación consultada de los servicios de Unity describe su uso a través de su SDK~\cite{ugs_usuario}.
+\end{itemize}
+
+PlayFab y los servicios de Unity añaden funciones propias de los videojuegos, como la economía virtual, el emparejamiento o los servicios multijugador, que \juego{} no necesita en su alcance actual. Firebase, de propósito general, cubre todos los requisitos. Con su base de datos documental y sus funciones en la nube se programaron el formulario de contacto y la recuperación con código.
+
+% PENDIENTE (autor): el dossier dice que se valoró Unity Gaming Services, pero no por
+% qué se descartó. Si hubo un motivo concreto, añadirlo aquí y en la sección de Firebase.
+
+\subsection{Síntesis}
+
+\juego{} no compite en escala con los juegos de referencia. Lo que hace es reunir, en un proyecto para móvil y ordenador, dos rasgos de esos juegos: el combate medieval en tercera persona y en línea de los primeros, y las batallas configurables contra criaturas controladas por la IA de \textit{Totally Accurate Battle Simulator}. En lo técnico, Mirror y Firebase cumplen los requisitos sin coste por jugador y sin que la partida dependa de un servicio externo. Las alternativas destacan en aspectos que quedan fuera del alcance actual: la predicción y la compensación de latencia para un servidor autoritativo, el emparejamiento y la economía virtual. Conviene revisarlas si el juego creciera en jugadores o pasara a un servidor autoritativo (sección~\ref{sec:futuro}).
+
+\clearpage
