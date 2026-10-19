@@ -3,13 +3,15 @@
 % =====================================================================
 \section{Retos técnicos y decisiones de diseño}\label{sec:retos}
 
-A lo largo del desarrollo se resolvieron 63 retos técnicos, recogidos en el apéndice~\ref{ap:retos} con su problema, su causa y su solución. Esta sección comenta los más representativos, agrupados por área, y resume las decisiones de diseño que han dado forma al proyecto.
+A lo largo del desarrollo se resolvieron 65 retos técnicos, recogidos en el apéndice~\ref{ap:retos} con su problema, su causa y su solución. Esta sección comenta los más representativos, agrupados por área, y resume las decisiones de diseño que han dado forma al proyecto.
 
 \subsection{Retos más significativos}
 
 \paragraph{Coherencia de la vida en red (retos 6--8).} Al principio, la vida de un mismo personaje era distinta en cada pantalla: todas las máquinas aplicaban el daño del golpe que veían, cada una con su propio retraso, y había además dos sistemas de sincronización en paralelo. Se estableció una única autoridad sobre la vida, el dueño del receptor, y un solo canal por eventos (sección~\ref{sec:red}). Dos defectos derivados confirmaron lo delicado de esta parte: un golpe final dejaba la vida en negativo, valor que los receptores confundían con \enquote{sin dato}, y los personajes muertos no lo estaban para quien entraba tarde porque el valor replicado llegaba antes de la inicialización. Se resolvieron saturando la vida en 0 y aplicando el último valor al inicializar.
 
 \paragraph{El Warrok en el modo en línea (retos 58--63).} Llevar el Warrok al juego en red fue de lo más costoso del proyecto. Al principio, el Warrok que se lanzaba salía del prefab del caballero, lo que daba continuos problemas con \code{NetworkAnimator}; pasó a ser un prefab independiente que crea el servidor con autoridad del jugador que lo lanza. Después hubo que resolver que quien entraba tarde no lo tratara como enemigo, que su barra saliera del color equivocado y que una sincronización manual heredada se pisara con los componentes de Mirror y produjera tirones. También se corrigió que un Warrok recién lanzado celebrara muertes ajenas y se quedara con la IA apagada.
+
+\paragraph{Triggers que no llegaban a la red (reto 64).} Fue el error que más tiempo costó encontrar, unos dos meses: en línea, las acciones del caballero no se veían en las demás pantallas. Se activaban con \textit{triggers}, que el controlador consume en cuanto disparan su transición, y \code{NetworkAnimator} no llegaba a enviarlos. La solución fue sustituirlos por booleanos que se mantienen activos 0,1~s (sección~\ref{sec:animacion}).
 
 \paragraph{Animaciones distintas en cada pantalla (retos 11--13).} Mirror no replica los \textit{triggers} del controlador de animación, por lo que las reacciones y las muertes eran invisibles para los demás; el Warrok sorteaba su ataque en cada fotograma, y el \textit{root motion} y la física movían las copias remotas a la vez que la red. Las soluciones fueron enviar los \textit{triggers} explícitamente, sortear el ataque solo al volver al reposo y anunciar el estado de animación, y desactivar el \textit{root motion} y la física en las copias remotas.
 

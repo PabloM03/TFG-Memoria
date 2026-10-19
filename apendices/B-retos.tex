@@ -1,7 +1,7 @@
 % Generado a partir del dossier del proyecto (sección 13).
 \section{Retos técnicos resueltos}\label{ap:retos}
 
-Este apéndice recoge los 63 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los seis últimos, sobre el Warrok en el modo en línea, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
+Este apéndice recoge los 65 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los ocho últimos, sobre el modo en línea y las animaciones, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
@@ -111,7 +111,7 @@ Este apéndice recoge los 63 retos técnicos resueltos durante el desarrollo. Lo
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
-\caption{Retos: el Warrok en el modo en línea (noviembre de 2025 -- septiembre de 2026).}\label{tab:retos-4}\\
+\caption{Retos: el modo en línea y las animaciones (2025 -- 2026).}\label{tab:retos-4}\\
 \toprule
 \textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
 \midrule
@@ -128,6 +128,8 @@ Este apéndice recoge los 63 retos técnicos resueltos durante el desarrollo. Lo
 61 & La barra de vida de un Warrok en línea salía con el color equivocado & El color no dependía del equipo de su dueño & Barra roja si el Warrok es enemigo y verde si es aliado, según el equipo de su dueño \\
 62 & La posición y las animaciones del Warrok daban tirones en línea & Una sincronización manual (\code{CmdSyncState}) escribía la posición y los parámetros encima de lo que ya replicaban \code{NetworkTransformHybrid} y \code{NetworkAnimator} & Eliminar la sincronización manual y dejar solo los componentes de Mirror \\
 63 & Un Warrok lanzado después de que el caballero matara a alguien celebraba esas muertes, cortaba su entrada y su IA no arrancaba & Encontraba en su lista enemigos ya muertos y los contaba como derrotas propias & Celebrar solo la derrota de los enemigos que ha visto vivos, y encender la IA tras un margen aunque la entrada se corte \\
+64 & Las acciones del caballero (ataques, saltos, patada, esquivas) no se veían en las demás pantallas; encontrar la causa costó unos dos meses & Se activaban con \textit{triggers}, que se consumen tan deprisa que \code{NetworkAnimator} no llegaba a enviarlos & Booleanos activos durante 0,1~s (\code{TriggerBool}), que duran lo suficiente para replicarse y las transiciones usan como \textit{triggers} \\
+65 & Las animaciones descargadas de Mixamo no se aplicaban bien a los prefabs de los personajes & Con el \textit{rig} genérico, cada clip queda ligado al esqueleto del fichero del que procede & Configurar todos los ficheros como \textit{rig} humanoide, para que Unity redirija cada clip al avatar de cada personaje \\
 \end{xltabular}
 \endgroup
 

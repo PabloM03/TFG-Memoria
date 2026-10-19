@@ -13,9 +13,68 @@ Ambos personajes se mueven por \textbf{\textit{root motion}}~\cite{unity_rootmot
 % En los visores de PDF que lo admiten, al pasar el ratón por el nombre de un
 % evento aparece su descripción (\evento, con pdfcomment).
 
+\subsubsection{Importación de las animaciones: rig humanoide}
+
+Los modelos y las animaciones de Mixamo llegan como ficheros \code{.fbx} independientes, cada uno con su propio esqueleto. Con el tipo de \textit{rig} genérico, un clip solo puede reproducirse sobre exactamente la misma jerarquía de huesos con la que se exportó, y los clips no se aplicaban bien a los prefabs del caballero y del Warrok. La solución fue configurar todos los ficheros con el tipo de animación \textbf{humanoide} (\textit{Humanoid}). Unity asigna entonces cada hueso a un esqueleto humano estándar (el \textit{avatar}) y puede redirigir (\textit{retargeting}) cualquier clip humanoide a cualquier personaje humanoide. Así, el prefab de cada personaje acepta todos los clips descargados por separado. Ese tipo de \textit{rig} permite además usar el ajuste de los pies por cinemática inversa (\textit{Foot IK}) en los estados que lo necesitan.
+
+\subsubsection{Diseño de los controladores}
+
+Diseñar los esquemas de los controladores fue una de las partes que más reflexión exigieron, porque de ellos depende que las acciones se encadenen con naturalidad y que el código pueda limitarse a activar parámetros. Los tres esquemas (figuras~\ref{fig:animator-base}, \ref{fig:animator-movimiento} y~\ref{fig:animator-warrok}) siguen la misma idea: un \textbf{estado central} del que salen todas las acciones y al que vuelven al terminar, y el estado especial \textbf{Any State} para lo que puede ocurrir en cualquier momento (recibir un golpe, morir o celebrar).
+
+\paragraph{Las dos capas del caballero.} El caballero tiene que poder moverse y actuar con la misma lógica, así que su controlador separa ambas cosas en dos capas:
+\begin{itemize}
+  \item La \textbf{capa de movimiento} (\textit{Run Layer}, figura~\ref{fig:animator-movimiento}) es la de abajo. Su estado central es el reposo, del que salen la carrera, los giros en el sitio, la marcha atrás y el desplazamiento lateral, cada uno activado por un booleano que se mantiene mientras dura el movimiento. También están en ella la entrada en la arena (su estado inicial), las muertes según la orientación, la celebración y la resurrección.
+  \item La \textbf{capa base} (\textit{Base Layer}, figura~\ref{fig:animator-base}) va encima, con peso 1 y en modo de sustitución (\textit{override}). Su estado central, \enquote{New State}, \textbf{no tiene animación}. Mientras la capa base está en él no sustituye nada y se ve la capa de movimiento; en cuanto se activa una acción (un ataque, el salto, la patada, el escudo, una esquiva o una reacción), su clip tapa el de la capa de abajo, y al terminar vuelve a \enquote{New State}. Así cualquier acción puede lanzarse desde cualquier movimiento sin duplicar transiciones.
+\end{itemize}
+Al morir, el evento \evento{ControllerLayer}{Desactiva la capa indicada cuando el personaje está muerto} de los clips de la capa base pone su peso a 0, para que la animación de muerte de la capa de movimiento no quede tapada.
+
+\paragraph{Transiciones y combinaciones.} Cada transición se configura con sus condiciones, su tiempo de salida (\textit{exit time}) y su duración de fundido. Las acciones salen del estado central sin tiempo de salida, para que respondan al instante, y vuelven a él con tiempo de salida, cerca del final del clip (normalmente entre el 60~\% y el 95~\%), para fundirse con suavidad con lo que siga. Combinando transiciones entre acciones se encadenan animaciones distintas:
+\begin{itemize}
+  \item \textbf{Combo}: desde el primer golpe del segundo botón, otra pulsación pasa directamente al segundo golpe y, desde este, al tercero, sin volver al estado central.
+  \item \textbf{Ataque aéreo}: desde cualquiera de los dos saltos, el segundo botón de espada pasa al ataque que cae con la espada contra el suelo. El salto y el ataque se combinan en una sola acción.
+  \item \textbf{Agachado}: agachado se puede bloquear con el escudo y lanzar un tajo bajo, y el escudo bajo tiene su propia reacción al bloquear.
+  \item \textbf{Escudo}: desde el bloqueo de pie se puede atacar con el segundo botón o agacharse sin soltar el escudo.
+\end{itemize}
+
+\paragraph{El controlador del Warrok.} Tiene una sola capa (figura~\ref{fig:animator-warrok}). Su estado inicial es la entrada (el ataque en salto), que enlaza con el rugido y llega al reposo, el estado central. Del reposo salen andar y correr, según la distancia, y los seis ataques, cada uno con su valor de \code{attackType}; todos vuelven al reposo al terminar y tienen su propia transición a la muerte. Desde Any State llegan la muerte, la celebración y el reinicio.
+
+\paragraph{De triggers a booleanos.} En Unity, las acciones puntuales suelen activarse con \textit{triggers}, parámetros que se encienden y se consumen en cuanto disparan una transición. Las primeras versiones del caballero los usaban, pero en el modo en línea las acciones del jugador no se veían en las demás pantallas. Encontrar la causa costó alrededor de dos meses: el componente \code{NetworkAnimator} de Mirror envía los cambios de los parámetros en su intervalo de sincronización, y un \textit{trigger} vive tan poco que, cuando llegaba ese momento, ya se había consumido y no se enviaba nada. La solución fue sustituirlos por \textbf{booleanos \enquote{trigerizados} a mano}: el código pone el booleano a verdadero, espera 0,1~s y lo vuelve a poner a falso (\code{TriggerBool}). Durante esa décima de segundo el valor dura lo suficiente para que \code{NetworkAnimator} lo replique, y las transiciones lo usan como si fuera un \textit{trigger} (reto~64). Las reacciones y las muertes, que se disparan desde \code{HealthController}, sí siguen usando \textit{triggers}, pero se envían explícitamente con \code{NetworkAnimator.SetTrigger} y solo desde la máquina con autoridad (sección~\ref{sec:sync-animaciones}).
+
+\begin{lstlisting}[language=CSharp, caption={Booleano activo durante 0,1~s en lugar de un \textit{trigger} (\texttt{KnightController.cs}).}, label={lst:triggerbool}]
+private void TriggerBool(string boolName, float duration = 0.1f)
+{
+    triggerRoutine = StartCoroutine(TriggerBoolCoroutine(boolName, duration));
+}
+
+private IEnumerator TriggerBoolCoroutine(string boolName, float duration)
+{
+    animator.SetBool(boolName, true);
+    yield return new WaitForSeconds(duration);
+    animator.SetBool(boolName, false);
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{animator_caballero_base.png}
+\caption{Capa base del controlador del caballero en el editor de Unity: el estado central \enquote{New State}, sin animación, del que salen las acciones (ataques, saltos, patada, defensa, esquivas y agachado), y Any State con las reacciones a los golpes y la celebración.}\label{fig:animator-base}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{animator_caballero_movimiento.png}
+\caption{Capa de movimiento del controlador del caballero: la entrada (estado inicial, en naranja), el reposo como estado central con la carrera, los giros y los desplazamientos, y Any State con las muertes, la celebración y la resurrección.}\label{fig:animator-movimiento}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{animator_warrok.png}
+\caption{Controlador del Warrok: la entrada (ataque en salto, en naranja) enlaza con el rugido y llega al reposo, del que salen andar, correr y los seis ataques; Any State lleva a la muerte, la celebración y el reinicio.}\label{fig:animator-warrok}
+\end{figure}
+
 \subsubsection{Animaciones del caballero}
 
-El controlador del caballero tiene dos capas. La \textbf{capa de movimiento} (\textit{Run Layer}) contiene el reposo, el desplazamiento, los giros, la entrada, las muertes y la celebración. La \textbf{capa base} (\textit{Base Layer}) contiene las acciones: saltos, ataques, patada, defensa, esquivas y reacciones a los golpes, además de la celebración. Mientras el caballero se mueve se ve la capa de movimiento; al realizar una acción, la capa base toma el control. La tabla~\ref{tab:anim-caballero} recoge todos sus estados.
+La tabla~\ref{tab:anim-caballero} recoge todos los estados del caballero, capa por capa, con lo que los activa y los eventos de su clip.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}P{3.5cm}P{4.2cm}L@{}}
@@ -135,8 +194,6 @@ La tabla~\ref{tab:eventos} describe todos los \textit{Animation Events} del proy
 \evento{ParpadeoVida}{La barra de vida se infla un segundo} & \code{CuracionVictoria} & La barra de vida se infla durante un segundo. \\
 \end{xltabular}
 \endgroup
-
-Las acciones del caballero usan \textbf{booleanos activos durante 0,1~s} (\code{TriggerBool}) en lugar de \textit{triggers}: el componente de red \code{NetworkAnimator} replica los booleanos de forma automática, mientras que los \textit{triggers} necesitan un tratamiento específico (sección~\ref{sec:sync-animaciones}). Las reacciones y las muertes, que sí usan \textit{triggers}, se disparan solo desde la máquina con autoridad y se replican con \code{NetworkAnimator.SetTrigger}.
 
 \subsubsection{Animaciones editables}
 
