@@ -26,8 +26,8 @@ Para encontrarlos todos, busca `PENDIENTE` en Overleaf (Ctrl+Shift+F).
         rugido, fuego, muerte y latido);
       - la música de las partidas (fichero "CABALLERO-DRAGON...");
       - la licencia exacta de "Silhouette of War" (Keys of Moon Music);
-      - el emblema, el logo de Montero SL, el vídeo del escudo y la ilustración de
-        castillos.
+      - el vídeo del escudo y la ilustración de castillos (el emblema y el logo de
+        Montero SL los hizo el autor con ChatGPT; ya está en la sección 18).
 - [ ] **Sonido de espada con licencia CC BY-NC 4.0** (mickfire, Freesound). Sirve para
       el TFG citando al autor, pero no para una versión comercial: sustituirlo o pedir
       permiso antes de Google Play.
