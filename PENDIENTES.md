@@ -33,9 +33,9 @@ Para encontrarlos todos, busca `PENDIENTE` en Overleaf (Ctrl+Shift+F).
       permiso antes de Google Play.
 - [ ] **Región de Firestore** (12.3).
 - [ ] **Narrativa.** Confirmar que el trasfondo (Valdren, Ignite...) sigue vigente (4).
-- [ ] **Errores del esqueleto en las animaciones** (retos). El autor los mencionó;
-      falta el detalle de cada uno (qué se veía, causa y arreglo) y, si las hay,
-      capturas.
+- [ ] **Errores del esqueleto en las animaciones** (retos). Ya está documentado el pie
+      izquierdo del ataque aéreo (reto 66: referencia del avatar girada 92°). Si hubo
+      otros, falta su detalle (qué se veía, causa y arreglo) y, si las hay, capturas.
 - [ ] **Por qué se descartó Unity Gaming Services** (estado del arte).
 
 ## Pruebas pendientes de confirmar en el juego
@@ -56,6 +56,8 @@ Actualizar el estado en la tabla de casos de prueba (15.3):
 - PR-34: la curación se interrumpe al moverse.
 - PR-35: desconexión y vuelta en línea.
 - PR-36: nueva marca y nuevo récord globales.
+- Arreglos del Warrok (retos 67 y 68): no celebra durante su entrada y no golpea al
+  morir. Están en el código; falta confirmarlos en el juego.
 
 ## Contenido por desarrollar
 
@@ -73,9 +75,9 @@ Actualizar el estado en la tabla de casos de prueba (15.3):
 - [ ] **Evaluación con usuarios.** Solo si se hace de verdad: no hay datos y no se
       inventan.
 - [ ] **Captura del duelo de caballeros** (figura del modo Multijugador). El pie
-      izquierdo del caballero de la derecha está retocado en la imagen porque la
-      animación del ataque aéreo lo torcía. Cuando se corrija la animación en el
-      juego, conviene sacar una captura nueva y quitar la nota del pie de figura.
+      izquierdo del caballero de la derecha está retocado en la imagen. La animación
+      ya está corregida en el juego (reto 66): conviene sacar una captura nueva y
+      quitar la nota del retoque del pie de figura.
 - [ ] **Versión 1.0.0 en el juego.** La memoria ya dice 1.0.0. Falta poner
       `bundleVersion` = 1.0.0 en Player Settings antes de la entrega.
 
