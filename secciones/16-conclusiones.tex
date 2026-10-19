@@ -5,13 +5,14 @@
 
 \subsection{Cumplimiento de los objetivos}
 
-La realización de \juego{} ha permitido integrar conocimientos de muy diversas áreas de la Ingeniería Informática en un producto funcional. De los dieciséis objetivos de la tabla~\ref{tab:objetivos}, quince se han cumplido; el único pendiente es la publicación en Google Play (O5), que exige trámites y requisitos ajenos al desarrollo y se aborda como trabajo futuro.
+La realización de \juego{} ha permitido integrar conocimientos de muy diversas áreas de la Ingeniería Informática en un producto funcional. De los nueve objetivos específicos de la tabla~\ref{tab:objetivos}, se han cumplido los siete que definen el juego; quedan pendientes el cambio de arquitectura del multijugador (O8) y la publicación en Google Play (O9), que se abordan como trabajo futuro.
 
 \begin{itemize}
-  \item \textbf{Juego multiplataforma} (O1): el juego funciona en Android y en Windows, con controles táctiles propios, teclado y mando combinables.
-  \item \textbf{Modos contra la IA con dificultad configurable} (O2): los modos Clásico y Personalizada, completados con el modo Asaltos y su progresión, ofrecen desde un duelo equilibrado hasta batallas de hasta 20 contra 20 con criaturas de distintos tamaños.
-  \item \textbf{Multijugador en un servidor propio} (O3 y O4): el modo en línea está en producción en un servidor dedicado de Oracle Cloud, con despliegue automático desde el repositorio y un consumo en reposo de alrededor del 1,5~\% de CPU.
-  \item \textbf{Objetivos añadidos} (O6 a O16): cuentas de usuario, puntuación y récords en tres niveles, contacto, recuperación de contraseña, nombres de usuario, invocación de varios Warroks, estética medieval legible en móvil y pantalla de fin de partida.
+  \item \textbf{Combate contra la IA} (O1): el caballero lucha con animaciones sincronizadas con el daño, combos, defensa, esquivas y reacciones según la orientación, contra Warroks que persiguen y atacan de forma autónoma.
+  \item \textbf{Aplicación estética y amigable} (O2 y O6): menús y HUD con una identidad medieval coherente, controles táctiles pensados para el móvil, textos legibles en cualquier pantalla y paneles de configuración e información.
+  \item \textbf{Modos de juego} (O3 y O4): Clásico, Personalizada y Multijugador. Personalizada reutiliza la funcionalidad de cada objeto para montar batallas de hasta 20 contra 20, medibles con una puntuación, y el modo Asaltos las encadena con dificultad creciente.
+  \item \textbf{Cuentas de usuario} (O5): registro, inicio de sesión, marcas y récords en el dispositivo, en la cuenta y globales, nombres de usuario y recuperación de contraseña.
+  \item \textbf{Multijugador en un servidor propio} (O7): el modo en línea está en producción en un servidor dedicado de Oracle Cloud, con despliegue automático desde el repositorio y un consumo en reposo de alrededor del 1,5~\% de CPU.
 \end{itemize}
 
 \begin{table}[H]
@@ -21,7 +22,7 @@ La realización de \juego{} ha permitido integrar conocimientos de muy diversas 
 \toprule
 \textbf{Métrica} & \textbf{Valor} \\
 \midrule
-Versión del juego & 0.3.0 \\
+Versión del juego & 1.0.0, la que se entrega con el TFG \\
 Historial & 183 commits (mayo de 2025 -- octubre de 2026) \\
 Código propio en C\# & 76 ficheros y 11\,785 líneas (8\,454 de juego y 3\,331 de editor) \\
 Funciones en la nube & 1 fichero de JavaScript, 199 líneas, 3 funciones \\
@@ -69,11 +70,15 @@ Sin pruebas automatizadas & Todas las pruebas son manuales (sección~\ref{sec:pr
 Elementos heredados & Escenas, componentes y controladores de etapas anteriores sin uso. & Limpieza \\
 Identidad de la aplicación & Identificador de la plantilla de Unity y firma de depuración. & Pendiente \\
 Tamaño del repositorio & Unos 1,1~GB por las compilaciones versionadas. & Asumida \\
+Licencia del golpe de espada & El sonido es CC BY-NC 4.0: vale para este trabajo, pero no para una versión comercial (sección~\ref{sec:creditos}). & Pendiente \\
+Multijugador amistoso & Quien pierde la conexión vuelve como un jugador nuevo, con la vida y la carga al máximo; las partidas no tienen comienzo ni final. & Asumida \\
 \end{xltabular}
 
 \subsection{Trabajo futuro}\label{sec:futuro}
 
-\paragraph{Publicación en Google Play.} Es el siguiente objetivo del proyecto. Requiere firmar la aplicación con una clave propia, fijar su identificador definitivo, generarla en formato \textit{Android App Bundle}~\cite{android_aab}, cumplir el nivel de API de destino exigido por la tienda y, probablemente, actualizar Unity a la última versión 6000.0. La ficha de la tienda necesita descripción, capturas, icono adaptativo, gráfico promocional y una política de privacidad, obligatoria ahora que el juego gestiona cuentas y correos, además de la clasificación de contenido y el formulario de seguridad de los datos. Con una cuenta de desarrollador personal, la tienda exige además una prueba cerrada con al menos doce probadores durante catorce días antes de la publicación~\cite{play_testers}; una cuenta de organización, a nombre de Montero SL, evitaría ese requisito.
+\paragraph{Publicación en Google Play.} Es el siguiente objetivo del proyecto. Requiere firmar la aplicación con una clave propia, fijar su identificador definitivo, generarla en formato \textit{Android App Bundle}~\cite{android_aab}, cumplir el nivel de API de destino exigido por la tienda y, probablemente, actualizar Unity a la última versión 6000.0. La ficha de la tienda necesita descripción, capturas, icono adaptativo, gráfico promocional y una política de privacidad, obligatoria ahora que el juego gestiona cuentas y correos, además de la clasificación de contenido y el formulario de seguridad de los datos. Con una cuenta de desarrollador personal, la tienda exige además una prueba cerrada con al menos doce probadores durante catorce días antes de la publicación~\cite{play_testers}; una cuenta de organización, a nombre de Montero SL, evitaría ese requisito. Antes de publicar habrá que revisar también las licencias de los recursos de terceros: el golpe de espada no admite uso comercial y varios recursos tienen su licencia pendiente de confirmar (sección~\ref{sec:creditos}).
+
+\paragraph{Nueva arquitectura del multijugador.} Es el objetivo O8 (sección~\ref{sec:objetivos}). El jugador que crea la partida haría de servidor, los que se unen serían sus clientes y el servidor dedicado solo retransmitiría los paquetes. Con ella llegaría el menú definitivo para crear una partida, unirse a una aleatoria o a una privada, con partidas que tengan comienzo y final. Al tener reglas, ese modo regularía también qué pasa cuando un jugador se desconecta y vuelve.
 
 \paragraph{Otras líneas.}
 \begin{itemize}

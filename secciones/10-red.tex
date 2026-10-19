@@ -15,7 +15,16 @@ El cliente se conecta por TCP (transporte Telepathy) al puerto 7777 del servidor
 
 \subsection{Arranque y detección del rol}\label{sec:rol}
 
-Cliente y servidor comparten proyecto y escena. \code{SelectBuildType} decide el rol: en el editor, según una casilla del inspector; en una compilación, detectando si se ejecuta sin interfaz (modo \textit{batch}, dispositivo gráfico nulo o argumentos \code{-batchmode}, \code{-nographics} o \code{-server}). Así es imposible desplegar un servidor que arranque como cliente por olvidar una casilla, error que llegó a ocurrir (reto~1).
+Cliente y servidor comparten proyecto y escena. El componente \code{SelectBuildType} vive en el objeto del \code{NetworkManager}, que persiste entre escenas, y decide el rol cada vez que se carga la escena multijugador:
+\begin{enumerate}
+  \item Si ya hay una conexión activa, como servidor o como cliente, no hace nada; así no arranca dos veces la misma escena.
+  \item Si no la hay, elige el rol. En el editor manda la casilla \enquote{Start As Server} del inspector, para poder probar los dos modos. En una compilación, el rol se deduce del entorno: si el juego se ejecuta sin interfaz (modo \textit{batch}, dispositivo gráfico nulo o argumentos \code{-batchmode}, \code{-nographics} o \code{-server}) es el servidor y, si no, un cliente.
+  \item Arranca ese rol con el \code{NetworkManager} (\code{StartServer} o \code{StartClient}). Es lo mismo que haría el jugador a mano con los botones del panel de conexión de Mirror, el \code{NetworkManagerHUD}, pero sin que tenga que intervenir.
+  \item Desactiva ese panel, de modo que el jugador no ve ningún botón de conexión y la configuración elegida se mantiene.
+\end{enumerate}
+Con este sistema es imposible desplegar un servidor que arranque como cliente por olvidar una casilla, error que llegó a ocurrir cuando el rol dependía de una marca de la escena (reto~1).
+
+Al salir de la escena multijugador, el botón \enquote{Salir} del menú detiene el cliente del \code{NetworkManager} (o el anfitrión, si la máquina hiciera de servidor y cliente a la vez) antes de cambiar de escena. Mirror avisa entonces al servidor, que destruye los objetos de esa conexión. Como el \code{NetworkManager} sobrevive al cambio de escena y la decisión del paso~1 se basa en el estado real de la red, al volver a entrar se conecta de nuevo como la primera vez.
 
 \code{ServerBootstrap}, que se ejecuta automáticamente al cargar el juego solo en modo \textit{batch}, carga la escena multijugador aunque la compilación empiece en otra y \textbf{limita el bucle a 30 fotogramas por segundo}. Sin ese límite, el proceso consumía un núcleo entero con la arena vacía; con él, el consumo pasó del 103~\% al 1,5~\% de CPU.
 
@@ -144,7 +153,8 @@ El servidor asigna a cada jugador el equipo 0 o 1 (el menos poblado) y lo public
   \item \textbf{Entrar}: elegir Multijugador carga la arena; el cliente conecta y el servidor crea su caballero y le asigna equipo.
   \item \textbf{Jugar}: cada cliente controla su caballero y sus Warroks; el resto se reproduce desde la red.
   \item \textbf{Salir}: el botón del menú detiene el cliente antes de volver al menú, y el servidor destruye sus objetos. Antes se cambiaba de escena sin desconectar y el personaje seguía en la partida (reto~17).
-  \item \textbf{Volver a entrar}: el gestor de red persiste entre escenas, y la decisión de conectar se basa en el estado real de la red y no en una marca de un solo uso, de modo que se puede volver a entrar indefinidamente (reto~18).
+  \item \textbf{Perder la conexión}: si un cliente se desconecta, Mirror lo saca de la partida y el servidor destruye sus objetos igual que si hubiera salido.
+  \item \textbf{Volver a entrar}: el jugador entra como uno nuevo, con un caballero recién creado, la vida y la carga del Warrok al máximo y el equipo menos poblado. Al ser un modo amistoso no se guarda nada de su sesión anterior; cuando el multijugador tenga partidas con comienzo y final, esto se regulará (sección~\ref{sec:futuro}). El gestor de red persiste entre escenas, y la decisión de conectar se basa en el estado real de la red y no en una marca de un solo uso, de modo que se puede volver a entrar indefinidamente (reto~18).
 \end{enumerate}
 
 \subsection{Compatibilidad entre cliente y servidor}

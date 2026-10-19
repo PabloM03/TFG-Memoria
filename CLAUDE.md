@@ -36,8 +36,8 @@ Léelo entero antes de tocar nada. Todo en **español**.
 | Ruta | Contenido |
 |---|---|
 | `main.tex` | Preámbulo, macros, portada, índices y orden de las secciones |
-| `secciones/00-resumen` … `16-conclusiones` | Resumen y abstract, introducción y objetivos, historia, estado del arte (`02b-estado-arte`), narrativa, análisis (RF, RNF y casos de uso), modos y puntuación, mecánicas e IA, animación y sonido, interfaz y arte, arquitectura y código, red, Firebase, infraestructura, metodología, pruebas, retos y decisiones, conclusiones |
-| `apendices/A`–`D` | Catálogo de scripts, retos, historial y glosario (generados desde el dossier) |
+| `secciones/00-resumen` … `17-creditos` | Resumen y abstract, introducción y objetivos, historia, estado del arte (`02b-estado-arte`), narrativa, análisis (RF, RNF y casos de uso), modos y puntuación, mecánicas e IA, animación y sonido (estados y eventos de cada personaje), interfaz y arte, arquitectura y código, red, Firebase, infraestructura, metodología, pruebas, retos y decisiones, conclusiones, créditos y derechos de autor (`17-creditos`) |
+| `apendices/A`–`D` | Catálogo de scripts (una fila por script), retos (63), historial y glosario |
 | `referencias.bib` | biblatex + biber; URL comprobadas el 18/10/2026 |
 | `img/` | Figuras: capturas del juego y arte propio |
 | `PENDIENTES.md` | Lo que falta y lo que debe aportar el autor |
@@ -50,6 +50,10 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
   la línea tras `.` `_` `/`. **No admite espacios ni tildes**; para esos casos, usa
   `\texttt{...}`, escapando `\_`.
 - **Nombre del juego:** `\juego{}`.
+- **Animation Events con descripción emergente:** `\evento{Nombre}{descripción}`
+  (paquete `pdfcomment`). La descripción va en texto plano, sin comandos.
+- **Requisitos:** 35 RF (tabla 4.2) con la numeración del 19/10/2026; las pruebas
+  (15.3) y el estado del arte los citan por número.
 - **Figuras:** `\includegraphics{nombre}` (busca en `img/`), con `\label{fig:...}` y
   `\ref`. Nunca numeres a mano.
 - **Tablas largas:** `xltabular`. Columnas `L` (X alineada a la izquierda) y `P{ancho}`.

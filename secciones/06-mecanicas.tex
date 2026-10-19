@@ -7,30 +7,30 @@ El núcleo de \juego{} es el combate cuerpo a cuerpo en una arena circular. Las 
 
 \subsection{Personajes}
 
-\paragraph{Caballero.} Es el personaje del jugador, un paladín con espada y escudo cuyo modelo y animaciones proceden de Mixamo~\cite{mixamo}. Tiene una vida base de 100 y puede ejecutar dos ataques con espada, una patada, un salto, dos esquivas, agacharse, defenderse con el escudo, desplazarse libremente y girar alrededor del centro de la arena. Saltar hacia atrás produce una esquiva. Puede invocar Warroks que combaten de forma autónoma a su lado, uno cada vez que se llena su carga, y al celebrar la derrota de un enemigo se cura.
+\paragraph{Caballero.} Es el personaje del jugador, un paladín con espada y escudo cuyo modelo y animaciones proceden de Mixamo~\cite{mixamo}. Tiene una vida base de 100 y puede ejecutar dos ataques con espada, una patada, un salto, dos esquivas, agacharse, defenderse con el escudo, desplazarse libremente y girar alrededor del centro de la arena. Con el segundo botón de espada encadena combos pulsándolo varias veces, y si lo pulsa después de saltar hace un ataque aéreo que cae con la espada contra el suelo. Saltar, hacia delante o hacia atrás, le permite esquivar los golpes. Entra en la arena con una animación propia durante la que no recibe daño, puede invocar Warroks que combaten de forma autónoma a su lado (uno cada vez que se llena su carga) y, si se queda quieto mientras celebra la derrota de un enemigo, se cura.
 
-\paragraph{Warrok.} Es una criatura mutante, también de Mixamo, controlada por la inteligencia artificial. Entra en escena con un salto y un rugido, persigue al enemigo vivo más cercano y alterna seis ataques distintos (zarpazos, puñetazos y ataques en salto), algunos con efectos de fuego y explosiones. Cuando no quedan enemigos, celebra la victoria. Su vida base es $100 \times$ el nivel de fuerza.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{combate.jpg}
-\caption{Combate en la arena (capturas en un móvil): (a) el caballero ataca junto a un Warrok aliado; (b) un Warrok cae derrotado.}\label{fig:combate}
-\end{figure}
+\paragraph{Warrok.} Es una criatura mutante, también de Mixamo, controlada por la inteligencia artificial. Entra en escena con un ataque en salto que provoca una explosión al caer, seguido de un rugido con una llamarada. Después persigue al enemigo vivo más cercano, andando si está cerca y corriendo si está lejos, y alterna seis ataques: dos zarpazos, dos puñetazos, el ataque en salto con explosión y el rugido con fuego, que golpea dos veces. Gruñe cada vez que recibe un golpe, muere con su propia animación y, cuando no quedan enemigos, celebra la victoria sacando músculo. Su vida base es $100 \times$ el nivel de fuerza.
 
 \subsection{Sistema de combate}
 
-\paragraph{Impacto sincronizado con la animación.} Cada animación de ataque tiene un \textit{Animation Event}~\cite{unity_animevents} en el fotograma del impacto que llama al método \code{ApplyAttack} con cuatro parámetros codificados como texto: \texttt{"ángulo/alcance/daño/tipo"}, es decir, la apertura del cono de ataque, el alcance, el daño y el tipo de sonido. Así, el daño se aplica exactamente cuando el jugador ve el golpe, y ajustar un ataque solo exige cambiar los parámetros del evento.
+\paragraph{Impacto sincronizado con la animación.} Cada animación de ataque tiene un \textit{Animation Event}~\cite{unity_animevents} en el fotograma del impacto que llama al método \code{ApplyAttack}. Un evento de animación solo admite un parámetro, así que los cuatro datos del ataque viajan en un único texto con la estructura \texttt{ángulo/alcance/daño/tipo}: la apertura del área de ataque, el alcance, el daño y el tipo de golpe (1, espada, por defecto; 2, patada). El método lo separa con \code{Split('/')} y convierte cada parte a número. Así, el daño se aplica exactamente cuando el jugador ve el golpe, y ajustar un ataque solo exige cambiar el texto del evento. La sección~\ref{sec:animacion} recoge los valores de cada ataque.
 
-\paragraph{Detección de objetivos.} El golpe alcanza a los enemigos situados dentro del cono, medido respecto a la dirección del atacante, y a menos distancia que el alcance. Con Warroks de tamaños muy distintos, medir la distancia entre centros resulta injusto: un Warrok pequeño chocaba con el cuerpo de uno grande antes de llegar a su distancia de ataque y se quedaba andando contra él sin atacar nunca. Desde octubre de 2026 la distancia se mide \enquote{como si los dos fueran del mismo tamaño} (\code{HealthController.DistanciaComoIguales}):
+\paragraph{Detección de objetivos.} El golpe alcanza a los enemigos situados dentro del área polar del ataque: a menos distancia que el alcance y dentro del ángulo indicado, medido desde la dirección a la que mira el atacante. A cada uno se le resta el daño del ataque multiplicado por la fuerza del atacante. Con Warroks de tamaños muy distintos, medir la distancia entre centros resulta injusto: un Warrok pequeño chocaba con el cuerpo de uno grande antes de llegar a su distancia de ataque y se quedaba andando contra él sin atacar nunca. Desde octubre de 2026 la distancia se mide \enquote{como si los dos fueran del mismo tamaño} (\code{HealthController.DistanciaComoIguales}):
 \begin{equation}
   d_{\text{iguales}} = \lVert \mathbf{p}_{\text{otro}} - \mathbf{p}_{\text{propio}} \rVert - r_0 \cdot (P_{\text{otro}} - P_{\text{propio}}), \qquad r_0 = 0{,}5
   \label{eq:distancia}
 \end{equation}
 donde $P$ es la fuerza de cada personaje y $r_0$ el radio de la cápsula de colisión del Warrok a tamaño~1. La misma distancia se usa en el daño, en la decisión de la IA de cuándo atacar y en la carga. Entre personajes del mismo tamaño, como el caballero y el Warrok del modo Clásico, coincide con la distancia entre centros, por lo que el equilibrio de ese modo no cambia. La cantidad de daño no depende de la distancia: es el daño del ataque multiplicado por la fuerza del atacante.
 
-\paragraph{Defensa.} Con el escudo activo y mirando al atacante (±30°), el golpe no hace daño y se reproduce un bloqueo. Algunas animaciones activan además un escudo temporal mediante eventos.
+\paragraph{Combos y ataque aéreo.} El primer botón de espada lanza un tajo amplio. El segundo encadena un combo: cada pulsación durante un ataque pasa al siguiente, hasta un tercer ataque que golpea tres veces. Pulsado durante un salto, hacia delante o hacia atrás, el segundo botón lanza un ataque aéreo que cae con la espada contra el suelo y alcanza a los enemigos de alrededor. Agachado, el segundo botón da un tajo bajo.
 
-\paragraph{Reacción direccional.} Cada golpe recibido se clasifica en cuatro cuadrantes (delante, izquierda, detrás y derecha) para reproducir la reacción adecuada.
+\paragraph{Defensa.} Con el botón de escudo pulsado y el caballero orientado hacia el atacante (±30°), el golpe no hace daño: se reproduce una reacción de bloqueo y suena el escudo. Agachado, el caballero también puede cubrirse.
+
+\paragraph{Esquiva al saltar.} Las animaciones de salto, hacia delante y hacia atrás, llevan un evento \code{ActivateShield} con el valor 0,2, que activa un escudo temporal de 0,2~s. Mientras dura, los golpes no hacen daño, sin importar de dónde vengan: saltar en el momento en que llega un ataque sirve para esquivarlo. El mismo mecanismo protege al caballero durante su animación de entrada en la arena, con el valor 4 (cuatro segundos).
+
+\paragraph{Reacción según la orientación.} Al recibir un golpe, \code{HealthController} calcula el ángulo entre el frente del personaje y el atacante y lo clasifica en cuatro cuadrantes: delante, izquierda, detrás y derecha. El cuadrante se pasa al controlador de animación en el parámetro \code{Position}, que elige la reacción: el caballero reproduce un impacto distinto si el golpe le llega por la espalda, otro si está agachado y otro si lo para con el escudo. La muerte también depende de la orientación: si el golpe le llega de frente cae de espaldas, si le llega por la espalda cae de bruces y, si le llega por un lado, usa una tercera animación de caída. Si muere en mitad de un salto, cae de espaldas.
+
+\paragraph{Sonidos de las interacciones.} El juego está lleno de interacciones, y cada una tiene su sonido (componente \code{Sounds}). El golpe de espada parte de un efecto descargado de Freesound~\cite{freesound}: en cada golpe se le suma a su tono (\textit{pitch}) una variación aleatoria de hasta $\pm 0{,}5$, de modo que la espada nunca suena igual dos veces. Al recibir daño, cada personaje elige al azar uno de varios gruñidos propios, distintos para el caballero y para el Warrok. Además suenan la patada, el bloqueo con el escudo, la muerte, el rugido y el fuego del Warrok, la explosión de su ataque en salto y el latido de la curación. La sección~\ref{sec:animacion} describe el sistema de audio.
 
 \paragraph{Muerte y resurrección.} Al llegar a 0 de vida se reproduce la animación de muerte; tres segundos después se desactivan los colisionadores, la física y la barra de vida, y el cuerpo queda apoyado en el suelo. El suelo se busca con un rayo hacia abajo que ignora a cualquier personaje y, antes, se apagan todos los colisionadores del cuerpo, incluidos los de los huesos del caballero. Así, un caballero que muere encima de un grupo de Warroks no queda tumbado en el aire (reto~46, figura~\ref{fig:cadaver}). Si la vida vuelve a ser positiva, el personaje se reincorpora con la animación, la física, las colisiones y la barra reactivadas.
 
@@ -38,42 +38,47 @@ donde $P$ es la fuerza de cada personaje y $r_0$ el radio de la cápsula de coli
 
 \paragraph{Carga para invocar Warroks.} \code{CargaWarrok} empieza llena y se gasta entera en cada invocación. Se recarga con el daño que hace el propio caballero hasta 500 puntos (eran 1\,000 al principio; se rebajó el 12 de octubre de 2026). Mientras no está llena, el botón de invocar queda deshabilitado y una barra amarilla en el HUD muestra el progreso. El daño se cuenta en el mismo \textit{Animation Event} que lo aplica: sin conexión, lo que de verdad se ha quitado; en línea, una estimación con lo que ve el atacante.
 
-\paragraph{Curación al celebrar.} Durante la celebración del caballero, cuatro \textit{Animation Events} producen un destello en la espada, una curación de $15 \times P$ (siendo $P$ la fuerza de los Warroks), un latido sonoro y un parpadeo de la barra de vida (\code{CuracionVictoria}). Como las dos capas del controlador de animación reproducen el clip, el evento repetido en poco tiempo se ignora para no curar dos veces. Al volver a una partida de asaltos guardada no se repite la celebración de los enemigos ya muertos, lo que impide curarse saliendo y entrando.
+\paragraph{Curación al celebrar.} Cuando su bando derrota a un enemigo, el caballero lo celebra. Durante la celebración, cuatro \textit{Animation Events} producen un destello en la espada, una curación de $15 \times P$ (siendo $P$ la fuerza de los Warroks), un latido sonoro y un parpadeo de la barra de vida (\code{CuracionVictoria}, figura~\ref{fig:combate}). La curación llega hacia la mitad de la animación, así que solo se cura el caballero que se queda quieto. Si el jugador lo mueve o pulsa cualquier control, la celebración se interrumpe: al moverse, el controlador pasa a mostrar la capa de movimiento (\textit{Run Layer}) en lugar de la capa base, donde están los ataques y la celebración. Como las dos capas reproducen el clip, el evento repetido en poco tiempo se ignora para no curar dos veces. Al volver a una partida de asaltos guardada no se repite la celebración de los enemigos ya muertos, lo que impide curarse saliendo y entrando.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{combate.jpg}
+\caption{Celebración con curación (capturas en un móvil). El Warrok ya está derrotado en las dos imágenes: el contador de enemigos no cambia de una a otra. (a) Comienza la celebración, con el destello en la punta de la espada; (b) la celebración continúa y el caballero recupera vida.}\label{fig:combate}
+\end{figure}
 
 \paragraph{Equipos.} Sin conexión hay dos bandos: aliados, junto al caballero, y enemigos. En línea, el servidor asigna a cada jugador uno de dos equipos. Las barras de vida se colorean desde el punto de vista de cada jugador (verde su bando, rojo el rival), solo se muestran si el personaje tiene algún enemigo presente y sin derrotar y siempre miran a la cámara del jugador.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{cadaver_en_el_aire.jpg}
-\caption{Error corregido (reto 46), captura previa al arreglo: el cadáver del caballero queda tumbado sobre un grupo de Warroks pequeños.}\label{fig:cadaver}
+\caption{Error corregido (reto 46), captura previa al arreglo: el cadáver del caballero queda tumbado sobre un grupo de Warroks.}\label{fig:cadaver}
 \end{figure}
 
 \subsection{Controles}
 
-Teclado, mando y pantalla táctil se combinan en una única entrada y pueden usarse a la vez. La tabla~\ref{tab:controles} recoge la correspondencia de acciones y la figura~\ref{fig:controles}, los controles táctiles tal como se explican en las instrucciones del juego.
+El juego se maneja con controles táctiles propios, pensados para el móvil. La tabla~\ref{tab:controles} recoge las acciones y la figura~\ref{fig:controles} muestra los controles tal como se explican en las instrucciones del juego. Los botones admiten pulsaciones mantenidas. En ordenador, el juego también puede manejarse con teclado o con mando, porque fueron los primeros controles que se programaron, antes de crear los botones en pantalla.
 
 \begin{table}[H]
 \centering
-\caption{Controles del caballero.}\label{tab:controles}
-\begin{tabularx}{\textwidth}{@{}LP{4.2cm}L@{}}
+\caption{Controles táctiles del caballero.}\label{tab:controles}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}L@{}}
 \toprule
-\textbf{Acción} & \textbf{Teclado} & \textbf{Pantalla táctil} \\
+\textbf{Acción} & \textbf{Control} \\
 \midrule
-Moverse & Flechas & Joystick virtual flotante \\
-Ataque 1 / Ataque 2 & 1 / 2 & Botones de espada \\
-Patada & E & Botón en pantalla \\
-Salto & Espacio & Botón en pantalla \\
-Esquiva / Esquiva 2 & Q / R & Botones en pantalla \\
-Defender con escudo & W (mantener) & Botón de escudo \\
-Agacharse & S (mantener) & Botón en pantalla \\
-Girar alrededor del centro & A / D & Flechas de giro del joystick \\
-Invocar Warrok & -- & Botón con la silueta del Warrok \\
-Pausa / menú & Escape (atrás en Android) & Engranaje del HUD \\
+Moverse & Joystick virtual flotante (mitad izquierda de la pantalla) \\
+Ataque 1 & Primer botón de espada \\
+Ataque 2, combo y ataque aéreo & Segundo botón de espada (varias pulsaciones; durante un salto, ataque aéreo) \\
+Patada & Botón de patada \\
+Salto y esquiva al saltar & Botón de salto \\
+Esquivas laterales & Botones de esquiva \\
+Defender con escudo & Botón de escudo (mantener) \\
+Agacharse & Botón de agacharse (mantener) \\
+Girar alrededor del centro & Flechas de giro del joystick \\
+Invocar Warrok & Botón con la silueta del Warrok \\
+Pausa y menú & Engranaje del HUD (o el botón \enquote{atrás} de Android) \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-Con el \textbf{mando}, el stick derecho orienta la cámara, un botón bloquea o libera la orientación y otro la mantiene mientras se pulsa; al soltar el stick, la cámara vuelve suavemente a la espalda del personaje. Los botones táctiles admiten pulsaciones mantenidas.
 
 \begin{figure}[H]
 \centering
@@ -105,7 +110,7 @@ La IA de cada Warrok se ejecuta solo en la máquina con autoridad sobre él (su 
   \item a menos de $1{,}7\,s$, ataca con uno de sus seis ataques.
 \end{itemize}
 
-El tipo de ataque se sortea al empezar a atacar y cada vez que el Warrok vuelve al reposo, de modo que cada ataque dura exactamente su animación; sortearlo en cada fotograma provocaba, en línea, animaciones distintas en cada pantalla (reto~12). El Warrok gira siempre de forma suave hacia su objetivo mediante interpolación esférica (\textit{Slerp}), y cuando no quedan enemigos pasa a celebrar. Además, tiene un reinicio aleatorio de su comportamiento, y un componente auxiliar (\code{SinSubirseEncima}) lo desliza hacia fuera si tras un ataque en salto queda de pie sobre otro personaje.
+Al desplazarse, el Warrok anda si el objetivo está cerca (a menos de 4 unidades) y corre si está más lejos. El tipo de ataque se sortea al empezar a atacar y cada vez que el Warrok vuelve al reposo, de modo que cada ataque dura exactamente su animación; sortearlo en cada fotograma provocaba, en línea, animaciones distintas en cada pantalla (reto~12). El Warrok gira siempre de forma suave hacia su objetivo mediante interpolación esférica (\textit{Slerp}), y cuando no quedan enemigos pasa a celebrar. Además, tiene un reinicio aleatorio de su comportamiento, y un componente auxiliar (\code{SinSubirseEncima}) lo desliza hacia fuera si tras un ataque en salto queda de pie sobre otro personaje.
 
 \begin{figure}[H]
 \centering

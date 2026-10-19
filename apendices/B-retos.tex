@@ -1,7 +1,7 @@
 % Generado a partir del dossier del proyecto (sección 13).
 \section{Retos técnicos resueltos}\label{ap:retos}
 
-Este apéndice recoge los 57 retos técnicos resueltos durante el desarrollo, numerados en orden cronológico y agrupados por periodo. Para cada uno se indica el problema observado, su causa y la solución aplicada.
+Este apéndice recoge los 63 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los seis últimos, sobre el Warrok en el modo en línea, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
@@ -105,6 +105,29 @@ Este apéndice recoge los 57 retos técnicos resueltos durante el desarrollo, nu
 55 & Los carteles salían con un tinte verde & El color normal del botón estaba en verde lima, heredado de la flecha naranja anterior & Color normal blanco \\
 56 & El engranaje de hierro se perdía sobre fondos recargados & Gris medio del mismo tono que el escenario, contorno fino, grano fino que en pequeño parecía suciedad & Halo oscuro, contorno grueso, filo pulido, más contraste y textura al doble (figura 16) \\
 57 & \enquote{Victoria} / \enquote{Derrota} ilegibles con la fuente gótica & La \enquote{r} gótica parece una \enquote{c} & Fuente Almendra (figura 18) \\
+\end{xltabular}
+\endgroup
+
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
+\caption{Retos: el Warrok en el modo en línea (noviembre de 2025 -- septiembre de 2026).}\label{tab:retos-4}\\
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+58 & Muchos problemas con \code{NetworkAnimator} al lanzar el Warrok en línea & Al principio, el Warrok que se lanzaba salía del prefab del caballero en lugar de ser un objeto de red independiente & Prefab propio del Warrok, con sus componentes de red, que crea el servidor con autoridad del cliente que lo pide (\textit{Command}) \\
+59 & Lanzar un Warrok sin conexión producía un error de referencia nula & El lanzamiento consultaba \code{isLocalPlayer}, que solo tiene sentido con Mirror activo & Sin conexión, el Warrok se crea directamente, sin pasar por Mirror \\
+60 & Quien entraba con la partida empezada no trataba como enemigos a los Warroks ya lanzados & Cada Warrok se registraba como enemigo solo al aparecer, y quien llegaba después no recibía ese aviso & Primero, volver a anunciar los Warroks existentes al asignar equipos; después, reconstruir las listas en cada cliente de forma periódica (reto~15) \\
+61 & La barra de vida de un Warrok en línea salía con el color equivocado & El color no dependía del equipo de su dueño & Barra roja si el Warrok es enemigo y verde si es aliado, según el equipo de su dueño \\
+62 & La posición y las animaciones del Warrok daban tirones en línea & Una sincronización manual (\code{CmdSyncState}) escribía la posición y los parámetros encima de lo que ya replicaban \code{NetworkTransformHybrid} y \code{NetworkAnimator} & Eliminar la sincronización manual y dejar solo los componentes de Mirror \\
+63 & Un Warrok lanzado después de que el caballero matara a alguien celebraba esas muertes, cortaba su entrada y su IA no arrancaba & Encontraba en su lista enemigos ya muertos y los contaba como derrotas propias & Celebrar solo la derrota de los enemigos que ha visto vivos, y encender la IA tras un margen aunque la entrada se corte \\
 \end{xltabular}
 \endgroup
 

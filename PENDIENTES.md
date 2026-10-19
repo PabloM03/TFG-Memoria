@@ -16,45 +16,85 @@ Para encontrarlos todos, busca `PENDIENTE` en Overleaf (Ctrl+Shift+F).
 - [ ] **Desarrollo previo a mayo de 2025** (apéndice C).
 - [ ] **Horas de trabajo por fase**, si piden planificación temporal o presupuesto.
 - [ ] **Modelo de móvil** de las pruebas (15.2).
-- [ ] **Licencias de terceros.** Procedencia y licencia del escenario de la arena,
-      de la música y de las fuentes Heraldic Shadows y Circus Age (10.2 y 8.2).
+- [ ] **Licencias de terceros** (sección 18, "Créditos y derechos de autor").
+      Falta el origen y la licencia de:
+      - el escenario de la arena (`main-hall`) y las texturas de las partículas;
+      - Blockade Labs SDK;
+      - las fuentes Heraldic Shadows y Circus Age. Circus Age es una versión
+        **DEMO**: hay que comprobar que su licencia permite usarla;
+      - los efectos de sonido sin identificar (golpes, gruñidos, patada, escudo,
+        rugido, fuego, muerte y latido);
+      - la música de las partidas (fichero "CABALLERO-DRAGON...");
+      - la licencia exacta de "Silhouette of War" (Keys of Moon Music);
+      - el emblema, el logo de Montero SL, el vídeo del escudo y la ilustración de
+        castillos.
+- [ ] **Sonido de espada con licencia CC BY-NC 4.0** (mickfire, Freesound). Sirve para
+      el TFG citando al autor, pero no para una versión comercial: sustituirlo o pedir
+      permiso antes de Google Play.
 - [ ] **Región de Firestore** (12.3).
 - [ ] **Narrativa.** Confirmar que el trasfondo (Valdren, Ignite...) sigue vigente (4).
+- [ ] **Errores del esqueleto en las animaciones** (retos). El autor los mencionó;
+      falta el detalle de cada uno (qué se veía, causa y arreglo) y, si las hay,
+      capturas.
+- [ ] **Por qué se descartó Unity Gaming Services** (estado del arte).
 
 ## Pruebas pendientes de confirmar en el juego
 
 Actualizar el estado en la tabla de casos de prueba (15.3):
-PR-05 (giro bloqueado en espadazos), PR-07 (invocar muerto viendo a un aliado),
-PR-08 (Warroks pequeños contra grandes), PR-09 (cadáver en el suelo),
-PR-16 (cerrar a mitad de asalto), PR-21 (marca y récord en otro dispositivo),
-PR-23 (cerrar sesión borra datos locales), PR-26 (correos con el remitente nuevo),
-PR-28 (pergamino de información del menú).
+- PR-05: giro bloqueado en los espadazos.
+- PR-07: invocar con el caballero muerto mientras se observa a un aliado.
+- PR-08: Warroks pequeños contra Warroks grandes.
+- PR-09: el cadáver queda en el suelo.
+- PR-16: cerrar el juego a mitad de un asalto.
+- PR-21: marca y récord en otro dispositivo.
+- PR-23: cerrar sesión borra los datos locales.
+- PR-26: correos con el remitente nuevo.
+- PR-28: pergamino de información del menú.
+- PR-31: combos y ataque aéreo.
+- PR-32: esquiva al saltar.
+- PR-33: reacciones y muertes según la orientación.
+- PR-34: la curación se interrumpe al moverse.
+- PR-35: desconexión y vuelta en línea.
+- PR-36: nueva marca y nuevo récord globales.
 
 ## Contenido por desarrollar
 
-- [ ] **Pruebas automatizadas reales** (Unity Test Framework): puntuación,
-      generación de asaltos, distancia "como iguales", guardado de asaltos y final
-      de partida. Después, actualizar la sección 15.6 con los resultados y, si se
-      integran en GitHub Actions, la 13.3.
-- [x] **Estado del arte** (sección 3, `secciones/02b-estado-arte.tex`): juegos de
-      referencia, soluciones de red y servicios en la nube, con referencias
-      comprobadas el 18/10/2026. Falta que el autor diga por qué descartó Unity
-      Gaming Services (comentario `PENDIENTE` en la sección).
-- [x] **Evolución del flujo de trabajo** (14.2): orden de los servidores confirmado
-      (AWS → Oracle Linux → Oracle Windows con Unity Cloud → Oracle Linux). Opcional:
-      fechas aproximadas de la etapa de AWS.
-- [ ] **Planificación y costes.** Diagrama de Gantt por bloques (datos del
-      apéndice C) y presupuesto. Infraestructura: Oracle Free Tier y Firebase dentro
-      de la capa gratuita (0 €). Google Play: cuenta de 25 $. Coste de personal:
-      según las horas (pendiente).
+- [ ] **Pruebas automatizadas reales** (Unity Test Framework). Candidatas: la
+      puntuación, la generación de asaltos, la distancia "como iguales", el guardado
+      de asaltos y el final de partida. Después, actualizar la sección 15.6 con los
+      resultados y, si se integran en GitHub Actions, la 13.3.
+- [ ] **Planificación y costes.**
+      - Diagrama de Gantt por bloques, con los datos del apéndice C.
+      - Presupuesto. Infraestructura: Oracle Free Tier y Firebase dentro de la capa
+        gratuita (0 €). Google Play: cuenta de 25 $. Coste de personal: según las
+        horas (pendiente).
 - [ ] **Diagramas UML adicionales**, si los piden: clases detalladas del combate,
       secuencia del registro e inicio de sesión, despliegue.
 - [ ] **Evaluación con usuarios.** Solo si se hace de verdad: no hay datos y no se
       inventan.
-- [ ] **Capturas nuevas**, si alguna sección las necesita (no usar capturas de la
-      consola de Firebase: se ve el correo).
+- [ ] **Captura del duelo de caballeros** (figura del modo Multijugador). El pie
+      izquierdo del caballero de la derecha está retocado en la imagen porque la
+      animación del ataque aéreo lo torcía. Cuando se corrija la animación en el
+      juego, conviene sacar una captura nueva y quitar la nota del pie de figura.
+- [ ] **Versión 1.0.0 en el juego.** La memoria ya dice 1.0.0. Falta poner
+      `bundleVersion` = 1.0.0 en Player Settings antes de la entrega.
+
+## Hecho
+
+- [x] **Estado del arte** (sección 3), con las herramientas elegidas marcadas en
+      cada comparación y una tabla resumen.
+- [x] **Evolución del flujo de trabajo** (14.2).
+- [x] **Objetivos reescritos** (O1–O9, con los pendientes O8 y O9) y evolución de los
+      objetivos.
+- [x] **Requisitos y casos de uso completos:** 35 RF y 15 CU, todos detallados.
+- [x] **Catálogo de scripts completo,** una fila por script.
+- [x] **Estados y eventos de animación** de los dos personajes, con descripción
+      emergente en los visores de PDF que la admiten.
+- [x] **Filosofía de los scripts principales** y elección de cliente o servidor.
+- [x] **Sección de créditos y derechos de autor** (sección 18).
 
 ## Cuando haya cambios en el juego
 
-El dossier de datos sigue en `shadowSteelClash`, rama `memoria`, fichero `memoria.md`.
-Si el juego cambia, se actualizan ese dossier y la sección afectada de esta memoria.
+El dossier de datos está en `fuentes/dossier.md` (copia) y en `shadowSteelClash`, rama
+`memoria`, fichero `memoria.md` (original). Si el juego cambia, se actualizan el
+dossier y la sección afectada de esta memoria.

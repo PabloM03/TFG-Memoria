@@ -56,38 +56,44 @@ La tabla~\ref{tab:casos-prueba} recoge los casos de prueba principales, su traza
 \endfoot
 PR-01 & RF-01 & Mover al caballero con el joystick, el teclado y el mando, también a la vez. & El caballero se mueve con cualquiera de las entradas. & Superada \\
 PR-02 & RF-01 & Tocar en distintos huecos de la mitad izquierda de la pantalla del móvil. & El joystick aparece bajo el dedo y vuelve a su sitio al soltar. & Superada \\
-PR-03 & RF-02, RF-07 & Ejecutar cada ataque contra un Warrok. & El daño se aplica en el fotograma del impacto, con su reacción y su sonido. & Superada \\
-PR-04 & RF-03 & Recibir un golpe con el escudo activo, de frente y de espaldas. & De frente no hay daño y suena el bloqueo; de espaldas sí hay daño. & Superada \\
-PR-05 & RF-04 & Pulsar el giro durante un ataque con espada, con la patada y sin atacar. & Durante el espadazo el giro está deshabilitado; en los otros casos funciona. & Pendiente \\
-PR-06 & RF-05 & Llenar la carga e invocar varios Warroks en una misma partida. & Cada invocación gasta la carga; el botón se deshabilita hasta llenarla de nuevo. & Superada \\
-PR-07 & RF-05 & Con el caballero muerto, intentar invocar viendo a un aliado vivo y sin aliados vivos. & Solo se puede invocar mientras se observa a un aliado vivo. & Pendiente \\
-PR-08 & RF-06, RF-07 & En Personalizada, enfrentar Warroks pequeños (fuerza baja) con Warroks grandes. & Los pequeños llegan a atacar y quitan vida a los grandes. & Pendiente \\
-PR-09 & RF-08 & Morir encima de un grupo de Warroks pequeños. & El cadáver queda apoyado en el suelo, no en el aire. & Pendiente \\
-PR-10 & RF-09 & Derrotar a un enemigo con el caballero. & Celebra con destello y recupera $15 \times P$ de vida una sola vez. & Superada \\
-PR-11 & RF-10 & Jugar una partida del modo Clásico hasta ganarla y hasta perderla. & Se muestra el pergamino de \enquote{Victoria} o de \enquote{Derrota}. & Superada \\
-PR-12 & RF-11, RF-16 & Configurar una batalla personalizada y comprobar la puntuación mostrada y la obtenida. & La batalla respeta la configuración y la puntuación obtenida coincide con la anunciada. & Superada \\
-PR-13 & RF-12 & Jugar sin caballero y dejar que caiga el aliado observado. & La cámara pasa al siguiente aliado vivo tras 2~s y muestra \enquote{Visionando a}. & Superada \\
-PR-14 & RF-13 & Ganar un asalto y pasar al siguiente; reiniciar desde el menú de pausa. & El asalto siguiente tiene una marca mayor; reiniciar vuelve al asalto~1. & Superada \\
-PR-15 & RF-13 & \enquote{Guardar y salir} a mitad de un asalto y volver a entrar. & La batalla aparece tal como estaba, sin repetir entradas ni celebraciones. & Superada \\
-PR-16 & RF-13 & Cerrar el juego a mitad de un asalto sin guardar y volver a entrar. & No se continúa desde un guardado anterior. & Pendiente \\
-PR-17 & RF-14 & Conectar varios clientes al servidor y combatir entre equipos. & Todos ven los mismos movimientos, animaciones y vida; cada uno ve su equipo en verde. & Superada \\
-PR-18 & RF-14 & Entrar en la partida en línea cuando ya hay personajes muertos. & Los muertos aparecen tumbados y sin vida. & Superada \\
-PR-19 & RF-14 & Comprobar los nombres de usuario sobre los caballeros en línea. & Cada caballero muestra el nombre de su jugador, también para quien entra después. & Superada \\
-PR-20 & RF-15 & Ganar con todo el bando del jugador muerto (un Warrok remata al último enemigo). & La partida se da por ganada. & Superada \\
-PR-21 & RF-17, RF-18 & Mejorar la marca y el récord con sesión iniciada; iniciar sesión en otro dispositivo. & La marca y el récord siguen a la cuenta; se muestran la marca y el récord globales. & Pendiente \\
-PR-22 & RF-19, RF-20 & Registrarse, cerrar la aplicación y volver a abrirla. & La cuenta se crea y la sesión se mantiene sin pedir la contraseña. & Superada \\
-PR-23 & RF-21 & Cerrar sesión después de conseguir marca y guardar un asalto. & Se borran la marca, el récord y el asalto guardado del dispositivo. & Pendiente \\
-PR-24 & RF-22 & Solicitar un código de recuperación para una cuenta existente. & El código se genera, se guarda y se envía por correo. & Superada \\
-PR-25 & RF-23 & Llamar a la función de contacto con un token no válido. & La función rechaza la petición por el motivo correcto. & Superada \\
-PR-26 & RF-22, RF-23 & Recibir el correo de recuperación y el de contacto con el remitente actual. & Los correos llegan a su destino. & Pendiente \\
-PR-27 & RF-24 & Abrir el menú de pausa sin conexión y en línea. & Sin conexión congela el juego; en línea no, y \enquote{Salir} desconecta. & Superada \\
-PR-28 & RF-25 & Abrir el menú de pausa en cada modo. & Cae el pergamino con la información del modo. & Pendiente \\
-PR-29 & RF-26 & Cambiar los volúmenes, cerrar el juego y volver a abrirlo. & Cada canal cambia por separado y el ajuste se conserva. & Superada \\
-PR-30 & RF-29, RF-30 & Subir una compilación del servidor a \code{builds/}. & El \textit{workflow} la despliega y el servicio arranca como servidor. & Superada \\
+PR-03 & RF-02, RF-04 & Ejecutar cada ataque contra un Warrok. & El daño se aplica en el fotograma del impacto, con su reacción y su sonido. & Superada \\
+PR-04 & RF-05 & Recibir un golpe con el escudo activo, de frente y de espaldas. & De frente no hay daño y suena el bloqueo; de espaldas sí hay daño. & Superada \\
+PR-05 & RF-08 & Pulsar el giro durante un ataque con espada, con la patada y sin atacar. & Durante el espadazo el giro está deshabilitado; en los otros casos funciona. & Pendiente \\
+PR-06 & RF-09 & Llenar la carga e invocar varios Warroks en una misma partida. & Cada invocación gasta la carga; el botón se deshabilita hasta llenarla de nuevo. & Superada \\
+PR-07 & RF-09 & Con el caballero muerto, intentar invocar viendo a un aliado vivo y sin aliados vivos. & Solo se puede invocar mientras se observa a un aliado vivo. & Pendiente \\
+PR-08 & RF-10, RF-04 & En Personalizada, enfrentar Warroks pequeños (fuerza baja) con Warroks grandes. & Los pequeños llegan a atacar y quitan vida a los grandes. & Pendiente \\
+PR-09 & RF-11 & Morir encima de un grupo de Warroks pequeños. & El cadáver queda apoyado en el suelo, no en el aire. & Pendiente \\
+PR-10 & RF-12 & Derrotar a un enemigo con el caballero. & Celebra con destello y recupera $15 \times P$ de vida una sola vez. & Superada \\
+PR-11 & RF-14 & Jugar una partida del modo Clásico hasta ganarla y hasta perderla. & Se muestra el pergamino de \enquote{Victoria} o de \enquote{Derrota}. & Superada \\
+PR-12 & RF-15, RF-21 & Configurar una batalla personalizada y comprobar la puntuación mostrada y la obtenida. & La batalla respeta la configuración y la puntuación obtenida coincide con la anunciada. & Superada \\
+PR-13 & RF-16 & Jugar sin caballero y dejar que caiga el aliado observado. & La cámara pasa al siguiente aliado vivo tras 2~s y muestra \enquote{Visionando a}. & Superada \\
+PR-14 & RF-17 & Ganar un asalto y pasar al siguiente; reiniciar desde el menú de pausa. & El asalto siguiente tiene una marca mayor; reiniciar vuelve al asalto~1. & Superada \\
+PR-15 & RF-17 & \enquote{Guardar y salir} a mitad de un asalto y volver a entrar. & La batalla aparece tal como estaba, sin repetir entradas ni celebraciones. & Superada \\
+PR-16 & RF-17 & Cerrar el juego a mitad de un asalto sin guardar y volver a entrar. & No se continúa desde un guardado anterior. & Pendiente \\
+PR-17 & RF-18 & Conectar varios clientes al servidor y combatir entre equipos. & Todos ven los mismos movimientos, animaciones y vida; cada uno ve su equipo en verde. & Superada \\
+PR-18 & RF-18 & Entrar en la partida en línea cuando ya hay personajes muertos. & Los muertos aparecen tumbados y sin vida. & Superada \\
+PR-19 & RF-18 & Comprobar los nombres de usuario sobre los caballeros en línea. & Cada caballero muestra el nombre de su jugador, también para quien entra después. & Superada \\
+PR-20 & RF-20 & Ganar con todo el bando del jugador muerto (un Warrok remata al último enemigo). & La partida se da por ganada. & Superada \\
+PR-21 & RF-22, RF-23 & Mejorar la marca y el récord con sesión iniciada; iniciar sesión en otro dispositivo. & La marca y el récord siguen a la cuenta; se muestran la marca y el récord globales. & Pendiente \\
+PR-22 & RF-24, RF-25 & Registrarse, cerrar la aplicación y volver a abrirla. & La cuenta se crea y la sesión se mantiene sin pedir la contraseña. & Superada \\
+PR-23 & RF-26 & Cerrar sesión después de conseguir marca y guardar un asalto. & Se borran la marca, el récord y el asalto guardado del dispositivo. & Pendiente \\
+PR-24 & RF-27 & Solicitar un código de recuperación para una cuenta existente. & El código se genera, se guarda y se envía por correo. & Superada \\
+PR-25 & RF-28 & Llamar a la función de contacto con un token no válido. & La función rechaza la petición por el motivo correcto. & Superada \\
+PR-26 & RF-27, RF-28 & Recibir el correo de recuperación y el de contacto con el remitente actual. & Los correos llegan a su destino. & Pendiente \\
+PR-27 & RF-29 & Abrir el menú de pausa sin conexión y en línea. & Sin conexión congela el juego; en línea no, y \enquote{Salir} desconecta. & Superada \\
+PR-28 & RF-30 & Abrir el menú de pausa en cada modo. & Cae el pergamino con la información del modo. & Pendiente \\
+PR-29 & RF-31 & Cambiar los volúmenes, cerrar el juego y volver a abrirlo. & Cada canal cambia por separado y el ajuste se conserva. & Superada \\
+PR-30 & RF-34, RF-35 & Subir una compilación del servidor a \code{builds/}. & El \textit{workflow} la despliega y el servicio arranca como servidor. & Superada \\
+PR-31 & RF-03 & Pulsar varias veces el segundo botón de espada; pulsarlo durante un salto. & Se encadena un combo de hasta tres ataques; desde el salto, el caballero golpea el suelo con la espada. & Pendiente \\
+PR-32 & RF-06 & Saltar, hacia delante y hacia atrás, justo cuando llega un ataque. & El golpe no causa daño. & Pendiente \\
+PR-33 & RF-07 & Recibir golpes y morir por delante, por la espalda y por un lado. & La reacción y la animación de muerte cambian según la orientación. & Pendiente \\
+PR-34 & RF-12 & Moverse durante la celebración tras derrotar a un enemigo, y repetirlo sin moverse. & Al moverse, la celebración se interrumpe y no hay curación; quieto, el caballero se cura. & Pendiente \\
+PR-35 & RF-19 & Cortar la conexión de un cliente en una partida en línea y volver a entrar. & Sale de la partida; al volver entra como un jugador nuevo, con la vida y la carga al máximo. & Pendiente \\
+PR-36 & RF-22, RF-23 & Superar la marca global y el récord global de asaltos con una cuenta. & Pasan a ser los globales y se muestran con el nombre de usuario del jugador. & Pendiente \\
 \end{xltabular}
 \endgroup
 % PENDIENTE (autor): confirmar en el juego las pruebas marcadas como Pendiente y
-% actualizar su estado (PR-05, PR-07, PR-08, PR-09, PR-16, PR-21, PR-23, PR-26, PR-28),
+% actualizar su estado (PR-05, PR-07, PR-08, PR-09, PR-16, PR-21, PR-23, PR-26, PR-28 y PR-31 a PR-36),
 % y revisar que el estado del resto refleja lo que se ha probado.
 
 \subsection{Requisitos no funcionales}
@@ -103,7 +109,7 @@ Algunos requisitos no funcionales se han verificado con mediciones o comprobacio
 
 \subsection{Gestión de defectos}
 
-Los defectos encontrados durante las pruebas se analizaron hasta localizar su causa en el código antes de corregirlos. La sección~\ref{sec:retos} expone los más significativos y el apéndice~\ref{ap:retos} recoge los 57 retos técnicos resueltos, cada uno con su problema, su causa y su solución. Por áreas, 20 corresponden a la consolidación del modo en línea, 14 a los servicios en la nube, la puntuación y el pulido de la interfaz, y 23 a la jugabilidad, el modo Asaltos y la estética medieval.
+Los defectos encontrados durante las pruebas se analizaron hasta localizar su causa en el código antes de corregirlos. La sección~\ref{sec:retos} expone los más significativos y el apéndice~\ref{ap:retos} recoge los 63 retos técnicos resueltos, cada uno con su problema, su causa y su solución. Por áreas, 20 corresponden a la consolidación del modo en línea, 14 a los servicios en la nube, la puntuación y el pulido de la interfaz, 23 a la jugabilidad, el modo Asaltos y la estética medieval, y 6 al Warrok en el modo en línea.
 
 \subsection{Pruebas automatizadas}\label{sec:pruebas-auto}
 

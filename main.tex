@@ -84,6 +84,8 @@
 \usepackage{hyperref}
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black,
   pdftitle={ShadowSteel Clash - Trabajo de Fin de Grado}, pdfauthor={Pablo Montero García}}
+% Descripciones emergentes (al pasar el ratón) en los visores de PDF que las admiten
+\usepackage{pdfcomment}
 
 % --- Macros del documento --------------------------------------------
 \newcommand{\juego}{\textit{ShadowSteel Clash}}
@@ -97,6 +99,8 @@
 \mathchardef\UrlBigBreakPenalty=100
 \mathchardef\UrlBreakPenalty=8000
 % Columnas de tabla con texto alineado a la izquierda
+% Nombre de un Animation Event con su descripción emergente: \evento{Nombre}{descripción}
+\newcommand{\evento}[2]{\pdftooltip{\texttt{#1}}{#2}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 
@@ -172,6 +176,7 @@
 \input{secciones/14-pruebas}
 \input{secciones/15-retos}
 \input{secciones/16-conclusiones}
+\input{secciones/17-creditos}
 
 \clearpage
 \printbibliography[heading=bibintoc,title={Referencias}]

@@ -27,9 +27,9 @@ Nombre interno & Teken Combat 2 (carpetas y ejecutable \code{TekenCombat2.x86_64
 Autor & Pablo Montero García (desarrollador único) \\
 Desarrolladora que figura en el juego & Montero SL \\
 Género & Lucha 3D en tercera persona, combate en arena \\
-Plataformas & Android (ARM64, Android 6.0 o superior) y Windows \\
+Plataformas & Pensado para móviles: Android (ARM64, Android 6.0 o superior); también funciona en Windows \\
 Motor & Unity 6 (6000.0.29f1) \\
-Versión del juego & 0.3.0 \\
+Versión del juego & 1.0.0 (la que se entrega con el TFG; hasta ahora todo ha sido desarrollo, sin versiones publicadas) \\
 Periodo de desarrollo & Mayo de 2025 -- octubre de 2026 (183 commits) \\
 Repositorio & GitHub, privado \\
 \bottomrule
@@ -38,10 +38,12 @@ Repositorio & GitHub, privado \\
 
 \subsection{Objetivos}\label{sec:objetivos}
 
-El proyecto partió de cinco objetivos iniciales, recogidos en la documentación técnica previa, a los que se sumaron otros once durante el desarrollo (septiembre y octubre de 2026). La tabla~\ref{tab:objetivos} los enumera junto con su grado de cumplimiento; el detalle se discute en la sección~\ref{sec:conclusiones}.
+\paragraph{Objetivo general.} Desarrollar un videojuego de lucha en tercera persona para teléfonos móviles en el que el jugador combata, con animaciones y una gestión completa de la vida y del daño, contra enemigos controlados por inteligencia artificial. El juego debe tener un acabado estético y ser fácil de usar, ofrecer varios modos de juego (entre ellos uno personalizable y uno multijugador en línea) y permitir que los jugadores tengan una cuenta con sus marcas.
 
-\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1cm}L>{\raggedright\arraybackslash}p{2.4cm}@{}}
-\caption{Objetivos del proyecto y grado de cumplimiento.}\label{tab:objetivos}\\
+\paragraph{Objetivos específicos.} La tabla~\ref{tab:objetivos} detalla los objetivos en que se concreta el general y su grado de cumplimiento; la sección~\ref{sec:conclusiones} los valora.
+
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1cm}L>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\caption{Objetivos específicos y grado de cumplimiento.}\label{tab:objetivos}\\
 \toprule
 \textnormal{\textbf{Id}} & \textbf{Objetivo} & \textbf{Estado} \\
 \midrule
@@ -50,38 +52,41 @@ El proyecto partió de cinco objetivos iniciales, recogidos en la documentación
 \textnormal{\textbf{Id}} & \textbf{Objetivo} & \textbf{Estado} \\
 \midrule
 \endhead
-\multicolumn{3}{@{}l}{\textit{Objetivos iniciales}} \\
-O1 & Desarrollar un juego de lucha 3D jugable en Android y PC, con controles táctiles, de teclado y de mando. & Cumplido \\
-O2 & Ofrecer modos para un jugador contra la IA, con dificultad configurable por el propio jugador. & Cumplido \\
-O3 & Implementar un modo multijugador en línea en tiempo real sobre un servidor dedicado propio. & Cumplido, en producción \\
-O4 & Automatizar el despliegue del servidor a partir del repositorio. & Cumplido \\
-O5 & Publicar el juego en Google Play. & Pendiente \\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Objetivos añadidos durante el desarrollo}} \\
-O6 & Pulido estético: pantalla de inicio, menús rediseñados, instrucciones por pestañas, opciones de audio y menú de pausa. & Cumplido \\
-O7 & Inicio de sesión con correo y contraseña. & Cumplido \\
-O8 & Sistema de puntos en el modo Personalizada, con marca personal y global. & Cumplido \\
-O9 & Sección de contacto en el menú. & Cumplido \\
-O10 & Recuperación de contraseña con un código enviado al correo. & Cumplido \\
-O11 & Contador de aliados y enemigos en la partida personalizada. & Cumplido \\
-O12 & Modo Asaltos con progresión, guardado de partida y récords en el dispositivo, en la cuenta y globales. & Cumplido \\
-O13 & Nombres de usuario elegidos al registrarse y visibles en las clasificaciones y en el modo en línea. & Cumplido \\
-O14 & Invocar varios Warroks por partida mediante una carga que se rellena con el daño hecho. & Cumplido \\
-O15 & Estética medieval unificada en menús, menú de pausa y HUD, legible también en móvil. & Cumplido \\
-O16 & Pantalla de fin de partida sin conexión (Victoria o Derrota). & Cumplido \\
 \bottomrule
+\endfoot
+O1 & Construir un sistema de combate basado en animaciones, con gestión de la vida y del daño, contra enemigos controlados por inteligencia artificial. & Cumplido \\
+O2 & Diseñar una aplicación estética y amigable: una identidad visual coherente en menús y HUD, controles táctiles cómodos y textos legibles en el móvil. & Cumplido \\
+O3 & Ofrecer varios modos de juego: Clásico, Personalizada (que incluye el modo Asaltos) y Multijugador. & Cumplido \\
+O4 & En el modo Personalizada, reutilizar la funcionalidad individual de cada objeto (el caballero, los Warroks, su vida, su daño y su IA) para construir escenarios configurables y aleatorios cuya dificultad se pueda medir con una puntuación, y encadenarlos en el modo Asaltos. & Cumplido \\
+O5 & Permitir que los jugadores inicien sesión, guarden sus marcas y récords y tengan un nombre de usuario visible para los demás. & Cumplido \\
+O6 & Incluir paneles de configuración (audio y cuenta) y de información del juego (instrucciones e información de la partida en curso). & Cumplido \\
+O7 & Implementar un modo multijugador en línea sobre un servidor dedicado propio con despliegue automático. & Cumplido \\
+O8 & Cambiar la arquitectura del modo multijugador para que el jugador que crea la partida haga de servidor y el servidor real solo retransmita los paquetes. & Pendiente \\
+O9 & Publicar el juego en Google Play. & Pendiente \\
 \end{xltabular}
 
-Quedaron descartados de forma explícita una sección de donativos, el inicio de sesión con Google y una versión para iPhone; los motivos se explican en la sección~\ref{sec:decisiones}.
+El modo Personalizada es el que lleva las marcas y los récords que cuentan en el juego, y también es en línea: los sincroniza con la cuenta del jugador y con las clasificaciones globales (sección~\ref{sec:puntuacion}). El modo Multijugador se plantea, en cambio, como un modo de juego extra y amistoso para grupos reducidos de jugadores.
+
+\paragraph{Objetivos pendientes.} En el modo Multijugador actual, el servidor dedicado aloja una única arena para todos los jugadores (sección~\ref{sec:red}). El objetivo O8 propone cambiar esa filosofía técnica: que el jugador que crea una partida, su anfitrión, haga de servidor; que los que se unan a ella sean sus clientes; y que el servidor real se limite a retransmitir los paquetes entre ellos, sin ejecutar el juego (un servidor de retransmisión o \textit{relay}). Se valoró también otra opción: un gestor de partidas múltiples en el que el servidor mantuviera una lista dinámica de escenas creadas a demanda. Para este tipo de juego, con grupos pequeños en un modo extra, la primera opción es la preferida por su rentabilidad computacional. El coste de simular cada partida recae en el dispositivo del anfitrión y el servidor solo reenvía el tráfico, de modo que una máquina modesta podría atender muchas partidas a la vez. Ese cambio acompañaría a la publicación en Google Play (O9), junto con un menú multijugador en el que crear una partida, unirse a una aleatoria o a una privada, y con partidas que tengan un comienzo y un final (sección~\ref{sec:futuro}).
+
+\subsection{Evolución de los objetivos}
+
+El proyecto comenzó con cinco objetivos recogidos en una documentación técnica previa: un juego de lucha 3D para Android y PC, modos contra la IA con dificultad configurable, un multijugador en tiempo real sobre un servidor propio, el despliegue automático de ese servidor y la publicación en Google Play. Durante el desarrollo se añadieron las cuentas de usuario, la puntuación y los récords, el formulario de contacto, la recuperación de contraseña, el modo Asaltos, la carga para invocar varios Warroks y la estética medieval, que hoy forman parte de los objetivos O2 a O6.
+
+También hubo funcionalidades que se empezaron y se retiraron. Durante un tiempo se trabajó en el gestor de partidas múltiples, con una lista dinámica de escenas en el servidor, salas con identificador, tiempo de espera y bots para completar las partidas. En septiembre de 2026 se deshizo ese trabajo y se volvió a la arena única, porque estaba convirtiéndose en una complejidad innecesaria para el alcance del proyecto (decisión~1 de la tabla~\ref{tab:decisiones}).
+
+Para el autor, el TFG pasó de ser un trabajo académico a ser un proyecto personal, y por eso el desarrollo se ha prolongado durante más de un año: con un alcance menor, el juego podría haberse entregado mucho antes. Llegado este punto, el autor decidió dejar de añadir funcionalidades para poder cerrar y entregar el trabajo. Lo que queda por hacer se recoge como objetivos pendientes y como trabajo futuro.
+
+Quedaron descartados de forma explícita una sección de donativos y el inicio de sesión con Google; los motivos se explican en la sección~\ref{sec:decisiones}.
 
 \subsection{Alcance}
 
-El alcance del trabajo comprende el juego completo para Android y Windows, el servidor de juego en Linux sin interfaz gráfica, el \textit{pipeline} de despliegue, los servicios en la nube (Firebase) y las herramientas propias de editor y de generación de arte. Quedan fuera de este trabajo la publicación en la tienda de Google Play, que se aborda como trabajo futuro (sección~\ref{sec:futuro}), y las versiones para otras plataformas.
+\juego{} está pensado para jugarse en el teléfono móvil. Sus controles táctiles, la disposición del HUD y el escalado de los textos se han diseñado para la pantalla de un móvil. Las compilaciones del proyecto son para Android, pero, como Unity es multiplataforma, el mismo proyecto puede exportarse también a iPhone y a la mayoría de las plataformas de escritorio, móviles y web~\cite{unity_plataformas}; en iOS, eso exige además macOS, Xcode y una cuenta de desarrollador de Apple (decisión~13 de la tabla~\ref{tab:decisiones}). El código no depende de SDK nativos (RNF-02), lo que facilita ese salto. El juego funciona además en ordenador (Windows), con teclado y con mando, porque los controles de ordenador fueron los primeros que se programaron, antes de crear los botones táctiles.
 
-Esas versiones no exigirían rehacer el juego. Unity genera compilaciones para la mayoría de las plataformas de escritorio, móviles y web, como iOS, macOS, Linux o la web, y para consolas mediante sus módulos específicos~\cite{unity_plataformas}. Además, el código no depende de SDK nativos (RNF-02) y ya admite controles táctiles, de teclado y de mando. Llevar el juego a otra plataforma consistiría sobre todo en compilarlo para ella y cumplir sus requisitos propios: en iOS, por ejemplo, macOS, Xcode y una cuenta de desarrollador de Apple (decisión~13 de la tabla~\ref{tab:decisiones}).
+El alcance del trabajo comprende el juego completo, el servidor de juego en Linux sin interfaz gráfica, el \textit{pipeline} de despliegue, los servicios en la nube (Firebase) y las herramientas propias de editor y de generación de arte. Quedan fuera de este trabajo la publicación en la tienda de Google Play, que se aborda como trabajo futuro (sección~\ref{sec:futuro}), y la compilación para otras plataformas.
 
 \subsection{Estructura del documento}
 
-La sección~\ref{sec:historia} sitúa el proyecto en la evolución histórica del videojuego hasta la llegada del juego en línea, y la sección~\ref{sec:estado-arte} lo compara con juegos de propuesta parecida y con las alternativas tecnológicas para el juego en red y los servicios en la nube. La sección~\ref{sec:narrativa} describe la narrativa y el universo del juego. La sección~\ref{sec:analisis} recoge el análisis del sistema: actores, requisitos funcionales y no funcionales y casos de uso. Las secciones~\ref{sec:modos} a~\ref{sec:interfaz} describen el juego tal como lo vive el jugador: los modos de juego y la puntuación, las mecánicas de combate y la inteligencia artificial, las animaciones y el sonido, y la interfaz con su arte generado por código. Las secciones~\ref{sec:arquitectura} a~\ref{sec:infraestructura} detallan el diseño técnico: la arquitectura y la estructura del código, el modo multijugador en red, los servicios en la nube con Firebase y la infraestructura de despliegue. La sección~\ref{sec:metodologia} expone la metodología de desarrollo; la sección~\ref{sec:pruebas}, la estrategia de pruebas y su resultado; y la sección~\ref{sec:retos}, los principales retos técnicos y decisiones de diseño. Por último, la sección~\ref{sec:conclusiones} presenta las conclusiones, las limitaciones y el trabajo futuro. Los apéndices incluyen el catálogo de scripts, la lista completa de retos resueltos, el historial de desarrollo y un glosario.
+La sección~\ref{sec:historia} sitúa el proyecto en la evolución histórica del videojuego hasta la llegada del juego en línea, y la sección~\ref{sec:estado-arte} lo compara con juegos de propuesta parecida y con las alternativas tecnológicas para el juego en red y los servicios en la nube. La sección~\ref{sec:narrativa} describe la narrativa y el universo del juego. La sección~\ref{sec:analisis} recoge el análisis del sistema: actores, requisitos funcionales y no funcionales y casos de uso. Las secciones~\ref{sec:modos} a~\ref{sec:interfaz} describen el juego tal como lo vive el jugador: los modos de juego y la puntuación, las mecánicas de combate y la inteligencia artificial, las animaciones y el sonido, y la interfaz con su arte generado por código. Las secciones~\ref{sec:arquitectura} a~\ref{sec:infraestructura} detallan el diseño técnico: la arquitectura y la estructura del código, el modo multijugador en red, los servicios en la nube con Firebase y la infraestructura de despliegue. La sección~\ref{sec:metodologia} expone la metodología de desarrollo; la sección~\ref{sec:pruebas}, la estrategia de pruebas y su resultado; y la sección~\ref{sec:retos}, los principales retos técnicos y decisiones de diseño. La sección~\ref{sec:conclusiones} presenta las conclusiones, las limitaciones y el trabajo futuro, y la sección~\ref{sec:creditos} reconoce a los autores de los recursos de terceros y sus licencias. Los apéndices incluyen el catálogo de scripts, la lista completa de retos resueltos, el historial de desarrollo y un glosario.
 
 \clearpage

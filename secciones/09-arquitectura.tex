@@ -284,8 +284,43 @@ public float DistanciaComoIguales(Transform otro)
 \end{tabularx}
 \end{table}
 
+\subsubsection{Estructura y filosofía de los scripts principales}\label{sec:filosofia}
+
+Los scripts principales siguen tres ideas comunes. La primera es que \textbf{el mismo código sirve sin conexión y en línea}: cada script pregunta si hay red y quién tiene la autoridad, en lugar de existir versiones separadas para cada modo. La segunda es que \textbf{cada script tiene una responsabilidad} y se comunica con los demás mediante métodos públicos, eventos de C\# o \textit{Animation Events}. La tercera es que \textbf{el controlador de animación manda}: los scripts activan parámetros y reaccionan a los eventos de los clips, pero el instante en que ocurre cada cosa lo marca la animación.
+
+\paragraph{KnightController: el control del caballero.} Es un \code{NetworkBehaviour} que solo actúa en la copia del jugador local; en las copias de los demás jugadores, \code{online} lo desactiva al aparecer. Su método \code{Update} sigue siempre los mismos pasos:
+\begin{enumerate}
+  \item leer en una sola estructura la entrada de la pantalla táctil, el teclado y el mando (\code{ReadUnifiedInput});
+  \item traducir las acciones pulsadas a booleanos de corta duración del controlador de animación (ataques, salto, patada y esquivas);
+  \item actualizar los booleanos mantenidos: defensa, agacharse y giros;
+  \item mover y orientar al caballero según el joystick, con la misma lógica que los primeros controles de teclado;
+  \item detectar el cambio brusco de sentido para darse la vuelta;
+  \item avisar al controlador de que se ha pulsado algo (\code{AnyButton}), lo que interrumpe la celebración y las animaciones de espera;
+  \item lanzar un Warrok si se ha pedido y la carga lo permite, también con el caballero muerto mientras se observa a un aliado vivo;
+  \item sin conexión, repartir los enemigos a los Warroks lanzados.
+\end{enumerate}
+Con el caballero muerto se saltan los pasos 1 a 6: se detiene una sola vez su movimiento y se siguen ejecutando los pasos 7 y 8. Al empezar, el script añade los componentes que necesita si faltan: la carga, la curación al celebrar y el anclaje al agacharse.
+
+\paragraph{HealthController: la vida y el combate de cualquier personaje.} Es el mismo componente para el caballero y para el Warrok, y concentra todo lo que le pasa a un personaje en el combate:
+\begin{itemize}
+  \item recibe el evento \code{ApplyAttack} de sus propias animaciones y busca a los enemigos dentro del área polar del ataque;
+  \item aplica en \code{HealthUpdate} el daño que le hacen. Solo surte efecto en la máquina con autoridad sobre el personaje, y antes comprueba el escudo y calcula el cuadrante del golpe para la reacción;
+  \item decide la muerte y deja el cuerpo en el suelo; gestiona la resurrección y la barra de vida;
+  \item celebra la derrota de los enemigos que ha visto vivos y pasa a la victoria cuando ya no queda ninguno;
+  \item decide qué máquina dispara cada animación (\code{FireTrigger}), para que en red no se reproduzca dos veces.
+\end{itemize}
+La vida es de solo lectura desde fuera: cambia por \code{HealthUpdate} en la máquina con autoridad y llega al resto por \code{HealthSync}, el componente que la transporta por la red (sección~\ref{sec:red}).
+
+\paragraph{WarrokController: la inteligencia artificial.} Solo se ejecuta en la máquina con autoridad sobre el Warrok y se enciende al terminar su entrada. En cada fotograma elige al enemigo vivo más cercano, mide la distancia como iguales y escribe tres parámetros del controlador de animación (\code{run}, \code{distance} y \code{attackType}); los componentes de red replican el resultado a los demás. Un margen de seguridad enciende la IA aunque el evento de la entrada no llegue.
+
+\paragraph{TeamManager y BattlefieldController: los bandos.} En línea, \code{TeamManager} asigna el equipo en el servidor y reconstruye en cada cliente las listas de enemigos y el color de las barras a partir de esa única fuente. Sin conexión, \code{BattlefieldController} monta la batalla a partir de la configuración elegida en el menú, genera y escala los Warroks de cada bando y expone las listas de aliados y enemigos que usan la cámara de espectador, el final de la partida y la puntuación.
+
+\paragraph{FinDePartida y ControlAsaltos: el final de la partida.} \code{FinDePartida} es el único que decide si una partida sin conexión se ha ganado o perdido, y lo publica con el evento \code{Terminada}. La puntuación, los récords y los asaltos solo escuchan ese evento (figura~\ref{fig:fin-clases}).
+
+\paragraph{Servicios.} Las clases que hablan con Firebase (\code{AuthService}, \code{MarcaGlobalService}, \code{RecordAsaltosService} y \code{ContactoManager}) son estáticas, no dependen de ninguna escena y ejecutan sus peticiones HTTP mediante \code{CoroutineRunner}. Avisan de los cambios de sesión con el evento \code{SesionCambiada}.
+
 \subsection{Cámara}
 
-La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo; con el stick derecho del mando se orienta, y vuelve sola a la espalda del personaje al soltarlo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
+La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
 
 \clearpage

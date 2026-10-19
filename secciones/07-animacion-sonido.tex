@@ -3,35 +3,138 @@
 % =====================================================================
 \section{Animaciones y sonido}\label{sec:animacion}
 
-La calidad de la experiencia de juego depende en gran medida de cómo se representan visual y sonoramente las acciones del jugador. En \juego{} las animaciones no son solo decoración: mueven a los personajes y marcan el instante en que ocurre cada golpe. Esta sección describe el sistema de animación y el apartado sonoro.
+La calidad de la experiencia de juego depende en gran medida de cómo se representan visual y sonoramente las acciones del jugador. En \juego{} las animaciones no son solo decoración: mueven a los personajes y marcan el instante en que ocurre cada golpe. Esta sección describe el sistema de animación, con todos los estados y eventos de los dos personajes, y el apartado sonoro.
 
 \subsection{Sistema de animación}
 
-Cada personaje tiene su controlador de animación de Unity (\code{knight.controller} y \code{Warrok.controller}), que define sus estados (reposo, desplazamiento, ataques, patada, defensa, esquivas, salto, reacciones, muertes y celebración) y las transiciones entre ellos. El controlador del caballero tiene dos capas, y algunos estados, como las muertes, tienen varias variantes según la orientación del personaje.
+Cada personaje tiene su controlador de animación de Unity: \code{knight.controller} para el caballero y \code{Warrok.controller} para el Warrok. El controlador define los estados del personaje, el clip que reproduce cada uno y las transiciones entre ellos, que dependen de parámetros (booleanos, enteros, reales y \textit{triggers}) que activa el código. Los modelos y las animaciones proceden de Mixamo~\cite{mixamo}.
 
-Ambos personajes se mueven por \textbf{\textit{root motion}}~\cite{unity_rootmotion}: el desplazamiento sale de la propia animación y no de una velocidad calculada por código. Así, los pies no patinan sobre el suelo y cada ataque avanza exactamente lo que muestra su animación. El código se limita a activar ataques, reacciones y muertes mediante parámetros, y la lógica se sincroniza con las animaciones mediante \textbf{\textit{Animation Events}}~\cite{unity_animevents}, llamadas a métodos desde un fotograma concreto de un clip (tabla~\ref{tab:eventos}).
+Ambos personajes se mueven por \textbf{\textit{root motion}}~\cite{unity_rootmotion}: el desplazamiento sale de la propia animación y no de una velocidad calculada por código. Así, los pies no patinan sobre el suelo y cada ataque avanza exactamente lo que muestra su animación. El código se limita a activar los parámetros, y la lógica se sincroniza con las animaciones mediante \textbf{\textit{Animation Events}}~\cite{unity_animevents}: llamadas a métodos desde un fotograma concreto de un clip. Unity entrega cada evento a todos los componentes del personaje que tengan un método con ese nombre; por ejemplo, \evento{ApplyAttack}{Aplica el golpe: lee ángulo/alcance/daño/tipo y quita vida a los enemigos dentro del área} lo reciben tanto \code{HealthController}, que aplica el daño, como \code{CargaWarrok}, que lo suma a la carga.
+% En los visores de PDF que lo admiten, al pasar el ratón por el nombre de un
+% evento aparece su descripción (\evento, con pdfcomment).
 
-\begin{table}[H]
-\centering
-\caption{\textit{Animation Events} usados en el proyecto.}\label{tab:eventos}
-\begin{tabularx}{\textwidth}{@{}P{5.2cm}cL@{}}
+\subsubsection{Animaciones del caballero}
+
+El controlador del caballero tiene dos capas. La \textbf{capa de movimiento} (\textit{Run Layer}) contiene el reposo, el desplazamiento, los giros, la entrada, las muertes y la celebración. La \textbf{capa base} (\textit{Base Layer}) contiene las acciones: saltos, ataques, patada, defensa, esquivas y reacciones a los golpes, además de la celebración. Mientras el caballero se mueve se ve la capa de movimiento; al realizar una acción, la capa base toma el control. La tabla~\ref{tab:anim-caballero} recoge todos sus estados.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{3.5cm}P{4.2cm}L@{}}
+\caption{Estados del controlador de animación del caballero.}\label{tab:anim-caballero}\\
 \toprule
-\textbf{Evento} & \textbf{Clips} & \textbf{Efecto} \\
+\textbf{Estado} & \textbf{Se activa con} & \textbf{Eventos del clip} \\
 \midrule
-\code{ControllerLayer} & 23 & Desactiva capas de animación al morir \\
-\code{ApplyAttack} & 14 & Aplica el golpe en el fotograma del impacto \\
-\code{finish} & 4 & Congela el controlador al terminar la muerte \\
-\code{deathAnimationUpdate} & 4 & Marca el avance de la animación de muerte \\
-\code{ActivateShield} / \code{shieldActivate} & 3 / 2 & Escudo temporal / activación del escudo \\
-\code{RoarSound} & 2 & Rugido del Warrok \\
-\code{StartRotationLogic} & 1 & Activa la IA del Warrok al acabar su entrada \\
-\code{particleSystem} / \code{FireAttack} & 1 / 1 & Explosión y fuego \\
-\code{FireSound} / \code{ExplosionSound} & 1 / 1 & Sonidos de esos efectos \\
-\code{ResetWin} & 1 & Limpia la celebración \\
-\code{BrilloEspada}, \code{CurarVictoria}, \code{SonidoCuracion}, \code{ParpadeoVida} & 1 & Celebración del caballero: destello, curación, latido y parpadeo de la barra \\
+\endfirsthead
+\toprule
+\textbf{Estado} & \textbf{Se activa con} & \textbf{Eventos del clip} \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endfoot
+\multicolumn{3}{@{}l}{\textit{Capa de movimiento}} \\
+Entrada en la arena & Al aparecer & \code{ActivateShield} (4~s), \code{RoarSound}, \code{ControllerLayer} \\
+Reposo y reposo alternativo & Sin entradas; tras un rato, otra animación de espera & \code{deathAnimationUpdate} \\
+Carrera & \code{isRunning} & -- \\
+Giro en el sitio (izquierda y derecha) & \code{isJoystickLeft}, \code{isJoystickRight} & -- \\
+Marcha atrás & \code{isWalkingBackward} & -- \\
+Desplazamiento lateral & \code{MoveLeft}, \code{MoveRight} & -- \\
+Muerte de espaldas & \code{death} con el golpe de frente, o durante un salto & \code{ControllerLayer}, \code{finish} \\
+Muerte de bruces & \code{death} con el golpe por la espalda & \code{ControllerLayer}, \code{finish} \\
+Muerte lateral (dos variantes) & \code{death} con el golpe por un lado & \code{ControllerLayer}, \code{finish} \\
+Celebración & \code{win} & Los de la celebración (ver capa base) \\
+Resurrección & \code{resucitate} & Vuelve al reposo \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Capa base}} \\
+Salto hacia delante & \code{JumpBool} & \code{ActivateShield} (0,2~s) \\
+Salto hacia atrás (esquiva) & \code{JumpBool} con \code{isWalkingBackward} & \code{ActivateShield} (0,2~s) \\
+Ataque 1 (tajo amplio) & \code{AttackBool} & \code{ApplyAttack} 300/2/15 \\
+Ataque 2, primer golpe del combo & \code{Attack2Bool} & \code{ApplyAttack} 70/0,2/15 \\
+Combo, segundo golpe & \code{Attack2Bool} durante el primero & \code{ApplyAttack} 180/0,3/15 \\
+Combo, tercer golpe (tres impactos) & \code{Attack2Bool} durante el segundo & \code{ApplyAttack} 180/0,3/15, 180/0,3/15 y 180/0,003/20 \\
+Ataque aéreo contra el suelo & \code{Attack2Bool} durante un salto & \code{ApplyAttack} 360/0,2/20 \\
+Patada & \code{kickBool} & \code{ApplyAttack} 25/2/20/2 \\
+Agacharse y reposo agachado & \code{Crouch} & -- \\
+Tajo agachado & \code{Attack2Bool} agachado & \code{ApplyAttack} 25/2/25 \\
+Bloqueo de pie & \code{isDefending} (sin girar) & \code{shieldActivate} \\
+Bloqueo agachado & \code{isDefending} agachado & \code{shieldActivate} \\
+Reacción al bloquear & \code{shieldReaction} & -- \\
+Esquivas laterales (dos) & \code{dodgeBool}, \code{dodge2Bool} & -- \\
+Impacto recibido de frente o de lado & \code{coupReaction} con \code{Position} distinto de detrás & -- \\
+Impacto recibido por la espalda & \code{coupReaction} con \code{Position} detrás & -- \\
+Impacto recibido agachado & \code{coupReaction} con \code{Crouch} & -- \\
+Celebración con curación & \code{win} & \code{ResetWin}, \code{BrilloEspada}, \code{CurarVictoria}, \code{SonidoCuracion}, \code{ParpadeoVida} \\
+\end{xltabular}
+\endgroup
+
+Los valores de \code{ApplyAttack} son el ángulo del área de ataque en grados, el alcance, el daño y, opcionalmente, el tipo de golpe (2, patada). Cualquier control pulsado (\code{AnyButton}) interrumpe la celebración y las animaciones de espera.
+
+\subsubsection{Animaciones del Warrok}
+
+El controlador del Warrok tiene una sola capa (tabla~\ref{tab:anim-warrok}). Su IA (sección~\ref{sec:ia}) solo escribe tres parámetros: \code{run}, \code{distance} y \code{attackType}; el controlador decide el resto.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{3.5cm}P{4.2cm}L@{}}
+\caption{Estados del controlador de animación del Warrok.}\label{tab:anim-warrok}\\
+\toprule
+\textbf{Estado} & \textbf{Se activa con} & \textbf{Eventos del clip} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Estado} & \textbf{Se activa con} & \textbf{Eventos del clip} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Entrada: ataque en salto & Al aparecer & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/0,2/30, \code{StartRotationLogic} \\
+Rugido con fuego (tras la entrada) & Al acabar el ataque en salto de entrada & \code{FireSound}, \code{FireAttack}, \code{ApplyAttack} 110/3/25 y 130/3/25 \\
+Reposo & Sin objetivo a la vista; al acabar cada ataque & -- \\
+Andar & \code{run} con \code{distance} menor que 4 & -- \\
+Correr & \code{run} con \code{distance} mayor que 4 & -- \\
+Zarpazo (dos variantes) & \code{attackType} 1 y 2 & \code{ApplyAttack} 80/2,2/20 \\
+Puñetazo (dos variantes) & \code{attackType} 3 y 4 & \code{ApplyAttack} 120/2/10 \\
+Ataque en salto & \code{attackType} 5 & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/0,2/30 \\
+Rugido con fuego & \code{attackType} 6 & \code{FireSound}, \code{FireAttack}, \code{ApplyAttack} 110/3/25 y 130/3/25 \\
+Muerte & \code{death} & \code{finish} \\
+Celebración (saca músculo) & \code{win} o \code{WIN} & -- \\
+Reinicio & \code{Reset} & Vuelve al reposo \\
+\end{xltabular}
+\endgroup
+
+\subsubsection{Catálogo de eventos}
+
+La tabla~\ref{tab:eventos} describe todos los \textit{Animation Events} del proyecto, el método que los recibe y lo que hacen.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}P{3.3cm}P{3.4cm}L@{}}
+\caption{\textit{Animation Events} del proyecto.}\label{tab:eventos}\\
+\toprule
+\textbf{Evento (parámetro)} & \textbf{Recibido por} & \textbf{Funcionamiento} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Evento (parámetro)} & \textbf{Recibido por} & \textbf{Funcionamiento} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\evento{ApplyAttack}{Recibe ángulo/alcance/daño/tipo, lo separa con Split y aplica el golpe} (texto) & \code{HealthController}, \code{CargaWarrok} & Recibe un texto con la estructura \texttt{ángulo/alcance/daño/tipo}, lo separa con \code{Split('/')} y convierte cada parte a número. Busca a los enemigos dentro del área polar, suena el golpe según el tipo y llama a \code{HealthUpdate} de cada uno con el daño multiplicado por la fuerza del atacante. \code{CargaWarrok} suma ese daño a la carga del caballero. \\
+\evento{ActivateShield}{Escudo temporal: durante esos segundos los golpes no hacen daño} (real) & \code{HealthController} & Activa durante los segundos indicados un escudo temporal que anula cualquier golpe, venga de donde venga: 0,2~s al saltar (esquiva) y 4~s en la entrada del caballero. \\
+\evento{shieldActivate}{Marca que el escudo del caballero está levantado} & \code{KnightController} & Marca que el escudo está levantado. A partir de ahí, un golpe recibido de frente (±30°) se bloquea. \\
+\evento{ControllerLayer}{Desactiva la capa indicada cuando el personaje está muerto} (entero) & \code{HealthController} & Si el personaje está muerto, pone a 0 el peso de la capa indicada, para que la animación de muerte no quede tapada por otra capa. \\
+\evento{deathAnimationUpdate}{Si la vida es 0 y sigue vivo, lo mata} & \code{HealthController} & Comprobación de seguridad: si la vida ya es 0 y el personaje sigue marcado como vivo, ejecuta la muerte. \\
+\evento{finish}{Congela el animator al terminar la muerte} & \code{HealthController} & Al final de la muerte apaga el controlador de animación: el cuerpo queda quieto en su última pose y la IA del Warrok deja de actuar. \\
+\evento{StartRotationLogic}{Enciende la IA del Warrok al acabar su entrada} & \code{WarrokController} & Enciende la IA del Warrok al terminar su entrada, solo en la máquina con autoridad sobre él. \\
+\evento{particleSystem}{Lanza las partículas de la explosión} & \code{WarrokController} & Lanza las partículas de la explosión del ataque en salto. \\
+\evento{FireAttack}{Lanza las partículas de fuego del rugido} & \code{WarrokController} & Lanza las partículas de fuego del rugido. \\
+\evento{ExplosionSound}{Sonido de la explosión} & \code{Sounds} & Sonido de la explosión. \\
+\evento{FireSound}{Sonido del fuego} & \code{Sounds} & Sonido de la llamarada. \\
+\evento{RoarSound}{Rugido (1 lo reproduce, 0 lo para)} (entero) & \code{Sounds} & Con 1 reproduce el rugido durante cuatro segundos; con 0 lo detiene. \\
+\evento{ResetWin}{Limpia el trigger de victoria} & \code{HealthController} & Limpia el \textit{trigger} de victoria para que la celebración no se repita. \\
+\evento{BrilloEspada}{Destello en la punta de la espada} & \code{CuracionVictoria} & Destello en la punta de la espada al comenzar la celebración. \\
+\evento{CurarVictoria}{Cura 15 por P, solo en la máquina con autoridad} & \code{CuracionVictoria} & Cura $15 \times P$ (siendo $P$ la fuerza de los Warroks), solo en la máquina con autoridad; al resto le llega por la red. \\
+\evento{SonidoCuracion}{Latido sonoro de la curación} & \code{CuracionVictoria} & Reproduce el latido de la curación. \\
+\evento{ParpadeoVida}{La barra de vida se infla un segundo} & \code{CuracionVictoria} & La barra de vida se infla durante un segundo. \\
+\end{xltabular}
+\endgroup
 
 Las acciones del caballero usan \textbf{booleanos activos durante 0,1~s} (\code{TriggerBool}) en lugar de \textit{triggers}: el componente de red \code{NetworkAnimator} replica los booleanos de forma automática, mientras que los \textit{triggers} necesitan un tratamiento específico (sección~\ref{sec:sync-animaciones}). Las reacciones y las muertes, que sí usan \textit{triggers}, se disparan solo desde la máquina con autoridad y se replican con \code{NetworkAnimator.SetTrigger}.
 
@@ -41,8 +144,14 @@ Las animaciones que vienen dentro de un \code{.fbx} de Mixamo son de solo lectur
 
 \subsection{Sonido}
 
-\code{Sounds} centraliza los efectos sonoros del combate: ataques por tipo, golpes recibidos, bloqueos, rugidos, fuego, explosiones, patadas y muertes. El tipo de sonido de cada ataque es uno de los cuatro parámetros de su evento \code{ApplyAttack}, de modo que cada golpe suena acorde con lo que se ve. Los efectos proceden de Freesound~\cite{freesound}, de autores como mickfire, christopherderp o johandeecke, y la música es épica orquestal.
-% PENDIENTE (autor): procedencia y licencia de la música de fondo.
+\code{Sounds} centraliza los efectos sonoros del combate y cada personaje tiene los suyos: el golpe de espada, los gruñidos al recibir daño, el bloqueo con el escudo, la patada, la muerte, el rugido, el fuego y la explosión. El tipo de golpe es el cuarto valor de \code{ApplyAttack}, de modo que cada ataque suena acorde con lo que se ve, y varios sonidos se varían para no repetirse:
+\begin{itemize}
+  \item \textbf{Espada}: en cada golpe se suma al tono (\textit{pitch}) del sonido una variación aleatoria de hasta $\pm 0{,}5$, de modo que la espada nunca suena igual.
+  \item \textbf{Golpes recibidos}: cada personaje tiene una lista de gruñidos y en cada golpe se elige uno al azar. Los Warroks también gruñen al recibir daño.
+  \item \textbf{Celebración}: la curación suena con un latido (\code{latido.wav}); si faltara el fichero, se genera una campanilla por código.
+\end{itemize}
+
+Muchos de los efectos proceden de Freesound~\cite{freesound}, un repositorio colaborativo de sonidos con licencias Creative Commons que permiten usarlos gratis. Algunas de esas licencias exigen citar al autor y la del golpe de espada no permite el uso comercial. La música de fondo es épica orquestal. La sección~\ref{sec:creditos} recoge la procedencia de cada recurso.
 
 El audio se organiza en dos canales independientes, \textbf{Música} (menús y partidas) y \textbf{Efectos} (botones, golpes y sonidos del combate), cuyo volumen ajusta el jugador desde Opciones (\code{AjustesAudio}). Los volúmenes se guardan en \code{PlayerPrefs} de forma explícita, porque en Android el sistema puede cerrar la aplicación sin avisar. Cada \code{AudioSource} de las escenas y los prefabs lleva el componente \code{VolumenAjustable}, que escala su volumen base por el de su canal: las fuentes en bucle con reproducción automática se consideran música y el resto, efectos. Al soltar el deslizador de efectos suena una muestra, y los clics de los botones suenan aunque el juego esté en pausa.
 

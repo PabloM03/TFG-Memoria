@@ -34,7 +34,7 @@ La propuesta de \juego{} se sitúa entre esos grupos. Del primero toma el combat
 
 \subsection{Soluciones de red para Unity}\label{sec:alt-red}
 
-Unity no impone una única forma de programar el juego en red. En Unity~6, la ventana \textit{Multiplayer Center} propone una lista de paquetes y servicios según el tipo de juego multijugador que se quiere hacer~\cite{unity_mpcenter}. Las soluciones más extendidas son cuatro.
+Unity no impone una única forma de programar el juego en red. En Unity~6, la ventana \textit{Multiplayer Center} propone una lista de paquetes y servicios según el tipo de juego multijugador que se quiere hacer~\cite{unity_mpcenter}. Las soluciones más extendidas son cuatro. \textbf{La elegida para \juego{} es Mirror}; a continuación se describen las cuatro y, al final, por qué se eligió.
 
 \paragraph{Mirror.} Librería de código abierto con licencia MIT, basada en origen en UNET, la antigua solución de red de Unity, y en uso desde 2014~\cite{mirror_github}. El servidor y el cliente forman un único proyecto, que es como lo usa \juego{} (sección~\ref{sec:rol}). Según su repositorio, no tiene muros de pago ni costes por CCU (\textit{concurrent users}, usuarios conectados a la vez). Incluye transportes por UDP fiable (KCP, el predeterminado), por TCP (Telepathy, el que usa el juego) y por WebSockets. La usan juegos comerciales como \textit{Population: ONE} o \textit{SCP: Secret Laboratory}~\cite{mirror_github}.
 
@@ -49,12 +49,12 @@ La tabla~\ref{tab:alt-red} compara las cuatro soluciones.
 \begin{table}[H]
 \centering
 \small
-\caption{Soluciones de red para Unity.}\label{tab:alt-red}
+\caption{Soluciones de red para Unity. La elegida es Mirror.}\label{tab:alt-red}
 \begin{tabularx}{\textwidth}{@{}P{2.4cm}P{3.9cm}LP{3.2cm}@{}}
 \toprule
 \textbf{Solución} & \textbf{Licencia y coste} & \textbf{Modelos de red} & \textbf{Alojamiento del servidor} \\
 \midrule
-Mirror & Código abierto (MIT), sin coste por CCU & Cliente-servidor; servidor y cliente en un mismo proyecto & El que elija el desarrollador \\
+\textbf{Mirror (elegida)} & Código abierto (MIT), sin coste por CCU & Cliente-servidor; servidor y cliente en un mismo proyecto & El que elija el desarrollador \\
 Netcode for GameObjects & Paquete oficial de Unity & Cliente-servidor (dedicado o \textit{listen server}) y autoridad distribuida & Propio o de terceros; Multiplay retirado en 2026 \\
 Photon Fusion~2 & Comercial; gratis hasta 20 CCU en desarrollo y 100 CCU en el plan de lanzamiento & Servidor dedicado, cliente anfitrión y autoridad compartida; predicción y compensación de latencia & Planes de Photon por CCU y tráfico \\
 FishNet & Gratuita, sin límites por CCU; funciones \textit{pro} aparte & Autoritativa en el servidor; predicción en el cliente & El que elija el desarrollador \\
@@ -62,7 +62,7 @@ FishNet & Gratuita, sin límites por CCU; funciones \textit{pro} aparte & Autori
 \end{tabularx}
 \end{table}
 
-\paragraph{Valoración.} Las cuatro soluciones permiten un servidor dedicado. Para este proyecto las distinguen el coste, la dependencia de servicios externos y las funciones de red que incluyen:
+\paragraph{Valoración y elección.} Las cuatro soluciones permiten un servidor dedicado. Para este proyecto las distinguen el coste, la dependencia de servicios externos y las funciones de red que incluyen:
 
 \begin{itemize}
   \item \textbf{Mirror y FishNet} no cobran por usuario conectado y su servidor puede alojarse en cualquier máquina. Encajan, por tanto, con un servidor propio en la capa gratuita de Oracle (RNF-17, sección~\ref{sec:infraestructura}).
@@ -72,13 +72,13 @@ FishNet & Gratuita, sin límites por CCU; funciones \textit{pro} aparte & Autori
 
 La predicción en el cliente y la compensación de latencia que traen Fusion y FishNet son las técnicas que la literatura recomienda para un servidor autoritativo~\cite{gambetta,bernier2001}. \juego{}, en cambio, da a cada cliente la autoridad sobre sus personajes (decisión~2 de la tabla~\ref{tab:decisiones}): el dueño ve sus acciones al instante y las demás máquinas reproducen el resultado (sección~\ref{sec:red}). Con este modelo, esas funciones aportarían poco. Serían relevantes si en el futuro se pasara a un servidor autoritativo, para evitar que un cliente modificado falsee su estado (sección~\ref{sec:limitaciones}).
 
-En conjunto, Mirror cumple los requisitos de red del proyecto: no cobra por jugador, la partida no depende de un servicio externo, tiene un largo recorrido y lo usan juegos comerciales. Por modelo de coste y de alojamiento, la alternativa más cercana sería FishNet.
+En conjunto, Mirror cumple los requisitos de red del proyecto: no cobra por jugador, la partida no depende de un servicio externo, tiene un largo recorrido y lo usan juegos comerciales. Por modelo de coste y de alojamiento, la alternativa más cercana sería FishNet. \textbf{Por todo ello, la solución elegida es Mirror}, con su transporte Telepathy (TCP).
 
 \paragraph{Por qué Mirror.} El motivo decisivo fue práctico: los componentes de Mirror ya resuelven lo que \juego{} necesita sincronizar. \code{NetworkTransformHybrid} replica la posición y la rotación de cada personaje, y \code{NetworkAnimator}, sus animaciones (sección~\ref{sec:red}). Con esos tres datos cubiertos, el resto de la mecánica (el daño, la vida, los equipos) se construye encima. Llegar a ese planteamiento llevó tiempo. Al principio el autor sincronizaba el estado a mano con \textit{SyncVar}, mientras aprendía cómo funcionaba la librería, y solo después pasó a apoyarse en sus componentes.
 
 \subsection{Servicios en la nube para videojuegos}\label{sec:alt-backend}
 
-Las cuentas de usuario, las clasificaciones y la lógica en el servidor pueden resolverse con varias plataformas. Aquí se compara Firebase, la que usa el proyecto, con las dos más próximas: PlayFab y Unity Gaming Services.
+Las cuentas de usuario, las clasificaciones y la lógica en el servidor pueden resolverse con varias plataformas. Aquí se compara Firebase con las dos más próximas: PlayFab y Unity Gaming Services. \textbf{La plataforma elegida para \juego{} es Firebase}, por los motivos que se resumen al final de la subsección.
 
 \paragraph{Firebase.} Plataforma de Google de propósito general, no específica de videojuegos. Ofrece autenticación, la base de datos documental Cloud Firestore y funciones en la nube; la autenticación y la base de datos tienen API REST~\cite{firebase_auth_rest,firestore_rest}. El plan gratuito (Spark) no pide medio de pago. El de pago por uso (Blaze), obligatorio para las funciones de segunda generación (sección~\ref{sec:firebase}), mantiene las mismas cuotas sin coste: en Firestore, 1~GiB de datos, 50\,000 lecturas y 20\,000 escrituras al día; en funciones, dos millones de invocaciones al mes~\cite{firebase_pricing}.
 
@@ -107,33 +107,55 @@ La tabla~\ref{tab:alt-backend} compara las tres plataformas.
 \begin{table}[H]
 \centering
 \small
-\caption{Plataformas de servicios en la nube.}\label{tab:alt-backend}
+\caption{Plataformas de servicios en la nube. La elegida es Firebase.}\label{tab:alt-backend}
 \begin{tabularx}{\textwidth}{@{}P{2.2cm}P{3.4cm}P{3.0cm}L@{}}
 \toprule
 \textbf{Plataforma} & \textbf{Cuentas} & \textbf{Datos y lógica} & \textbf{Uso sin coste} \\
 \midrule
-Firebase & Correo y contraseña (la que usa el juego), con API REST & Cloud Firestore y Cloud Functions & Plan Spark; cuotas diarias y mensuales, también en Blaze \\
+\textbf{Firebase (elegida)} & Correo y contraseña, con API REST & Cloud Firestore y Cloud Functions & Plan Spark; cuotas diarias y mensuales, también en Blaze \\
 PlayFab & Varias formas, vinculables entre plataformas; correo y contraseña por REST & Estadísticas, clasificaciones, CloudScript y Azure Functions & Modo de desarrollo, hasta 1\,000 cuentas por título \\
 Unity Gaming Services & Anónima, de plataforma, personalizada y usuario y contraseña & Cloud Save, Leaderboards y Cloud Code & Autenticación gratuita; cuotas mensuales en el resto \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Valoración.} Las tres plataformas cubren las cuentas y las marcas de \juego{} (RF-17 a RF-20) y caben en sus capas gratuitas al volumen de un TFG (RNF-17). Eso sí, el límite de 1\,000 cuentas del modo de desarrollo de PlayFab obligaría a cambiar de plan al publicar el juego. Las diferencias aparecen en los requisitos de las cuentas:
+\paragraph{Valoración y elección.} Las tres plataformas cubren las cuentas y las marcas de \juego{} (RF-22 a RF-25) y caben en sus capas gratuitas al volumen de un TFG (RNF-17). Eso sí, el límite de 1\,000 cuentas del modo de desarrollo de PlayFab obligaría a cambiar de plan al publicar el juego. Las diferencias aparecen en los requisitos de las cuentas:
 
 \begin{itemize}
-  \item \textbf{Registro con correo (RF-19).} Firebase y PlayFab permiten registrarse e iniciar sesión con correo y contraseña. El proveedor de usuario y contraseña de Unity no usa el correo, así que habría que añadirlo con otro mecanismo.
-  \item \textbf{Recuperación con código (RF-22).} La recuperación estándar de Firebase envía un enlace, y la de PlayFab también. El autor quería introducir un código dentro del juego (decisión~9 de la tabla~\ref{tab:decisiones}), así que en las tres plataformas habría que programarlo con lógica en el servidor. En \juego{} se hizo con Cloud Functions y Firestore (sección~\ref{sec:firebase}).
+  \item \textbf{Registro con correo (RF-24).} Firebase y PlayFab permiten registrarse e iniciar sesión con correo y contraseña. El proveedor de usuario y contraseña de Unity no usa el correo, así que habría que añadirlo con otro mecanismo.
+  \item \textbf{Recuperación con código (RF-27).} La recuperación estándar de Firebase envía un enlace, y la de PlayFab también. El autor quería introducir un código dentro del juego (decisión~9 de la tabla~\ref{tab:decisiones}), así que en las tres plataformas habría que programarlo con lógica en el servidor. En \juego{} se hizo con Cloud Functions y Firestore (sección~\ref{sec:firebase}).
   \item \textbf{Sin SDK nativos (RNF-02).} Firebase y PlayFab ofrecen API REST, y el proyecto ha comprobado en la práctica que Firebase puede usarse solo así desde Unity. La documentación consultada de los servicios de Unity describe su uso a través de su SDK~\cite{ugs_usuario}.
 \end{itemize}
 
-PlayFab y los servicios de Unity añaden funciones propias de los videojuegos, como la economía virtual, el emparejamiento o los servicios multijugador, que \juego{} no necesita en su alcance actual. Firebase, de propósito general, cubre todos los requisitos. Con su base de datos documental y sus funciones en la nube se programaron el formulario de contacto y la recuperación con código.
+PlayFab y los servicios de Unity añaden funciones propias de los videojuegos, como la economía virtual, el emparejamiento o los servicios multijugador, que \juego{} no necesita en su alcance actual. Firebase, de propósito general, cubre todos los requisitos. Con su base de datos documental y sus funciones en la nube se programaron el formulario de contacto y la recuperación con código. \textbf{Por eso la plataforma elegida es Firebase}, usada exclusivamente por REST (sección~\ref{sec:firebase}).
 
 % PENDIENTE (autor): el dossier dice que se valoró Unity Gaming Services, pero no por
 % qué se descartó. Si hubo un motivo concreto, añadirlo aquí y en la sección de Firebase.
 
-\subsection{Síntesis}
+\subsection{Síntesis y herramientas elegidas}
 
 \juego{} no compite en escala con los juegos de referencia. Lo que hace es reunir, en un proyecto para móvil y ordenador, dos rasgos de esos juegos: el combate medieval en tercera persona y en línea de los primeros, y las batallas configurables contra criaturas controladas por la IA de \textit{Totally Accurate Battle Simulator}. En lo técnico, Mirror y Firebase cumplen los requisitos sin coste por jugador y sin que la partida dependa de un servicio externo. Las alternativas destacan en aspectos que quedan fuera del alcance actual: la predicción y la compensación de latencia para un servidor autoritativo, el emparejamiento y la economía virtual. Conviene revisarlas si el juego creciera en jugadores o pasara a un servidor autoritativo (sección~\ref{sec:futuro}).
+
+La tabla~\ref{tab:elegidas} resume las herramientas elegidas para cada parte del proyecto y la sección de esta memoria que explica su uso.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Herramientas elegidas para cada parte del proyecto.}\label{tab:elegidas}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{4.4cm}L@{}}
+\toprule
+\textbf{Necesidad} & \textbf{Herramienta elegida} & \textbf{Dónde se explica} \\
+\midrule
+Motor del juego & Unity 6 & Sección~\ref{sec:arquitectura} \\
+Juego en red & Mirror (transporte Telepathy, TCP) & Secciones~\ref{sec:alt-red} y~\ref{sec:red} \\
+Cuentas, marcas y lógica en la nube & Firebase por REST (Authentication, Firestore, Cloud Functions) & Secciones~\ref{sec:alt-backend} y~\ref{sec:firebase} \\
+Alojamiento del servidor de juego & Oracle Cloud, capa gratuita (Linux) & Sección~\ref{sec:infraestructura} \\
+Despliegue continuo & GitHub Actions & Sección~\ref{sec:infraestructura} \\
+Modelos y animaciones & Mixamo & Sección~\ref{sec:animacion} \\
+Arte de la interfaz & Generado con Python (Pillow, NumPy y SciPy) & Sección~\ref{sec:arte} \\
+Memoria & \LaTeX{} en Overleaf, sincronizado con GitHub & Sección~\ref{sec:metodologia} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \clearpage
