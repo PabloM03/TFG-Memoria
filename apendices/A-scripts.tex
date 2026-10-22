@@ -1,7 +1,7 @@
 % Catálogo completo de scripts propios (una fila por script). Líneas contadas el 19/10/2026.
 \section{Catálogo de scripts}\label{ap:scripts}
 
-Este apéndice recoge, uno por uno, los 76 scripts propios del proyecto (11\,785 líneas de C\#), agrupados por área. Para cada uno se indica la carpeta de \code{Assets} donde está, su número de líneas y su responsabilidad. Los scripts del juego están en \code{Scripts} y \code{Menu/Scripts}, y las herramientas de editor, en \code{Editor}. No se incluyen los dos scripts de la plantilla de Unity con la que se creó el proyecto (\code{Readme} y \code{ReadmeEditor}, en \code{Menu/TutorialInfo}) ni las librerías de terceros como Mirror.
+Este apéndice recoge, uno por uno, los 77 scripts propios del proyecto (12\,312 líneas de C\#), agrupados por área. Para cada uno se indica la carpeta de \code{Assets} donde está, su número de líneas y su responsabilidad. Los scripts del juego están en \code{Scripts} y \code{Menu/Scripts}, y las herramientas de editor, en \code{Editor}. No se incluyen los dos scripts de la plantilla de Unity con la que se creó el proyecto (\code{Readme} y \code{ReadmeEditor}, en \code{Menu/TutorialInfo}) ni las librerías de terceros como Mirror.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}P{4.3cm}P{2.1cm}r>{\raggedright\arraybackslash}X@{}}
@@ -16,20 +16,20 @@ Este apéndice recoge, uno por uno, los 76 scripts propios del proyecto (11\,785
 \endhead
 \bottomrule
 \endfoot
-\code{KnightController} & Scripts & 772 & Control del caballero: entrada unificada (táctil, teclado y mando), movimiento, acciones, invocación de Warroks con la carga y reparto de enemigos a los invocados; bloqueo del giro con escudo y en espadazos \\
-\code{HealthController} & Scripts & 745 & Vida y combate de cualquier personaje: ataque por evento, daño con distancia según el tamaño, escudo, reacciones según la orientación, muerte, victoria, celebración, resurrección y barra de vida \\
-\code{WarrokController} & Scripts & 264 & Inteligencia artificial del Warrok: objetivo más cercano, distancias según el tamaño, sorteo del ataque y envío explícito de su estado de animación \\
+\code{KnightController} & Scripts & 790 & Control del caballero: entrada unificada (táctil, teclado y mando), movimiento, acciones, invocación de Warroks con la carga y reparto de enemigos a los invocados; bloqueo del giro con escudo y en espadazos \\
+\code{HealthController} & Scripts & 791 & Vida y combate de cualquier personaje: ataque por evento, daño con distancia según el tamaño, escudo, reacciones según la orientación, muerte, victoria, celebración, resurrección y barra de vida \\
+\code{WarrokController} & Scripts & 415 & Inteligencia artificial del Warrok: objetivo más cercano, distancias según el tamaño, sorteo del ataque, fin de la entrada, caída de espaldas si muere en el aire y envío explícito de su estado de animación \\
 \code{Sounds} & Scripts & 225 & Efectos de sonido del combate: espada con tono aleatorio, gruñidos al azar, patada, escudo, muerte, rugido, fuego y explosión \\
-\code{BattlefieldController} & Scripts & 152 & Montaje de la batalla sin conexión: bandos, generación y escalado de los Warroks; expone las listas de aliados y enemigos \\
+\code{BattlefieldController} & Scripts & 369 & Montaje de la batalla sin conexión: bandos, tamaño de la arena según la fuerza y el número de Warroks, dónde nacen y su escalado, celebraciones sin caballero y regeneración desde el editor; expone las listas de aliados y enemigos \\
 \code{RestrictToCircleMovement} & Scripts & 23 & Limita el movimiento al círculo de la arena \\
-\code{CargaWarrok} & Scripts & 128 & Carga para invocar Warroks y su barra en el HUD \\
+\code{CargaWarrok} & Scripts & 136 & Carga para invocar Warroks y su barra en el HUD \\
 \code{CuracionVictoria} & Scripts & 246 & Destello, curación, latido y parpadeo de la barra durante la celebración del caballero \\
 \code{AnclajeAgachado} & Scripts & 98 & Inmoviliza al caballero mientras está agachado \\
 \code{SinSubirseEncima} & Scripts & 63 & Aparta a un Warrok que se queda de pie encima de otro personaje \\
-\code{FinDePartida} & Scripts & 179 & Decide el final de las partidas sin conexión (victoria o derrota), con sonido, latido del engranaje y pergamino \\
-\code{DetectorVictoriaPersonalizada} & Scripts & 49 & Puntúa la victoria de Personalizada cuando la anuncia FinDePartida y, en los asaltos, avisa a ControlAsaltos \\
+\code{FinDePartida} & Scripts & 201 & Decide el final de las partidas sin conexión (victoria o derrota), con sonido, latido del engranaje y pergamino \\
+\code{DetectorVictoriaPersonalizada} & Scripts & 57 & Puntúa la victoria de Personalizada cuando la anuncia FinDePartida y, en los asaltos, avisa a ControlAsaltos \\
 \code{PuntuacionCalculator} & Scripts & 13 & Fórmula de la puntuación \\
-\code{ContadorEjercitos} & Scripts & 60 & Contador de aliados y enemigos vivos, con sus barras \\
+\code{ContadorEjercitos} & Scripts & 68 & Contador de aliados y enemigos vivos, con sus barras \\
 \end{xltabular}
 \endgroup
 
@@ -114,7 +114,7 @@ Este apéndice recoge, uno por uno, los 76 scripts propios del proyecto (11\,785
 \endhead
 \bottomrule
 \endfoot
-\code{CameraFollow} & Scripts & 164 & Cámara en tercera persona con retorno automático, cambio de objetivo y vista amplia según la fuerza \\
+\code{CameraFollow} & Scripts & 188 & Cámara en tercera persona con retorno automático, cambio de objetivo, vista amplia según la fuerza y vista a escala del Warrok al que sigue \\
 \code{CamaraEspectador} & Scripts & 178 & Relevo de la cámara al siguiente aliado vivo y aviso \enquote{Visionando a} \\
 \code{MenuPausa} & Scripts & 167 & Menú del engranaje: pausa sin conexión y salida en línea; pergamino de información \\
 \code{Pergamino} & Scripts & 307 & Pergaminos del HUD: animación de caída y apertura, escalado según la densidad de pantalla y pergaminos de datos \\
@@ -182,6 +182,7 @@ Este apéndice recoge, uno por uno, los 76 scripts propios del proyecto (11\,785
 \endfoot
 \code{RetoquesEsteticos} & Editor & 3\,148 & Menú \enquote{ShadowSteel}: genera y actualiza la interfaz de los menús y del HUD (sección~\ref{sec:editor}) \\
 \code{ExtraerAnimaciones} & Editor & 117 & Copia editable de las animaciones de los .fbx de Mixamo, con sus eventos \\
+\code{BattlefieldControllerEditor} & Editor & 25 & Botón \enquote{Regenerar partida} en el inspector de \code{BattlefieldController} \\
 \code{BuildScript} & Editor & 22 & Menú \enquote{Build $\rightarrow$ Server Build} \\
 \code{BuildAndroidClient} & Editor & 44 & Compilación del APK del cliente (desactualizado) \\
 \end{xltabular}

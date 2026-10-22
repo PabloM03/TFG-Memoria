@@ -3,7 +3,7 @@
 % =====================================================================
 \section{Retos técnicos y decisiones de diseño}\label{sec:retos}
 
-A lo largo del desarrollo se resolvieron 68 retos técnicos, recogidos en el apéndice~\ref{ap:retos} con su problema, su causa y su solución. Esta sección comenta los más representativos, agrupados por área, y resume las decisiones de diseño que han dado forma al proyecto.
+A lo largo del desarrollo se resolvieron 71 retos técnicos, recogidos en el apéndice~\ref{ap:retos} con su problema, su causa y su solución. Esta sección comenta los más representativos, agrupados por área, y resume las decisiones de diseño que han dado forma al proyecto.
 
 \subsection{Retos más significativos}
 
@@ -14,6 +14,8 @@ A lo largo del desarrollo se resolvieron 68 retos técnicos, recogidos en el ap�
 \paragraph{Triggers que no llegaban a la red (reto 64).} Fue el error que más tiempo costó encontrar, unos dos meses: en línea, las acciones del caballero no se veían en las demás pantallas. Se activaban con \textit{triggers}, que el controlador consume en cuanto disparan su transición, y \code{NetworkAnimator} no llegaba a enviarlos. La solución fue sustituirlos por booleanos que se mantienen activos 0,1~s (sección~\ref{sec:animacion}).
 
 \paragraph{Un pie torcido por la referencia del avatar (reto 66).} En el ataque aéreo, el pie izquierdo del caballero se torcía en el aire. Las primeras correcciones en el juego (activar el \textit{Foot IK} y girar el hueso por código) arreglaban el salto pero estropeaban el aterrizaje, porque atacaban el síntoma. Comparando las posturas de referencia que Unity guarda al importar cada clip como humanoide, apareció la causa: en la de ese clip, el pie izquierdo estaba girado 92° sobre su propio eje respecto a la del caballero. Bastó con corregir ese valor en la importación del clip (sección~\ref{sec:animacion}).
+
+\paragraph{Una muerte a ras de suelo (reto 69).} Un Warrok matado en mitad de un salto bajaba de golpe al suelo antes de morir. La altura de sus saltos no está en la posición del personaje, sino en la pose de la animación, así que su raíz seguía en el suelo y la muerte empezaba allí. La solución sube la raíz hasta donde estaba el cuerpo, lo deja caer con la gravedad y empieza la muerte en su caída de espaldas, con la velocidad ajustada para que llegue tumbado justo al tocar el suelo (sección~\ref{sec:animacion}).
 
 \paragraph{Animaciones distintas en cada pantalla (retos 11--13).} Mirror no replica los \textit{triggers} del controlador de animación, por lo que las reacciones y las muertes eran invisibles para los demás; el Warrok sorteaba su ataque en cada fotograma, y el \textit{root motion} y la física movían las copias remotas a la vez que la red. Las soluciones fueron enviar los \textit{triggers} explícitamente, sortear el ataque solo al volver al reposo y anunciar el estado de animación, y desactivar el \textit{root motion} y la física en las copias remotas.
 

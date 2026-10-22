@@ -37,7 +37,7 @@ Léelo entero antes de tocar nada. Todo en **español**.
 |---|---|
 | `main.tex` | Preámbulo, macros, portada, índices y orden de las secciones |
 | `secciones/00-resumen` … `17-creditos` | Resumen y abstract, introducción y objetivos, historia, estado del arte (`02b-estado-arte`), narrativa, análisis (RF, RNF y casos de uso), modos y puntuación, mecánicas e IA, animación y sonido (estados y eventos de cada personaje), interfaz y arte, arquitectura y código, red, Firebase, infraestructura, metodología, pruebas, retos y decisiones, conclusiones, créditos y derechos de autor (`17-creditos`) |
-| `apendices/A`–`D` | Catálogo de scripts (una fila por script), retos (68), historial y glosario |
+| `apendices/A`–`D` | Catálogo de scripts (una fila por script), retos (71), historial y glosario |
 | `referencias.bib` | biblatex + biber; URL comprobadas el 18/10/2026 |
 | `img/` | Figuras: capturas del juego y arte propio |
 | `PENDIENTES.md` | Lo que falta y lo que debe aportar el autor |

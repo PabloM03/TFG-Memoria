@@ -40,6 +40,10 @@ Al morir, el evento \evento{ControllerLayer}{Desactiva la capa indicada cuando e
 
 \paragraph{El controlador del Warrok.} Tiene una sola capa (figura~\ref{fig:animator-warrok}). Su estado inicial es la entrada (el ataque en salto), que enlaza con el rugido y llega al reposo, el estado central. Del reposo salen andar y correr, según la distancia, y los seis ataques, cada uno con su valor de \code{attackType}; todos vuelven al reposo al terminar y tienen su propia transición a la muerte. Desde Any State llegan la muerte, la celebración y el reinicio.
 
+La celebración llega por dos caminos: el \textit{trigger} \code{win}, sin tiempo de salida, en cuanto cae un enemigo, y el booleano \code{WIN}, con tiempo de salida, mientras no quede ninguno en pie, que la repite en bucle. La transición de \code{win} exige además el booleano \code{hasknight}: en Personalizada sin caballero, o en cuanto este muere, se pone a falso y los Warroks solo celebran la victoria final. Al acabar la entrada sin nadie en pie, el Warrok celebra con \code{win} justo después del rugido; con \code{WIN} esperaba a completar un ciclo del reposo.
+
+\paragraph{Muerte en el aire.} Los saltos del Warrok llevan la altura en la pose (\textit{Bake Into Pose} en el eje Y): el cuerpo sube, pero la raíz del personaje se queda en el suelo. Si moría en mitad de un salto, la muerte empezaba a ras de suelo y parecía que se teletransportaba abajo (reto~69). Ahora, al morir en el aire, se sube la raíz hasta donde estaba el cuerpo y cae con la gravedad. La muerte empieza directamente en su caída hacia atrás, saltándose el tambaleo de pie del principio, y su velocidad se ajusta para que ese tramo (de 1,5 a 2,3~s, medido en las curvas de la cadera del clip) dure lo mismo que la caída real. Así el Warrok llega al suelo de espaldas, ya tumbado.
+
 \paragraph{De triggers a booleanos.} En Unity, las acciones puntuales suelen activarse con \textit{triggers}, parámetros que se encienden y se consumen en cuanto disparan una transición. Las primeras versiones del caballero los usaban, pero en el modo en línea las acciones del jugador no se veían en las demás pantallas. Encontrar la causa costó alrededor de dos meses: el componente \code{NetworkAnimator} de Mirror envía los cambios de los parámetros en su intervalo de sincronización, y un \textit{trigger} vive tan poco que, cuando llegaba ese momento, ya se había consumido y no se enviaba nada. La solución fue sustituirlos por \textbf{booleanos \enquote{trigerizados} a mano}: el código pone el booleano a verdadero, espera 0,1~s y lo vuelve a poner a falso (\code{TriggerBool}). Durante esa décima de segundo el valor dura lo suficiente para que \code{NetworkAnimator} lo replique, y las transiciones lo usan como si fuera un \textit{trigger} (reto~64). Las reacciones y las muertes, que se disparan desde \code{HealthController}, sí siguen usando \textit{triggers}, pero se envían explícitamente con \code{NetworkAnimator.SetTrigger} y solo desde la máquina con autoridad (sección~\ref{sec:sync-animaciones}).
 
 \begin{lstlisting}[language=CSharp, caption={Booleano activo durante 0,1~s en lugar de un \textit{trigger} (\texttt{KnightController.cs}).}, label={lst:triggerbool}]
@@ -155,7 +159,7 @@ Puñetazo (dos variantes) & \code{attackType} 3 y 4 & \code{ApplyAttack} 120/2/1
 Ataque en salto & \code{attackType} 5 & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/0,2/30 \\
 Rugido con fuego & \code{attackType} 6 & \code{FireSound}, \code{FireAttack}, \code{ApplyAttack} 110/3/25 y 130/3/25 \\
 Muerte & \code{death} & \code{finish} \\
-Celebración (saca músculo) & \code{win} o \code{WIN} & -- \\
+Celebración (saca músculo) & \code{win} (con \code{hasknight}) o \code{WIN} & -- \\
 Reinicio & \code{Reset} & Vuelve al reposo \\
 \end{xltabular}
 \endgroup

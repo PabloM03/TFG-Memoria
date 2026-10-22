@@ -31,13 +31,15 @@ El modo Personalizada extiende la experiencia del Clásico permitiendo al jugado
 \begin{itemize}
   \item \textbf{Aliados}: de 0 a 20 Warroks que luchan junto al caballero.
   \item \textbf{Enemigos}: de 1 a 20 Warroks rivales. El código admite hasta 100 por bando; el límite de los deslizadores es una decisión de diseño.
-  \item \textbf{Fuerza de la IA}: un nivel de 0,3 a 4 que multiplica el tamaño de los Warroks, su vida máxima ($100 \times$ nivel), el daño que infligen y su alcance. Con un nivel superior a 1, la arena y el radio de movimiento crecen en la misma proporción para acomodar criaturas más grandes.
-  \item \textbf{Jugar con caballero}: si se desactiva, la partida se sigue como espectador.
+  \item \textbf{Fuerza de la IA}: un nivel de 0,3 a 4 que multiplica el tamaño de los Warroks, su vida máxima ($100 \times$ nivel), el daño que infligen y su alcance. Con un nivel superior a 1, la arena y el radio de movimiento crecen en la misma proporción para acomodar criaturas más grandes. Con un nivel de 0,8 o más crecen también con el número de Warroks, con menos efecto: de un Warrok solo al máximo (20 contra 20), un 25~\% más. Los dos factores se multiplican.
+  \item \textbf{Jugar con caballero}: si se desactiva, la partida se sigue como espectador, y los Warroks no celebran cada enemigo que cae, solo la victoria final. Lo mismo ocurre en cuanto muere el caballero.
 \end{itemize}
 
 Al pulsar \enquote{¡Pelear!}, el componente \code{SaveData} guarda la configuración en un contenedor estático compartido entre escenas (\code{SceneData}) y carga la arena, donde \code{BattlefieldController} genera y escala los Warroks de cada bando. Durante la partida, un contador muestra arriba a la derecha los aliados y enemigos vivos de cada bando (sección~\ref{sec:hud}).
 
-Desde octubre de 2026, la \textbf{cámara se abre con la fuerza}: su posición, inclinación y plano de recorte cercano se interpolan entre la vista normal (fuerza~1) y una vista amplia ajustada a mano para fuerza~4 (3,25~m de altura, 9,2~m por detrás y 7,7° hacia abajo), de modo que los Warroks grandes y sus barras de vida quepan en pantalla.
+Los Warroks entran en la arena cayendo desde el aire, desde una altura al azar de hasta 5~m, en puntos repartidos por toda la arena (hasta el 80~\% de su radio) y separados entre sí según su tamaño. En Personalizada cada bando nace en su mitad y de cara al otro: los aliados detrás del caballero y los enemigos delante, con una franja libre en medio para que la caída de un enemigo no golpee al caballero ni a los aliados. En los asaltos nacen mezclados, con un círculo libre alrededor del caballero. Antes nacían todos en un radio fijo de 5~m, por grande que fuera la arena, y con muchos Warroks o muy grandes quedaban apiñados en el centro, unos encima de otros (reto~70).
+
+Desde octubre de 2026, la \textbf{cámara se abre con la fuerza}: su posición, inclinación y plano de recorte cercano se interpolan entre la vista normal (fuerza~1) y una vista amplia ajustada a mano para fuerza~4 (3,25~m de altura, 9,2~m por detrás y 7,7° hacia abajo), de modo que los Warroks grandes y sus barras de vida quepan en pantalla. Cuando la cámara sigue a un Warrok, sin caballero o como espectador, la vista normal se agranda en proporción a su tamaño; antes, con uno de fuerza~4, la cámara quedaba dentro de su cuerpo (reto~71).
 
 \subsubsection{Modo espectador}
 

@@ -146,7 +146,7 @@ Partículas de fuego y explosión & -- & sí \\
 
 \subsection{Estructura del código}\label{sec:codigo}
 
-El código propio suma \textbf{76 ficheros de C\# y 11\,785 líneas}: 72 ficheros y 8\,454 líneas se ejecutan en el juego y 4 ficheros y 3\,331 líneas son herramientas de editor. A ello se añaden 199 líneas de JavaScript en las Cloud Functions y 888 de Python en los generadores de arte. La evolución da una idea del crecimiento del proyecto en su último tramo: 38 ficheros y 3\,589 líneas a 19 de septiembre de 2026, 57 ficheros y 7\,257 líneas a 4 de octubre, y la cifra actual a 18 de octubre.
+El código propio suma \textbf{77 ficheros de C\# y 12\,312 líneas}: 72 ficheros y 8\,956 líneas se ejecutan en el juego y 5 ficheros y 3\,356 líneas son herramientas de editor. A ello se añaden 199 líneas de JavaScript en las Cloud Functions y 888 de Python en los generadores de arte. La evolución da una idea del crecimiento del proyecto en su último tramo: 38 ficheros y 3\,589 líneas a 19 de septiembre de 2026, 57 ficheros y 7\,257 líneas a 4 de octubre, y la cifra actual a 22 de octubre.
 
 Los scripts se organizan en cinco áreas con dependencias en un único sentido (figura~\ref{fig:capas}): la interfaz depende del juego y de los servicios; el juego, de la red y de los servicios; y ni la red ni los servicios conocen la interfaz. Las herramientas de editor no forman parte del juego compilado: generan la interfaz en las escenas. El apéndice~\ref{ap:scripts} incluye el catálogo completo de scripts con su responsabilidad.
 
@@ -160,7 +160,7 @@ Los scripts se organizan en cinco áreas con dependencias en un único sentido (
 \node[capa=6.6cm] (juego) at (-2.9,0.4) {\textbf{Juego}\\ \code{KnightController}, \code{WarrokController}, \code{HealthController}, \code{BattlefieldController}, \code{FinDePartida}, \code{ModoAsaltos}, \code{ControlAsaltos}, \code{PartidaAsaltoGuardada}, \code{CargaWarrok}, \code{PuntuacionCalculator}\ldots};
 \node[capa=5.2cm] (red) at (3.6,0.4) {\textbf{Red (Mirror)}\\ \code{HealthSync}, \code{TeamManager}, \code{online}, \code{NombreJugador}, \code{SelectBuildType}, \code{ServerBootstrap}};
 \node[capa=12.4cm] (serv) at (0,-2.4) {\textbf{Servicios en la nube (Firebase por REST)}\\ \code{AuthService}, \code{MarcaGlobalService}, \code{RecordAsaltosService}, \code{ContactoManager}, \code{FirebaseConfig}, \code{CoroutineRunner}};
-\node[capa=12.4cm, fill=white, dashed] (editor) at (0,5.6) {\textbf{Herramientas (no se compilan en el juego)}\\ \code{RetoquesEsteticos}, \code{ExtraerAnimaciones}, \code{BuildScript} (C\#, editor de Unity) $\cdot$ \code{carteles.py}, \code{pergamino.py}, \code{hud_medieval.py} (Python)};
+\node[capa=12.4cm, fill=white, dashed] (editor) at (0,5.6) {\textbf{Herramientas (no se compilan en el juego)}\\ \code{RetoquesEsteticos}, \code{ExtraerAnimaciones}, \code{BattlefieldControllerEditor}, \code{BuildScript} (C\#, editor de Unity) $\cdot$ \code{carteles.py}, \code{pergamino.py}, \code{hud_medieval.py} (Python)};
 
 \draw[flecha] (ui.south -| juego.north) -- (juego.north);
 \draw[flecha] (ui.east) -- ++(0.45,0) |- (serv.east);
@@ -271,15 +271,15 @@ public float DistanciaComoIguales(Transform otro)
 \textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
 \midrule
 \code{RetoquesEsteticos} & 3\,148 & Herramienta de editor que genera la interfaz \\
-\code{KnightController} & 772 & Entrada unificada, movimiento, acciones, invocación de Warroks y reparto de enemigos a los invocados \\
-\code{HealthController} & 745 & Vida, daño, bloqueo, reacciones, muerte, victoria, resurrección y barra de vida \\
+\code{HealthController} & 791 & Vida, daño, bloqueo, reacciones, muerte, victoria, resurrección y barra de vida \\
+\code{KnightController} & 790 & Entrada unificada, movimiento, acciones, invocación de Warroks y reparto de enemigos a los invocados \\
+\code{WarrokController} & 415 & Inteligencia artificial del Warrok, fin de su entrada, caída de espaldas en el aire y envío explícito de su estado de animación \\
+\code{BattlefieldController} & 369 & Batalla sin conexión: tamaño de la arena, dónde nacen los Warroks, celebraciones sin caballero y regeneración desde el editor \\
 \code{Pergamino} & 307 & Pergaminos del HUD: animación, escalado y pergaminos de datos \\
 \code{AuthService} & 289 & Registro, inicio de sesión, sesión persistente, renovación del token y recuperación de contraseña \\
 \code{ControlAsaltos} & 287 & Marcador, récord, flecha de siguiente asalto y guardado de los asaltos \\
-\code{WarrokController} & 264 & Inteligencia artificial del Warrok y envío explícito de su estado de animación \\
 \code{CuracionVictoria} & 246 & Destello, curación, sonido y parpadeo durante la celebración \\
 \code{PanelLogin} & 226 & Tarjeta de cuenta: inicio de sesión, registro y recuperación \\
-\code{Sounds} & 225 & Efectos de sonido del combate \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -313,7 +313,7 @@ La vida es de solo lectura desde fuera: cambia por \code{HealthUpdate} en la má
 
 \paragraph{WarrokController: la inteligencia artificial.} Solo se ejecuta en la máquina con autoridad sobre el Warrok y se enciende al terminar su entrada. En cada fotograma elige al enemigo vivo más cercano, mide la distancia como iguales y escribe tres parámetros del controlador de animación (\code{run}, \code{distance} y \code{attackType}); los componentes de red replican el resultado a los demás. Un margen de seguridad enciende la IA aunque el evento de la entrada no llegue.
 
-\paragraph{TeamManager y BattlefieldController: los bandos.} En línea, \code{TeamManager} asigna el equipo en el servidor y reconstruye en cada cliente las listas de enemigos y el color de las barras a partir de esa única fuente. Sin conexión, \code{BattlefieldController} monta la batalla a partir de la configuración elegida en el menú, genera y escala los Warroks de cada bando y expone las listas de aliados y enemigos que usan la cámara de espectador, el final de la partida y la puntuación.
+\paragraph{TeamManager y BattlefieldController: los bandos.} En línea, \code{TeamManager} asigna el equipo en el servidor y reconstruye en cada cliente las listas de enemigos y el color de las barras a partir de esa única fuente. Sin conexión, \code{BattlefieldController} monta la batalla a partir de la configuración elegida en el menú, genera y escala los Warroks de cada bando y expone las listas de aliados y enemigos que usan la cámara de espectador, el final de la partida y la puntuación. En el editor, el botón \enquote{Regenerar partida} de su inspector (\code{BattlefieldControllerEditor}) vuelve a montar la batalla en pleno juego con los valores que tenga el inspector: quita a todos los Warroks, también a los invocados, devuelve la arena a su tamaño y pone al caballero en el centro con la vida y la carga del principio. Sirve para probar combinaciones seguidas sin pasar por el menú. Las partidas regeneradas no puntúan, porque el inspector admite valores que el menú no permite.
 
 \paragraph{FinDePartida y ControlAsaltos: el final de la partida.} \code{FinDePartida} es el único que decide si una partida sin conexión se ha ganado o perdido, y lo publica con el evento \code{Terminada}. La puntuación, los récords y los asaltos solo escuchan ese evento (figura~\ref{fig:fin-clases}).
 
@@ -321,6 +321,6 @@ La vida es de solo lectura desde fuera: cambia por \code{HealthUpdate} en la má
 
 \subsection{Cámara}
 
-La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
+La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). Cuando sigue a un Warrok, en vez de al caballero, la vista normal se agranda en proporción a su tamaño. El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
 
 \clearpage
