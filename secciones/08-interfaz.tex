@@ -50,6 +50,8 @@ En septiembre de 2026 los menús adoptaron un primer estilo unificado de título
 
 El HUD de la partida es el prefab \code{Buttons} (figura~\ref{fig:hud}). Incluye el joystick virtual, los botones de acción con iconos (cuyo fondo blanco se vuelve transparente en ejecución con \code{WhiteToAlphaIcon}), el botón de invocar el Warrok con la barra amarilla de su carga, las barras de vida flotantes sobre cada personaje, los nombres de usuario y el aviso \enquote{Visionando a} en el modo espectador. En el modo Personalizada se añade el \textbf{contador de ejércitos} (\code{ContadorEjercitos}): dos filas, aliados en verde y enemigos en rojo, cada una con un círculo con el símbolo del Warrok, el número de vivos y una barra que se vacía según caen.
 
+El icono del escudo destella en azul marino cada vez que el caballero para un golpe, con el escudo o al esquivar saltando (\code{DestelloEscudo}). Como el icono es una silueta negra y el color de una imagen multiplica sus píxeles, teñirlo no lo cambia: el destello es una copia azul de la silueta, superpuesta, que se desvanece en medio segundo. En el modo espectador se ocultan los controles del caballero (sección~\ref{sec:espectador}).
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{hud_partida.jpg}

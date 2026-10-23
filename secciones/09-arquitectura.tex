@@ -146,7 +146,7 @@ Partículas de fuego y explosión & -- & sí \\
 
 \subsection{Estructura del código}\label{sec:codigo}
 
-El código propio suma \textbf{77 ficheros de C\# y 12\,312 líneas}: 72 ficheros y 8\,956 líneas se ejecutan en el juego y 5 ficheros y 3\,356 líneas son herramientas de editor. A ello se añaden 199 líneas de JavaScript en las Cloud Functions y 888 de Python en los generadores de arte. La evolución da una idea del crecimiento del proyecto en su último tramo: 38 ficheros y 3\,589 líneas a 19 de septiembre de 2026, 57 ficheros y 7\,257 líneas a 4 de octubre, y la cifra actual a 22 de octubre.
+El código propio suma \textbf{79 ficheros de C\# y 13\,065 líneas}: 74 ficheros y 9\,709 líneas se ejecutan en el juego y 5 ficheros y 3\,356 líneas son herramientas de editor. A ello se añaden 199 líneas de JavaScript en las Cloud Functions y 888 de Python en los generadores de arte. La evolución da una idea del crecimiento del proyecto en su último tramo: 38 ficheros y 3\,589 líneas a 19 de septiembre de 2026, 57 ficheros y 7\,257 líneas a 4 de octubre, y la cifra actual a 24 de octubre.
 
 Los scripts se organizan en cinco áreas con dependencias en un único sentido (figura~\ref{fig:capas}): la interfaz depende del juego y de los servicios; el juego, de la red y de los servicios; y ni la red ni los servicios conocen la interfaz. Las herramientas de editor no forman parte del juego compilado: generan la interfaz en las escenas. El apéndice~\ref{ap:scripts} incluye el catálogo completo de scripts con su responsabilidad.
 
@@ -156,7 +156,7 @@ Los scripts se organizan en cinco áreas con dependencias en un único sentido (
   capa/.style={draw, rounded corners=4pt, fill=black!4, align=left, inner sep=6pt, font=\footnotesize, text width=#1},
   titulo/.style={font=\small\bfseries}
 ]
-\node[capa=12.4cm] (ui) at (0,3.3) {\textbf{Interfaz y menús}\\ \code{MenuPausa}, \code{Pergamino}, \code{InfoDePartida}, \code{ContadorEjercitos}, \code{VirtualJoystick}, \code{CameraFollow}, \code{CamaraEspectador}, \code{CartelesAlViento}, \code{PanelLogin}, \code{VistaPreviaPuntuacion}, \code{PanelContacto}, \code{AjustesAudio}\ldots};
+\node[capa=12.4cm] (ui) at (0,3.3) {\textbf{Interfaz y menús}\\ \code{MenuPausa}, \code{Pergamino}, \code{InfoDePartida}, \code{ContadorEjercitos}, \code{VirtualJoystick}, \code{CameraFollow}, \code{CamaraLibre}, \code{CamaraEspectador}, \code{CartelesAlViento}, \code{PanelLogin}, \code{VistaPreviaPuntuacion}, \code{PanelContacto}, \code{AjustesAudio}\ldots};
 \node[capa=6.6cm] (juego) at (-2.9,0.4) {\textbf{Juego}\\ \code{KnightController}, \code{WarrokController}, \code{HealthController}, \code{BattlefieldController}, \code{FinDePartida}, \code{ModoAsaltos}, \code{ControlAsaltos}, \code{PartidaAsaltoGuardada}, \code{CargaWarrok}, \code{PuntuacionCalculator}\ldots};
 \node[capa=5.2cm] (red) at (3.6,0.4) {\textbf{Red (Mirror)}\\ \code{HealthSync}, \code{TeamManager}, \code{online}, \code{NombreJugador}, \code{SelectBuildType}, \code{ServerBootstrap}};
 \node[capa=12.4cm] (serv) at (0,-2.4) {\textbf{Servicios en la nube (Firebase por REST)}\\ \code{AuthService}, \code{MarcaGlobalService}, \code{RecordAsaltosService}, \code{ContactoManager}, \code{FirebaseConfig}, \code{CoroutineRunner}};
@@ -271,15 +271,15 @@ public float DistanciaComoIguales(Transform otro)
 \textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
 \midrule
 \code{RetoquesEsteticos} & 3\,148 & Herramienta de editor que genera la interfaz \\
-\code{HealthController} & 791 & Vida, daño, bloqueo, reacciones, muerte, victoria, resurrección y barra de vida \\
-\code{KnightController} & 790 & Entrada unificada, movimiento, acciones, invocación de Warroks y reparto de enemigos a los invocados \\
-\code{WarrokController} & 415 & Inteligencia artificial del Warrok, fin de su entrada, caída de espaldas en el aire y envío explícito de su estado de animación \\
-\code{BattlefieldController} & 369 & Batalla sin conexión: tamaño de la arena, dónde nacen los Warroks, celebraciones sin caballero y regeneración desde el editor \\
+\code{HealthController} & 794 & Vida, daño, bloqueo, reacciones, muerte, victoria, resurrección y barra de vida \\
+\code{KnightController} & 791 & Entrada unificada, movimiento, acciones, invocación de Warroks y reparto de enemigos a los invocados \\
+\code{CamaraLibre} & 575 & Modo espectador: oculta los controles, sigue a un aliado o mueve la cámara con los dedos \\
+\code{WarrokController} & 458 & Inteligencia artificial del Warrok, persecución sin caballero, fin de su entrada, caída de espaldas en el aire y envío explícito de su estado de animación \\
+\code{BattlefieldController} & 331 & Batalla sin conexión: tamaño de la arena, dónde nacen los Warroks y regeneración desde el editor \\
 \code{Pergamino} & 307 & Pergaminos del HUD: animación, escalado y pergaminos de datos \\
 \code{AuthService} & 289 & Registro, inicio de sesión, sesión persistente, renovación del token y recuperación de contraseña \\
 \code{ControlAsaltos} & 287 & Marcador, récord, flecha de siguiente asalto y guardado de los asaltos \\
 \code{CuracionVictoria} & 246 & Destello, curación, sonido y parpadeo durante la celebración \\
-\code{PanelLogin} & 226 & Tarjeta de cuenta: inicio de sesión, registro y recuperación \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -321,6 +321,6 @@ La vida es de solo lectura desde fuera: cambia por \code{HealthUpdate} en la má
 
 \subsection{Cámara}
 
-La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). Cuando sigue a un Warrok, en vez de al caballero, la vista normal se agranda en proporción a su tamaño. El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
+La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). Cuando sigue a un Warrok, en vez de al caballero, la vista normal y su plano de recorte cercano se agrandan en proporción a su tamaño. Sin caballero propio, \code{CamaraLibre} toma el control: oculta los controles del caballero y sigue a un aliado con \code{CamaraEspectador} o mueve la cámara con los dedos (sección~\ref{sec:espectador}). Sus límites no cambian el sitio de la cámara: solo la acercan por el mismo rayo hasta que cabe, porque llevarla al borde y recalcular su ángulo deshacía cada giro y cada alejamiento (reto~74). Para ocultar los controles, al cargar la escena recuerda todo lo que tiene el HUD y oculta lo que no debe seguir viéndose, incluida la zona táctil del joystick, que se crea al empezar la partida sobre la mitad izquierda de la pantalla y se quedaba esos toques (reto~75). El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.
 
 \clearpage

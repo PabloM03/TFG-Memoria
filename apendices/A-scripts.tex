@@ -1,7 +1,7 @@
 % Catálogo completo de scripts propios (una fila por script). Líneas contadas el 19/10/2026.
 \section{Catálogo de scripts}\label{ap:scripts}
 
-Este apéndice recoge, uno por uno, los 77 scripts propios del proyecto (12\,312 líneas de C\#), agrupados por área. Para cada uno se indica la carpeta de \code{Assets} donde está, su número de líneas y su responsabilidad. Los scripts del juego están en \code{Scripts} y \code{Menu/Scripts}, y las herramientas de editor, en \code{Editor}. No se incluyen los dos scripts de la plantilla de Unity con la que se creó el proyecto (\code{Readme} y \code{ReadmeEditor}, en \code{Menu/TutorialInfo}) ni las librerías de terceros como Mirror.
+Este apéndice recoge, uno por uno, los 79 scripts propios del proyecto (13\,065 líneas de C\#), agrupados por área. Para cada uno se indica la carpeta de \code{Assets} donde está, su número de líneas y su responsabilidad. Los scripts del juego están en \code{Scripts} y \code{Menu/Scripts}, y las herramientas de editor, en \code{Editor}. No se incluyen los dos scripts de la plantilla de Unity con la que se creó el proyecto (\code{Readme} y \code{ReadmeEditor}, en \code{Menu/TutorialInfo}) ni las librerías de terceros como Mirror.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}P{4.3cm}P{2.1cm}r>{\raggedright\arraybackslash}X@{}}
@@ -16,13 +16,14 @@ Este apéndice recoge, uno por uno, los 77 scripts propios del proyecto (12\,312
 \endhead
 \bottomrule
 \endfoot
-\code{KnightController} & Scripts & 790 & Control del caballero: entrada unificada (táctil, teclado y mando), movimiento, acciones, invocación de Warroks con la carga y reparto de enemigos a los invocados; bloqueo del giro con escudo y en espadazos \\
-\code{HealthController} & Scripts & 791 & Vida y combate de cualquier personaje: ataque por evento, daño con distancia según el tamaño, escudo, reacciones según la orientación, muerte, victoria, celebración, resurrección y barra de vida \\
-\code{WarrokController} & Scripts & 415 & Inteligencia artificial del Warrok: objetivo más cercano, distancias según el tamaño, sorteo del ataque, fin de la entrada, caída de espaldas si muere en el aire y envío explícito de su estado de animación \\
+\code{KnightController} & Scripts & 791 & Control del caballero: entrada unificada (táctil, teclado y mando), movimiento, acciones, invocación de Warroks con la carga y reparto de enemigos a los invocados; bloqueo del giro con escudo y en espadazos \\
+\code{HealthController} & Scripts & 794 & Vida y combate de cualquier personaje: ataque por evento, daño con distancia según el tamaño, escudo, reacciones según la orientación, muerte, victoria, celebración, resurrección y barra de vida \\
+\code{WarrokController} & Scripts & 458 & Inteligencia artificial del Warrok: objetivo más cercano, distancias según el tamaño, sorteo del ataque, fin de la entrada, caída de espaldas si muere en el aire y envío explícito de su estado de animación \\
 \code{Sounds} & Scripts & 225 & Efectos de sonido del combate: espada con tono aleatorio, gruñidos al azar, patada, escudo, muerte, rugido, fuego y explosión \\
-\code{BattlefieldController} & Scripts & 369 & Montaje de la batalla sin conexión: bandos, tamaño de la arena según la fuerza y el número de Warroks, dónde nacen y su escalado, celebraciones sin caballero y regeneración desde el editor; expone las listas de aliados y enemigos \\
+\code{BattlefieldController} & Scripts & 331 & Montaje de la batalla sin conexión: bandos, tamaño de la arena según la fuerza y el número de Warroks, dónde nacen y su escalado, celebraciones sin caballero y regeneración desde el editor; expone las listas de aliados y enemigos \\
 \code{RestrictToCircleMovement} & Scripts & 23 & Limita el movimiento al círculo de la arena \\
 \code{CargaWarrok} & Scripts & 136 & Carga para invocar Warroks y su barra en el HUD \\
+\code{DestelloEscudo} & Scripts & 120 & Destello azul marino del escudo del HUD al parar un golpe \\
 \code{CuracionVictoria} & Scripts & 246 & Destello, curación, latido y parpadeo de la barra durante la celebración del caballero \\
 \code{AnclajeAgachado} & Scripts & 98 & Inmoviliza al caballero mientras está agachado \\
 \code{SinSubirseEncima} & Scripts & 63 & Aparta a un Warrok que se queda de pie encima de otro personaje \\
@@ -50,7 +51,7 @@ Este apéndice recoge, uno por uno, los 77 scripts propios del proyecto (12\,312
 \code{ControlAsaltos} & Scripts & 287 & Lo que solo ocurre en un asalto: marcador, récord, flecha de siguiente, guardado al salir y gasto del guardado al cargar \\
 \code{PartidaAsaltoGuardada} & Scripts & 168 & Guarda y restaura la batalla de un asalto a medias: posición, rotación y vida de cada personaje, carga y Warroks invocados \\
 \code{RecordAsaltos} & Scripts & 30 & Récord de asaltos guardado en el dispositivo \\
-\code{IconosAsaltos} & Scripts & 105 & Iconos del modo Asaltos dibujados por código \\
+\code{IconosAsaltos} & Scripts & 107 & Iconos del modo Asaltos dibujados por código \\
 \code{BotonModoAsaltos} & Menu/Scripts & 87 & Botón \enquote{Modo Asalto} del menú de Personalizada \\
 \end{xltabular}
 \endgroup
@@ -114,12 +115,13 @@ Este apéndice recoge, uno por uno, los 77 scripts propios del proyecto (12\,312
 \endhead
 \bottomrule
 \endfoot
-\code{CameraFollow} & Scripts & 188 & Cámara en tercera persona con retorno automático, cambio de objetivo, vista amplia según la fuerza y vista a escala del Warrok al que sigue \\
-\code{CamaraEspectador} & Scripts & 178 & Relevo de la cámara al siguiente aliado vivo y aviso \enquote{Visionando a} \\
+\code{CameraFollow} & Scripts & 193 & Cámara en tercera persona con retorno automático, cambio de objetivo, vista amplia según la fuerza y vista a escala del Warrok al que sigue \\
+\code{CamaraEspectador} & Scripts & 217 & Seguimiento de un aliado vivo en el modo espectador, relevo al siguiente cuando cae y aviso \enquote{Visionando a} \\
+\code{CamaraLibre} & Scripts & 575 & Modo espectador sin caballero propio: oculta los controles salvo lanzar Warrok y, con el botón del ojo, alterna entre seguir a un aliado y mover la cámara con los dedos dentro de la arena \\
 \code{MenuPausa} & Scripts & 167 & Menú del engranaje: pausa sin conexión y salida en línea; pergamino de información \\
 \code{Pergamino} & Scripts & 307 & Pergaminos del HUD: animación de caída y apertura, escalado según la densidad de pantalla y pergaminos de datos \\
 \code{InfoDePartida} & Scripts & 82 & Texto del pergamino del menú de pausa según el modo \\
-\code{VirtualJoystick} & Scripts & 203 & Joystick táctil flotante \\
+\code{VirtualJoystick} & Scripts & 206 & Joystick táctil flotante, con su zona de toque en la mitad izquierda \\
 \code{ZonaToqueJoystick} & Scripts & 15 & Zona táctil de la mitad izquierda donde aparece el joystick \\
 \code{GraficoInvisible} & Scripts & 11 & Gráfico invisible que recibe los toques de esa zona \\
 \code{ButtonBindings} & Scripts & 47 & Referencias centralizadas a los botones táctiles \\

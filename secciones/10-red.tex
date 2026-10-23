@@ -139,6 +139,8 @@ La vida se envía en el instante en que cambia, sin sondeo. Un cliente que entra
 
 \paragraph{Triggers.} \code{NetworkAnimator}~\cite{mirror_animator} replica los parámetros booleanos, enteros y reales, pero no los \textit{triggers}, que se envían con \code{NetworkAnimator.SetTrigger} y solo desde la máquina con autoridad. Por eso las acciones del caballero usan booleanos de corta duración (sección~\ref{sec:animacion}).
 
+\paragraph{El parámetro hasknight.} Cada Warrok decide si celebra cada enemigo que cae según su caballero esté en pie (sección~\ref{sec:ia}). En línea lo calcula solo su dueño, con su propio caballero, y el booleano \code{hasknight} llega a los demás por \code{NetworkAnimator}, de modo que el Warrok celebra igual en todas las pantallas. Como \code{NetworkAnimator} envía los parámetros por su posición en la lista del controlador, el cliente y el servidor deben tener el mismo controlador del Warrok: al añadir o quitar parámetros hay que recompilar los dos.
+
 \paragraph{Estado explícito del Warrok.} \code{NetworkAnimator} no envía el estado cuando el dueño cambia de animación por una transición normal, porque confía en que cada cliente recalcule la misma transición. Con parámetros que cambian deprisa, un cliente retrasado podía saltarse un ataque o hacer otro. El dueño anuncia explícitamente el estado al que va, y los remotos solo se corrigen, con un fundido de 0,1~s, si no iban ya hacia él.
 
 \paragraph{Copias remotas del Warrok.} En las copias remotas se desactivan el \textit{root motion} y la física dinámica, y su posición la dicta solo la red. Si no, competían con la sincronización de posición y producían tirones (reto~13).

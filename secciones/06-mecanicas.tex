@@ -105,10 +105,12 @@ Durante octubre de 2026 los controles se refinaron a partir de las pruebas en m�
 
 La IA de cada Warrok se ejecuta solo en la máquina con autoridad sobre él (su dueño en línea, o la propia máquina sin conexión) y se activa al terminar la animación de entrada mediante el evento \code{StartRotationLogic}. Sigue un esquema de máquina de estados guiada por la distancia: en cada fotograma elige al enemigo vivo más cercano y decide qué hacer según la distancia \enquote{como iguales} de la ecuación~\eqref{eq:distancia}, escalada por su tamaño $s$ (figura~\ref{fig:ia}):
 \begin{itemize}
-  \item a más de $8{,}5\,s$, espera en reposo;
+  \item a más de $8{,}5\,s$, espera en reposo, salvo que su caballero no esté en pie: entonces lo persigue esté donde esté;
   \item entre $1{,}7\,s$ y $8{,}5\,s$, corre hacia el objetivo;
   \item a menos de $1{,}7\,s$, ataca con uno de sus seis ataques.
 \end{itemize}
+
+Su caballero es el del jugador sin conexión y, en línea, el de su dueño. Sin él en pie, el Warrok no tiene distancia máxima y no celebra cada enemigo que cae, solo la victoria final. Antes, si el caballero moría y los Warroks que quedaban estaban lejos unos de otros, nadie iba a por nadie y la partida no acababa (reto~73).
 
 Al desplazarse, el Warrok anda si el objetivo está cerca (a menos de 4 unidades) y corre si está más lejos. Mientras dura su entrada (el salto con explosión y el rugido) no celebra aunque ya no queden enemigos, para no cortarla; si al terminar el rugido con fuego no queda nadie, celebra en ese mismo momento, sin esperar al reposo. En cuanto muere, la IA deja de decidir, y un personaje muerto ya no aplica daño aunque llegue el evento de su ataque. El tipo de ataque se sortea al empezar a atacar y cada vez que el Warrok vuelve al reposo, de modo que cada ataque dura exactamente su animación; sortearlo en cada fotograma provocaba, en línea, animaciones distintas en cada pantalla (reto~12). El Warrok gira siempre de forma suave hacia su objetivo mediante interpolación esférica (\textit{Slerp}), y cuando no quedan enemigos pasa a celebrar. Además, tiene un reinicio aleatorio de su comportamiento, y un componente auxiliar (\code{SinSubirseEncima}) lo desliza hacia fuera si tras un ataque en salto queda de pie sobre otro personaje.
 

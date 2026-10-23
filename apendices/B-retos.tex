@@ -1,7 +1,7 @@
 % Generado a partir del dossier del proyecto (sección 13).
 \section{Retos técnicos resueltos}\label{ap:retos}
 
-Este apéndice recoge los 71 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los catorce últimos, sobre el modo en línea, las animaciones y el combate, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
+Este apéndice recoge los 75 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los dieciocho últimos, sobre el modo en línea, las animaciones y el combate, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
@@ -136,6 +136,10 @@ Este apéndice recoge los 71 retos técnicos resueltos durante el desarrollo. Lo
 69 & Un Warrok matado en el aire bajaba de golpe al suelo antes de morir & Sus saltos llevan la altura en la pose (\textit{Bake Into Pose} en el eje Y) y la raíz se queda en el suelo: la muerte empezaba a ras de suelo & Subir la raíz hasta donde estaba el cuerpo, dejarlo caer con la gravedad y empezar la muerte en su caída de espaldas, a la velocidad justa para llegar tumbado al suelo \\
 70 & Con muchos Warroks, o muy grandes, nacían apiñados en el centro, unos encima de otros & El código original los hacía nacer en un radio fijo de 5~m, sin relación con el tamaño de la arena ni con el suyo & Repartirlos por toda la arena con una separación mínima según su tamaño y, en Personalizada, cada bando en su mitad y de cara al otro: al separarlos, los enemigos nacían de espaldas y los aliados ganaban siempre \\
 71 & Al seguir a un Warrok grande, la cámara se metía en su cuerpo y solo se le veían las piernas & La cámara usaba con cualquier objetivo la distancia y la altura pensadas para el caballero & Agrandar la vista normal en proporción al tamaño del Warrok al que sigue \\
+72 & Viendo al Warrok invocado en una batalla de fuerza~4 solo se veían sus garras & La cámara se ponía a la escala de ese Warrok (fuerza~1), pero su plano de recorte cercano seguía en los 4~m de la vista amplia de la batalla & Ajustar también el plano cercano al tamaño del Warrok que se sigue \\
+73 & Con el caballero muerto, a veces la partida no acababa nunca & Un Warrok espera en reposo si su enemigo está a más de $8{,}5\,s$, y los que quedaban podían estar todos lejos unos de otros & Sin su caballero en pie, el Warrok no tiene distancia máxima y persigue a su enemigo esté donde esté \\
+74 & En el móvil, los gestos de dos dedos de la cámara libre no hacían nada & La cámara no podía salir del círculo por el que andan los personajes (7,4~m en el Clásico y en línea): al tocar el borde se la llevaba a otro sitio y se recalculaba su ángulo, y cada giro y cada alejamiento se deshacían en el fotograma siguiente & Limitar solo la distancia, por el mismo rayo de la vista, y dejar que la cámara se aleje hasta 1,5 veces el radio de la arena \\
+75 & La cámara libre no respondía en la mitad izquierda de la pantalla & La zona táctil invisible del joystick flotante se crea al empezar la partida, no se ocultaba con los controles y se quedaba esos toques & Ocultarla también en el modo espectador \\
 \end{xltabular}
 \endgroup
 
