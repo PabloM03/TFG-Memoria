@@ -1,7 +1,7 @@
 % Generado a partir del dossier del proyecto (sección 13).
 \section{Retos técnicos resueltos}\label{ap:retos}
 
-Este apéndice recoge los 75 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los dieciocho últimos, sobre el modo en línea, las animaciones y el combate, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
+Este apéndice recoge los 76 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los diecinueve últimos, sobre el modo en línea, las animaciones y el combate, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
@@ -140,6 +140,7 @@ Este apéndice recoge los 75 retos técnicos resueltos durante el desarrollo. Lo
 73 & Con el caballero muerto, a veces la partida no acababa nunca & Un Warrok espera en reposo si su enemigo está a más de $8{,}5\,s$, y los que quedaban podían estar todos lejos unos de otros & Sin su caballero en pie, el Warrok no tiene distancia máxima y persigue a su enemigo esté donde esté \\
 74 & En el móvil, los gestos de dos dedos de la cámara libre no hacían nada & La cámara no podía salir del círculo por el que andan los personajes (7,4~m en el Clásico y en línea): al tocar el borde se la llevaba a otro sitio y se recalculaba su ángulo, y cada giro y cada alejamiento se deshacían en el fotograma siguiente & Limitar solo la distancia, por el mismo rayo de la vista, y dejar que la cámara se aleje hasta 1,5 veces el radio de la arena \\
 75 & La cámara libre no respondía en la mitad izquierda de la pantalla & La zona táctil invisible del joystick flotante se crea al empezar la partida, no se ocultaba con los controles y se quedaba esos toques & Ocultarla también en el modo espectador \\
+76 & Al volver del modo en línea al menú y entrar en una partida sin conexión, el modo espectador no se activaba & El \code{NetworkManager} sobrevive a los cambios de escena con su \code{SelectBuildType}, y la cámara lo tomaba por la arena en línea: esperaba un caballero en línea que no iba a llegar & Contar solo el \code{SelectBuildType} de la escena actual \\
 \end{xltabular}
 \endgroup
 
