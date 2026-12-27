@@ -9,9 +9,9 @@ Este repositorio está sincronizado con el proyecto de Overleaf "TFG-Memoria".
 | Ruta | Contenido |
 |---|---|
 | `main.tex` | Preámbulo, portada, índices y orden de los capítulos |
-| `secciones/` | Un fichero por sección (`00-resumen` ... `16-conclusiones`) |
+| `secciones/` | Un fichero por capítulo (`00-resumen` ... `11-creditos`); el 7, Implementación, se reparte en `07a` ... `07h` |
 | `apendices/` | Catálogo de scripts, retos, historial y glosario |
-| `referencias.bib` | Bibliografía (biblatex + biber); URL comprobadas el 18/10/2026 |
+| `referencias.bib` | Bibliografía (biblatex + biber); URL comprobadas entre el 18/10/2026 y el 27/12/2026 |
 | `img/` | Figuras (capturas del juego y arte propio) |
 | `PENDIENTES.md` | Lo que falta y lo que debe aportar el autor |
 
@@ -35,7 +35,7 @@ En local: `latexmk -pdf main.tex`.
 - Nombres de código: `\code{Nombre_con_guiones}`. Nombre del juego: `\juego{}`.
 - Citas: `\cite{clave}` con la entrada en `referencias.bib`. Comprobar siempre la
   URL y poner `urldate`.
-- Notas para el autor: `% PENDIENTE (autor): ...` (no salen en el PDF).
+- La memoria está en primera persona. Las notas para el autor van en `PENDIENTES.md`.
 - Los datos salen del dossier del proyecto (`shadowSteelClash`, rama `memoria`,
   `memoria.md`), verificado contra el código. No inventar cifras, pruebas ni
   referencias.

@@ -35,14 +35,20 @@ Léelo entero antes de tocar nada. Todo en **español**.
 
 | Ruta | Contenido |
 |---|---|
-| `main.tex` | Preámbulo, macros, portada, índices y orden de las secciones |
-| `secciones/00-resumen` … `17-creditos` | Resumen y abstract, introducción y objetivos, historia, estado del arte (`02b-estado-arte`), narrativa, análisis (RF, RNF y casos de uso), modos y puntuación, mecánicas e IA, animación y sonido (estados y eventos de cada personaje), interfaz y arte, arquitectura y código, red, Firebase, infraestructura, metodología, pruebas, retos y decisiones, conclusiones, créditos y derechos de autor (`17-creditos`) |
+| `main.tex` | Clase `report`. Preámbulo, macros, portada (macros `\tfg...`), índices y orden de los capítulos |
+| `secciones/00-resumen` … `04-analisis` | Resumen y abstract; 1 introducción y objetivos (O1–O8, los del contrato del TFG); 2 estado del arte (con la historia); 3 metodología, planificación, costes y uso de IA; 4 análisis (RF, RNF y casos de uso) |
+| `secciones/05-diseno-juego` | Capítulo 5, en la línea de un GDD: pilares, bucles, personajes y tabla de ataques, mecánicas, controles, IA, modos, puntuación, pantallas y narrativa. **Sin nombres de clases** |
+| `secciones/06-diseno-sistema` | Capítulo 6: arquitectura, patrones, reparto de la autoridad en red, latencia y región, servicios en la nube e infraestructura. El porqué, no el cómo |
+| `secciones/07-implementacion` + `07a` … `07h` | Capítulo 7: combate e IA, modos, animación y sonido, interfaz y arte, código, red, Firebase e infraestructura. Empiezan en `\section` |
+| `secciones/08-pruebas` … `11-creditos` | 8 pruebas, matriz de trazabilidad y verificación de los RNF; 9 retos y decisiones; 10 conclusiones, limitaciones, trabajo futuro y valoración personal; 11 créditos |
 | `apendices/A`–`D` | Catálogo de scripts (una fila por script), retos (76), historial y glosario |
-| `referencias.bib` | biblatex + biber; URL comprobadas el 18/10/2026 |
+| `referencias.bib` | biblatex + biber; URL comprobadas entre el 18/10 y el 27/12/2026 |
 | `img/` | Figuras: capturas del juego y arte propio |
 | `PENDIENTES.md` | Lo que falta y lo que debe aportar el autor |
 
-Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfLaTeX).
+Estado a 27/12/2026: unas 145 páginas, adaptadas a la revisión del tutor. Compila
+**sin errores** con pdfLaTeX y Biber. La versión anterior (clase `article`) está en el
+commit `302c3ec`.
 
 ## Convenciones LaTeX
 
@@ -52,8 +58,10 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
 - **Nombre del juego:** `\juego{}`.
 - **Animation Events con descripción emergente:** `\evento{Nombre}{descripción}`
   (paquete `pdfcomment`). La descripción va en texto plano, sin comandos.
-- **Requisitos:** 35 RF (tabla 4.2) con la numeración del 19/10/2026; las pruebas
-  (15.3) y el estado del arte los citan por número.
+- **Requisitos:** 35 RF (tabla 4.2) y 19 RNF, con la numeración del 19/10/2026; las
+  pruebas (8.3), la matriz de trazabilidad (8.4) y el estado del arte los citan por
+  número. Si cambia un requisito o una prueba, hay que actualizar la matriz.
+- **Referencias:** a un capítulo, `capítulo~\ref{...}`; al resto, `sección~\ref{...}`.
 - **Figuras:** `\includegraphics{nombre}` (busca en `img/`), con `\label{fig:...}` y
   `\ref`. Nunca numeres a mano.
 - **Tablas largas:** `xltabular`. Columnas `L` (X alineada a la izquierda) y `P{ancho}`.
@@ -61,7 +69,8 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
   `etiqueta` de `main.tex`. Deja espacio entre cajas: en el PDF ya hubo solapes.
 - **Citas:** `\cite{clave}`. Antes de añadir una entrada a `referencias.bib`,
   comprueba que la URL existe y pon `urldate`.
-- **Notas para el autor:** `% PENDIENTE (autor): ...`. No salen en el PDF.
+- **Notas para el autor:** en `PENDIENTES.md`. En el PDF no debe aparecer nada
+  "pendiente" (lo pidió el tutor).
 - **Babel** se carga en español con `es-noshorthands`. **Nunca** pongas `\%` dentro de
   modo matemático: fue el único error de compilación.
 
@@ -81,8 +90,11 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
 - **Si pregunta algo, se responde; no se implementa** sin que lo pida.
 - **Lo que cuente el autor se mete en la sección que ya trata ese tema.** No crees
   secciones nuevas si ya existe una adecuada: actualízala.
+- **Primera persona**, con tono personal pero sobrio («decidí», «elegí»). Nunca «el
+  autor» para referirse a Pablo. Lo pidió el tutor. No inventes anécdotas ni motivos.
+- **La valoración personal (10.4) la escribe Pablo.** No la redactes salvo que lo pida.
 - **No inventes** cifras, resultados de pruebas, encuestas, referencias ni
-  estructura. El estado de cada caso de prueba (15.3) solo cambia a "Superada"
+  estructura. El estado de cada caso de prueba (8.3) solo cambia a "Superada"
   cuando el autor confirma que lo ha probado.
 - **No escribas secretos** (contraseñas, claves, tokens) en ningún fichero.
 - **Imágenes:** solo capturas del juego y arte propio. Nada de capturas de la consola
@@ -94,21 +106,16 @@ Estado a 18/10/2026: unas 99 páginas. Compila **sin errores** en Overleaf (pdfL
   profesional**: le van a exigir requisitos, casos de uso, pruebas y explicación del
   código.
 
-## Qué falta (ver `PENDIENTES.md`)
+## Datos confirmados por el autor (27/12/2026)
 
-- Del autor:
-  - normativa o plantilla de la universidad;
-  - cómo declarar el uso de IA (hay un párrafo provisional en 14.5);
-  - valoración personal (17.4);
-  - modelo de móvil de las pruebas;
-  - licencias de la música y del escenario;
-  - región de Firestore;
-  - por qué descartó Unity Gaming Services (estado del arte);
-  - desarrollo anterior a mayo de 2025.
-- **Pruebas pendientes de confirmar en el juego:** PR-05, 07, 08, 09, 16, 21, 23, 26
-  y 28.
-- **Contenido por desarrollar:**
-  - planificación (Gantt por bloques) y costes;
-  - UML adicional si lo piden;
-  - pruebas automatizadas reales. Esto toca el repo del juego, así que antes hay
-    que preguntar al autor.
+- Las 41 pruebas están superadas. PR-41 (20 conexiones) y la latencia (mediana de
+  127 ms desde España) se midieron con scripts ese día.
+- Unas 2 000 horas de trabajo en total, sin registro por fases.
+- Montreal: allí había máquinas gratuitas disponibles.
+- Efectos visuales propios, con sistemas de partículas; efectos de sonido de Freesound
+  editados por él; ilustración de castillos y vídeo del escudo hechos con IA.
+- No recuerda de dónde descargó el escenario de la arena.
+
+## Qué falta
+
+Ver `PENDIENTES.md`. Lo principal es la valoración personal (10.4).
