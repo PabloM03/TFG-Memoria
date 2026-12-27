@@ -1,17 +1,9 @@
 % =====================================================================
-%  10. Modo multijugador en red
+%  7.6 Modo multijugador en red
 % =====================================================================
 \section{Modo multijugador en red}\label{sec:red}
 
-El modo multijugador es la parte técnicamente más exigente del proyecto: varios jugadores comparten una arena en tiempo real y todos deben ver el mismo combate pese a la latencia. Esta sección describe el modelo de red elegido, cómo arranca el servidor, cómo aparecen y se sincronizan los objetos, quién tiene autoridad sobre el daño y cómo se gestionan los equipos y las sesiones.
-
-\subsection{Modelo general}
-
-La red se basa en \textbf{Mirror}~\cite{mirror_docs}, una librería de código abierto para Unity, sobre un \textbf{servidor dedicado sin interfaz gráfica}. La sección~\ref{sec:alt-red} la compara con las demás soluciones de red para Unity. El servidor es la autoridad de la \textbf{sesión}: acepta las conexiones, crea los objetos de red, asigna los equipos y retransmite el estado. En cambio, la autoridad sobre cada \textbf{personaje} es de su dueño: cada cliente decide el movimiento, las animaciones y la vida de su caballero y de sus Warroks, y las demás máquinas reproducen el resultado.
-
-La literatura sobre juegos de acción en red suele recomendar un servidor autoritativo que simule todo el juego y valide las acciones de los clientes, combinado con técnicas de predicción y compensación de latencia~\cite{gambetta,bernier2001}. En \juego{} se eligió la \textbf{autoridad de cliente} sobre los personajes por dos motivos. Primero, el combate depende de \textit{Animation Events} y de \textit{root motion}, por lo que un servidor autoritativo tendría que reproducir todas las animaciones de todos los personajes. Segundo, el servidor corre en una máquina virtual de 1~GB y una fracción de CPU, donde la autoridad de cliente es mucho más barata y además da una respuesta inmediata al jugador. La contrapartida, asumida y documentada como limitación, es que un cliente modificado podría falsear el estado de sus personajes.
-
-El cliente se conecta por TCP (transporte Telepathy) al puerto 7777 del servidor, que admite hasta 20 conexiones simultáneas.
+La sección~\ref{sec:diseno-red} explica el reparto de la autoridad entre los clientes y el servidor. Aquí se describe cómo se implementa con Mirror: el arranque, la aparición de los objetos, los datos que se sincronizan y las particularidades de las animaciones.
 
 \subsection{Arranque y detección del rol}\label{sec:rol}
 
@@ -53,6 +45,8 @@ El \textbf{nombre de usuario} sigue un camino similar: el dueño lo envía al se
 
 \subsection{Canales de sincronización}
 
+La tabla~\ref{tab:sync} resume qué viaja por la red y cómo.
+
 \begin{table}[H]
 \centering
 \small
@@ -74,33 +68,7 @@ Nombre de usuario & \code{NombreJugador}: \textit{Command} + \textit{SyncVar} & 
 \end{tabularx}
 \end{table}
 
-\subsection{Autoridad sobre el daño y la vida}
-
-La animación de ataque se replica, así que su \textit{Animation Event} se dispara en todas las copias del atacante. Si todas aplicaran el daño, cada una calcularía un resultado distinto según su propia visión, retrasada por la latencia, y la vida divergiría entre pantallas, como ocurría al principio (reto~6). La solución es que \textbf{solo la máquina con autoridad sobre el receptor del golpe} lo haga contar: resta la vida (saturada en 0), reproduce la reacción o la muerte y lo comunica con \code{HealthSync}. El servidor lo publica en una \textit{SyncVar} y los demás clientes aplican el valor recibido (figura~\ref{fig:autoridad-dano}, listado~\ref{lst:healthsync}).
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-  part/.style={draw, fill=black!4, font=\footnotesize, align=center, minimum width=2.7cm, minimum height=0.8cm},
-  msg/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}
-]
-\node[part] (A) at (0,0) {Cliente del\\atacante};
-\node[part] (B) at (3.8,0) {Cliente dueño\\del receptor};
-\node[part] (S) at (7.6,0) {Servidor};
-\node[part] (C) at (11.4,0) {Resto de\\clientes};
-\foreach \p in {A,B,S,C} \draw[dashed, black!50] (\p.south) -- ++(0,-6.4);
-
-\node[draw, fill=black!8, font=\scriptsize, text width=12.6cm, align=center] at (5.7,-1.05) {La animación de ataque se reproduce en todas las copias del atacante};
-\node[msg, text width=3.2cm] at (0,-2.0) {\code{ApplyAttack}: sin autoridad, no aplica};
-\node[msg, text width=3.3cm] at (3.8,-2.15) {\code{ApplyAttack} en su copia del atacante: vida $= \max(0, \text{vida} - \text{daño})$, reacción o muerte};
-\draw[flecha] (3.8,-3.2) -- node[msg, above]{\code{CmdReportHealth(vida)}} (7.6,-3.2);
-\draw[flecha, dashed] (7.6,-4.1) -- node[msg, above]{\textit{SyncVar}} (0,-4.1);
-\draw[flecha, dashed] (7.6,-4.1) -- node[msg, above]{\textit{SyncVar}} (11.4,-4.1);
-\node[msg, text width=3.0cm] at (0,-5.2) {\code{SetHealthFromNetwork}: barra y muerte si llega a 0};
-\node[msg, text width=3.0cm] at (11.4,-5.2) {\code{SetHealthFromNetwork}};
-\end{tikzpicture}
-\caption{Autoridad sobre el daño en línea: solo la máquina dueña del receptor aplica el golpe; el resto recibe el valor a través del servidor.}\label{fig:autoridad-dano}
-\end{figure}
+\paragraph{La vida.} \code{HealthSync} es el único canal de la vida (listado~\ref{lst:healthsync}). El dueño del personaje envía el nuevo valor con un \textit{Command} y el servidor lo publica en una \textit{SyncVar}.
 
 \begin{lstlisting}[language=CSharp, caption={Autoridad y replicación de la vida (\texttt{HealthSync.cs}, fragmento).}, label={lst:healthsync}]
 // -1 = "todavia no ha llegado ningun valor", para no confundirlo con 0.
@@ -133,7 +101,7 @@ private void CmdReportHealth(float value)
 }
 \end{lstlisting}
 
-La vida se envía en el instante en que cambia, sin sondeo. Un cliente que entra con la partida empezada recibe el último valor, y el estado se inicializa antes de que pueda aplicarse, de modo que un personaje ya muerto aparece muerto (reto~8). Para que además aparezca tumbado, y no de pie e inmóvil, se le pone directamente el último fotograma de su animación de muerte: el \textit{trigger} de muerte se disparó antes de que ese cliente llegara y no le llega por la red (reto~41).
+El valor se envía en el instante en que cambia, sin sondeo. Un cliente que entra con la partida empezada recibe el último, y el estado se inicializa antes de que pueda aplicarse, de modo que un personaje ya muerto aparece muerto (reto~8). Para que además aparezca tumbado, y no de pie e inmóvil, se le pone directamente el último fotograma de su animación de muerte: el \textit{trigger} de muerte se disparó antes de que ese cliente llegara y no le llega por la red (reto~41).
 
 \subsection{Sincronización de animaciones}\label{sec:sync-animaciones}
 
@@ -147,20 +115,12 @@ La vida se envía en el instante en que cambia, sin sondeo. Un cliente que entra
 
 \subsection{Equipos y listas de enemigos}\label{sec:equipos}
 
-El servidor asigna a cada jugador el equipo 0 o 1 (el menos poblado) y lo publica en una \textit{SyncVar} que no cambia mientras dura la conexión. Las \textbf{listas de enemigos no viajan por la red}: cada cliente las reconstruye a partir de una única fuente, el equipo de cada caballero y, para cada Warrok, el de su dueño, cada 0,25~s y cada vez que cambia un equipo. Todos los clientes llegan así a las mismas listas y a los mismos colores de las barras. Si un jugador se va, sus objetos se destruyen en todas las máquinas y desaparecen de las listas en el siguiente fotograma.
+El servidor publica el equipo de cada jugador, 0 o 1, en una \textit{SyncVar}. A partir de él, y del dueño de cada Warrok, \code{TeamManager} reconstruye en cada cliente las listas de enemigos cada 0,25~s y cada vez que cambia un equipo. Todos llegan así a las mismas listas y a los mismos colores de las barras. Si un jugador se va, sus objetos se destruyen en todas las máquinas y desaparecen de las listas en el siguiente fotograma.
 
-\subsection{Ciclo de vida de una sesión}
+\subsection{Salir y volver a entrar}
 
-\begin{enumerate}
-  \item \textbf{Entrar}: elegir Multijugador carga la arena; el cliente conecta y el servidor crea su caballero y le asigna equipo.
-  \item \textbf{Jugar}: cada cliente controla su caballero y sus Warroks; el resto se reproduce desde la red.
-  \item \textbf{Salir}: el botón del menú detiene el cliente antes de volver al menú, y el servidor destruye sus objetos. Antes se cambiaba de escena sin desconectar y el personaje seguía en la partida (reto~17).
-  \item \textbf{Perder la conexión}: si un cliente se desconecta, Mirror lo saca de la partida y el servidor destruye sus objetos igual que si hubiera salido.
-  \item \textbf{Volver a entrar}: el jugador entra como uno nuevo, con un caballero recién creado, la vida y la carga del Warrok al máximo y el equipo menos poblado. Al ser un modo amistoso no se guarda nada de su sesión anterior; cuando el multijugador tenga partidas con comienzo y final, esto se regulará (sección~\ref{sec:futuro}). El gestor de red persiste entre escenas, y la decisión de conectar se basa en el estado real de la red y no en una marca de un solo uso, de modo que se puede volver a entrar indefinidamente (reto~18).
-\end{enumerate}
+El botón \enquote{Salir} detiene el cliente antes de volver al menú, y el servidor destruye sus objetos; lo mismo ocurre si se pierde la conexión. Al principio se cambiaba de escena sin desconectar y el personaje seguía en la partida (reto~17). Como el gestor de red persiste entre escenas y la decisión de conectar se basa en el estado real de la red, y no en una marca de un solo uso, se puede volver a entrar indefinidamente (reto~18).
 
 \subsection{Compatibilidad entre cliente y servidor}
 
-Mirror identifica cada \textit{Command} y cada \textit{ClientRpc} por un \textit{hash} de su firma. Si cambia cualquier \textit{Command}, \textit{ClientRpc}, \textit{SyncVar} o componente de red de un prefab, el cliente y el servidor deben regenerarse a la vez y hay que esperar a que termine el despliegue antes de conectar; si no, aparece el error \enquote{Found no receiver for incoming ClientRpc} (reto~5). Por ejemplo, la \textit{SyncList} de Warroks y el nombre de usuario obligaron a regenerar ambos en octubre de 2026, mientras que los cambios de interfaz y de Firebase solo requieren regenerar el cliente. La falta de una comprobación de versión al conectar se recoge como limitación y como trabajo futuro.
-
-\clearpage
+Mirror identifica cada \textit{Command} y cada \textit{ClientRpc} por un \textit{hash} de su firma. Si cambia cualquier \textit{Command}, \textit{ClientRpc}, \textit{SyncVar} o componente de red de un prefab, hay que regenerar el cliente y el servidor a la vez y esperar a que termine el despliegue antes de conectar; si no, aparece el error \enquote{Found no receiver for incoming ClientRpc} (reto~5). Por ejemplo, la \textit{SyncList} de Warroks y el nombre de usuario me obligaron a regenerar ambos en octubre de 2026, mientras que los cambios de interfaz y de Firebase solo requieren regenerar el cliente. El juego no comprueba todavía la versión al conectar, lo que recojo como limitación y como trabajo futuro.

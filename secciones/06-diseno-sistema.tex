@@ -1,0 +1,341 @@
+% =====================================================================
+%  6. Diseño del sistema
+% =====================================================================
+\chapter{Diseño del sistema}\label{sec:diseno-sistema}
+
+Este capítulo describe \juego{} como sistema: sus componentes y cómo se comunican, las tecnologías que elegí, las áreas en que se divide el código, el reparto de responsabilidades en red, los servicios en la nube y la infraestructura. Se centra en las decisiones y en sus motivos; el capítulo~\ref{sec:implementacion} explica cómo las llevé al código.
+
+\section{Visión general}\label{sec:arquitectura}
+
+El sistema tiene tres piezas independientes (figura~\ref{fig:arquitectura}):
+\begin{itemize}
+  \item El \textbf{cliente}, el juego en Unity para Android y PC, contiene la lógica de juego, la IA y la interfaz, y funciona sin conexión en los modos Clásico, Personalizada y Asaltos.
+  \item El \textbf{servidor de juego}, una compilación del mismo proyecto sin interfaz gráfica, corre en una máquina virtual Linux de Oracle Cloud y aloja la arena multijugador con Mirror.
+  \item \textbf{Firebase} proporciona las cuentas, las marcas y las funciones en la nube, a las que el cliente accede directamente por REST.
+\end{itemize}
+
+Quise que las dos partes en la nube estuvieran separadas: el servidor de juego no interviene en nada de Firebase, así que un cambio en los servicios no obliga a redesplegarlo, y si uno de los dos falla el otro sigue funcionando. GitHub aloja el repositorio y, mediante GitHub Actions, despliega el servidor.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, caja/.append style={font=\footnotesize}]
+\node[caja, text width=3.2cm, minimum height=1.4cm] (cliente) at (0,0) {\textbf{Cliente Unity}\\Android / PC\\combate, IA, interfaz};
+\node[caja, text width=3.2cm, minimum height=1.4cm] (servidor) at (8.6,0) {\textbf{Servidor de juego}\\sin interfaz, Mirror\\TCP 7777};
+\node[caja, text width=2.4cm] (auth) at (-3.4,-3.2) {Authentication\\cuentas};
+\node[caja, text width=2.6cm] (store) at (0,-3.2) {Cloud Firestore\\marcas y récords};
+\node[caja, text width=3.4cm] (func) at (4.0,-3.2) {Cloud Functions\\contacto y\\recuperación};
+\node[caja] (gmail) at (4.0,-5.2) {Gmail SMTP};
+\node[caja, text width=2.8cm] (github) at (8.6,-3.2) {\textbf{GitHub}\\repositorio y Actions};
+
+\begin{scope}[on background layer]
+\node[grupo, fit=(servidor), label={[font=\footnotesize]above:Oracle Cloud, VM Linux}] {};
+\node[grupo, fit=(auth)(store)(func), label={[font=\footnotesize, anchor=north west]south west:Firebase (Google Cloud)}] {};
+\end{scope}
+
+\draw[dobleflecha] (cliente) -- node[etiqueta, above=2pt]{posiciones,\\animaciones y vida} (servidor);
+\draw[flecha] (cliente) -- node[etiqueta, above left]{REST} (auth);
+\draw[flecha] (cliente) -- node[etiqueta, right]{REST} (store);
+\draw[flecha] (cliente) -- node[etiqueta, above right]{HTTPS + token} (func);
+\draw[flecha] (func) -- (gmail);
+\draw[flecha] (func) -- (store);
+\draw[flecha] (github) -- node[etiqueta, left=2pt]{push a \texttt{builds/}:\\SCP + systemd} (servidor);
+\end{tikzpicture}
+\caption[Arquitectura general del sistema.]{Arquitectura general: el cliente se comunica con el servidor de juego (Mirror) y, por separado, con Firebase; GitHub Actions despliega el servidor.}\label{fig:arquitectura}
+\end{figure}
+
+\section{Tecnologías}
+
+La tabla~\ref{tab:tecnologias} resume la ficha técnica. El capítulo~\ref{sec:estado-arte} compara las alternativas de las dos elecciones que más condicionan el proyecto, la librería de red y los servicios en la nube.
+
+\begin{xltabular}{\textwidth}{@{}P{3.6cm}L@{}}
+\caption{Ficha técnica del proyecto.}\label{tab:tecnologias}\\
+\toprule
+\textbf{Aspecto} & \textbf{Detalle} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Aspecto} & \textbf{Detalle} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Motor & Unity 6 (6000.0.29f1) \\
+Renderizado & Universal Render Pipeline 17.0.3~\cite{unity_urp}, espacio de color lineal \\
+Lenguajes & C\# (cliente y servidor de juego); JavaScript sobre Node.js~22 (Cloud Functions); Python (generadores de arte) \\
+Red & Mirror~\cite{mirror_docs,mirror_github}, transporte Telepathy (TCP), puerto 7777 \\
+Entrada & Input System 1.11.2~\cite{unity_input} junto a la entrada clásica; joystick virtual y botones táctiles propios \\
+Interfaz & uGUI y TextMesh Pro~\cite{unity_tmp} \\
+Plataformas cliente & Android (ARM64, API mínima 23, horizontal) y Windows \\
+Servidor de juego & Linux x86-64 sin interfaz, mismo proyecto de Unity~\cite{unity_server} \\
+Infraestructura & Oracle Cloud Infrastructure, capa gratuita~\cite{oracle_free}, región Canada Southeast (Montreal) \\
+Servicios en la nube & Firebase: Authentication, Cloud Firestore, Cloud Functions de segunda generación y Secret Manager; plan Blaze \\
+Correo & Gmail SMTP con nodemailer~\cite{nodemailer} \\
+CI/CD & GitHub Actions~\cite{github_actions} \\
+Control de versiones & Git y GitHub \\
+Otros paquetes de Unity & Timeline 1.8.7, FBX Exporter 5.1.1, Toolchain Win$\rightarrow$Linux x86\_64 2.0.10, Multiplayer Center 1.0.0 \\
+Recursos de terceros & Modelos y animaciones de Mixamo~\cite{mixamo} (paladín y mutante), escenario de la arena, Mirror, Blockade Labs SDK, tipografías Heraldic Shadows y Circus Age, LiberationSans, Almendra Bold (SIL OFL~1.1), efectos de sonido de Freesound y música épica orquestal \\
+Arte propio & Carteles, pergaminos, engranaje y flechas del HUD, generados con Python (sección~\ref{sec:arte}) \\
+\end{xltabular}
+
+\section{Áreas del código y dependencias}\label{sec:capas}
+
+El código se organiza en cinco áreas con dependencias en un único sentido (figura~\ref{fig:capas}): la interfaz depende del juego y de los servicios; el juego, de la red y de los servicios; y ni la red ni los servicios conocen la interfaz. Las herramientas de editor no forman parte del juego compilado: generan la interfaz en las escenas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  capa/.style={draw, rounded corners=4pt, fill=black!4, align=flush left, inner sep=6pt, font=\footnotesize, text width=#1},
+  titulo/.style={font=\small\bfseries}
+]
+\node[capa=12.4cm] (ui) at (0,4.35) {\textbf{Interfaz y menús}\\ \code{MenuPausa}, \code{Pergamino}, \code{InfoDePartida}, \code{ContadorEjercitos}, \code{VirtualJoystick}, \code{CameraFollow}, \code{CamaraLibre}, \code{CamaraEspectador}, \code{CartelesAlViento}, \code{PanelLogin}, \code{VistaPreviaPuntuacion}, \code{PanelContacto}, \code{AjustesAudio}\ldots};
+\node[capa=6.2cm] (juego) at (-3.1,0.4) {\textbf{Juego}\\ \code{KnightController}, \code{WarrokController}, \code{HealthController}, \code{BattlefieldController}, \code{FinDePartida}, \code{ModoAsaltos}, \code{ControlAsaltos}, \code{PartidaAsaltoGuardada}, \code{CargaWarrok}, \code{PuntuacionCalculator}\ldots};
+\node[capa=5.0cm] (red) at (3.7,0.4) {\textbf{Red (Mirror)}\\ \code{HealthSync}, \code{TeamManager}, \code{online}, \code{NombreJugador}, \code{SelectBuildType}, \code{ServerBootstrap}};
+\node[capa=12.4cm] (serv) at (0,-3.05) {\textbf{Servicios en la nube (Firebase por REST)}\\ \code{AuthService}, \code{MarcaGlobalService}, \code{RecordAsaltosService}, \code{ContactoManager}, \code{FirebaseConfig}, \code{CoroutineRunner}};
+\node[capa=12.4cm, fill=white, dashed] (editor) at (0,7.35) {\textbf{Herramientas (no se compilan en el juego)}\\ \code{RetoquesEsteticos}, \code{ExtraerAnimaciones}, \code{BattlefieldControllerEditor}, \code{BuildScript} (C\#, editor de Unity) $\cdot$ \code{carteles.py}, \code{pergamino.py}, \code{hud_medieval.py} (Python)};
+
+\draw[flecha] (ui.south -| juego.north) -- (juego.north);
+\draw[flecha] (ui.east) -- ++(0.45,0) |- (serv.east);
+\draw[flecha] (juego.east) -- (red.west);
+\draw[flecha] (juego.south) -- (juego.south |- serv.north);
+\draw[flecha, dashed] (editor.south) -- node[etiqueta, right]{genera escenas y arte} (ui.north);
+\end{tikzpicture}
+\caption{Áreas del código y sentido de sus dependencias.}\label{fig:capas}
+\end{figure}
+
+\section{Principios y patrones de diseño}\label{sec:patrones}
+
+\paragraph{Un solo código, con y sin conexión.} No hay versiones separadas de los personajes para cada modo. Cada componente pregunta si hay red y quién tiene la autoridad, y actúa en consecuencia. Así, una mejora del combate llega a todos los modos a la vez.
+
+\paragraph{La animación manda.} El código activa parámetros del controlador de animación y reacciona a los eventos de los clips, pero el instante en que ocurre cada cosa lo marca la animación. Es la base del primer pilar del juego: el golpe es lo que se ve.
+
+\paragraph{Composición de componentes.} Siguiendo el modelo de Unity, cada responsabilidad es un componente pequeño que se añade al objeto que la necesita. El caballero, por ejemplo, combina su controlador, la vida, su sincronización en red, el sonido, la carga, la curación y el anclaje al agacharse. La vida es el mismo componente en el caballero y en el Warrok.
+
+\paragraph{Eventos (patrón observador).} Los sucesos que interesan a varias clases se publican como eventos, de modo que quien los emite no conoce a sus suscriptores. \code{FinDePartida.Terminada} avisa del final de la partida a la puntuación y a los asaltos (figura~\ref{fig:fin-clases}); \code{AuthService.SesionCambiada}, de un inicio o cierre de sesión a la interfaz; y \code{AjustesAudio.VolumenCambiado}, de un cambio de volumen a cada fuente de audio.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  clase/.style={draw, fill=black!4, font=\footnotesize, align=center, minimum width=3.4cm, inner sep=4pt},
+  t/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center}
+]
+\node[clase] (menu) at (0,0) {\code{MenuPausa}};
+\node[clase] (fin) at (0,-2.2) {\code{FinDePartida}\\[2pt]\footnotesize\textit{event} \code{Terminada(bool)}};
+\node[clase] (det) at (-4.0,-4.8) {\code{DetectorVictoria-}\\\code{Personalizada}};
+\node[clase] (asal) at (4.6,-4.8) {\code{ControlAsaltos}};
+\node[clase] (perg) at (4.6,-2.2) {\code{Pergamino}};
+\node[clase] (punt) at (-4.0,-7.1) {\code{PuntuacionCalculator}\\\code{MarcaPersonalizada}\\\code{MarcaGlobalService}};
+\node[clase] (rec) at (4.6,-7.1) {\code{RecordAsaltos}\\\code{RecordAsaltosService}\\\code{ModoAsaltos}};
+
+\draw[flecha] (menu) -- node[t, right]{la añade (sin conexión)} (fin);
+\draw[flecha, dashed] (fin) -- node[t, sloped, above]{notifica} (det);
+\draw[flecha, dashed] (fin) -- node[t, sloped, above]{notifica} (asal);
+\draw[flecha] (det) -- node[t, below]{\code{AsaltoGanado}} (asal);
+\draw[flecha] (fin) -- node[t, above]{usa} (perg);
+\draw[flecha] (asal) -- node[t, right]{usa} (perg);
+\draw[flecha] (menu.east) -| node[t, pos=0.25, above]{usa (información)} (perg.north);
+\draw[flecha] (det) -- (punt);
+\draw[flecha] (asal) -- (rec);
+\end{tikzpicture}
+\caption[Clases que intervienen en el final de una partida.]{Clases que intervienen en el final de una partida sin conexión. Las flechas discontinuas son notificaciones por evento.}\label{fig:fin-clases}
+\end{figure}
+
+\paragraph{Una única fuente de verdad.} Cuando varios sistemas necesitan el mismo dato, uno solo lo decide y los demás lo derivan. En red solo viaja el equipo de cada jugador, y cada cliente deduce de él los enemigos y los colores de las barras; en el menú, un único componente decide qué cámara corresponde a cada sala; y el final de la partida lo decide solo \code{FinDePartida}. Es una lección aprendida: varios errores del modo en línea venían de tener dos o tres sistemas escribiendo el mismo dato (retos~6 y~15).
+
+\paragraph{Datos entre escenas.} La configuración elegida en el menú pasa a la escena de juego a través de una clase estática (\code{SceneData}). El modo Asaltos aprovecha este mecanismo para entregar la combinación de cada asalto como si se hubiera elegido en el menú, de modo que la escena de juego no distingue ambos casos.
+
+\paragraph{Servicios sin escena.} Las clases que hablan con Firebase son estáticas y no dependen de ninguna escena. Las corrutinas que necesitan para esperar las respuestas las ejecuta un objeto persistente único (\textit{singleton}), \code{CoroutineRunner}.
+
+\section{Diseño del modo en red}\label{sec:diseno-red}
+
+El multijugador es la parte más exigente del proyecto: varios jugadores comparten una arena en tiempo real y todos deben ver el mismo combate pese a la latencia. La red se basa en \textbf{Mirror}~\cite{mirror_docs}, una librería de código abierto para Unity, sobre un \textbf{servidor dedicado sin interfaz gráfica}; la sección~\ref{sec:alt-red} la compara con las demás. El cliente se conecta por TCP (transporte Telepathy) al puerto 7777, y el servidor admite hasta 20 conexiones simultáneas.
+
+\subsection{Reparto de la autoridad}
+
+El servidor es la autoridad de la \textbf{sesión}: acepta las conexiones, crea los objetos de red, asigna los equipos y retransmite el estado. La autoridad sobre cada \textbf{personaje} es, en cambio, de su dueño: cada cliente decide el movimiento, las animaciones y la vida de su caballero y de sus Warroks, y las demás máquinas reproducen el resultado.
+
+La literatura sobre juegos de acción en red suele recomendar un servidor autoritativo que simule todo el juego y valide las acciones de los clientes, combinado con técnicas de predicción y compensación de latencia~\cite{gambetta,bernier2001}. Elegí la \textbf{autoridad de cliente} por tres motivos:
+\begin{enumerate}
+  \item El combate depende de las animaciones, tanto para el instante del golpe como para el desplazamiento. Un servidor autoritativo tendría que reproducir todas las animaciones de todos los personajes.
+  \item El servidor corre en una máquina virtual con 1~GB de memoria y una fracción de CPU, donde esa simulación no tiene margen.
+  \item El jugador ve la respuesta a sus acciones al instante, sin esperar al servidor, lo que compensa en buena parte su lejanía (sección~\ref{sec:latencia}).
+\end{enumerate}
+La contrapartida, que asumo y recojo como limitación, es que un cliente modificado podría falsear el estado de sus personajes. En un modo amistoso, sin marcas ni recompensas, me parece un riesgo aceptable.
+
+\subsection{Autoridad sobre el daño}
+
+La animación de ataque se replica, así que el evento del golpe se dispara en todas las copias del atacante. Si todas aplicaran el daño, cada una calcularía un resultado distinto según su propia visión, retrasada por la latencia, y la vida divergiría entre pantallas, como ocurría al principio (reto~6). La regla es que \textbf{solo la máquina con autoridad sobre quien recibe el golpe} lo hace contar: resta la vida, reproduce la reacción o la muerte y comunica el resultado al servidor, que lo publica para los demás (figura~\ref{fig:autoridad-dano}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  part/.style={draw, fill=black!4, font=\footnotesize, align=center, minimum width=2.7cm, minimum height=0.8cm},
+  msg/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}
+]
+\node[part] (A) at (0,0) {Cliente del\\atacante};
+\node[part] (B) at (3.8,0) {Cliente dueño\\del receptor};
+\node[part] (S) at (7.6,0) {Servidor};
+\node[part] (C) at (11.4,0) {Resto de\\clientes};
+\foreach \p in {A,B,S,C} \draw[dashed, black!50] (\p.south) -- ++(0,-6.4);
+
+\node[draw, fill=black!8, font=\scriptsize, text width=12.6cm, align=center] at (5.7,-1.05) {La animación de ataque se reproduce en todas las copias del atacante};
+\node[msg, text width=3.2cm] at (0,-2.0) {\code{ApplyAttack}: sin autoridad, no aplica};
+\node[msg, text width=3.3cm] at (3.8,-2.15) {\code{ApplyAttack} en su copia del atacante: vida $= \max(0, \text{vida} - \text{daño})$, reacción o muerte};
+\draw[flecha] (3.8,-3.2) -- node[msg, above]{\code{CmdReportHealth(vida)}} (7.6,-3.2);
+\draw[flecha, dashed] (7.6,-4.1) -- node[msg, above]{\textit{SyncVar}} (0,-4.1);
+\draw[flecha, dashed] (7.6,-4.1) -- node[msg, above]{\textit{SyncVar}} (11.4,-4.1);
+\node[msg, text width=3.0cm] at (0,-5.2) {\code{SetHealthFromNetwork}: barra y muerte si llega a 0};
+\node[msg, text width=3.0cm] at (11.4,-5.2) {\code{SetHealthFromNetwork}};
+\end{tikzpicture}
+\caption[Autoridad sobre el daño en línea.]{Autoridad sobre el daño en línea: solo la máquina dueña del receptor aplica el golpe; el resto recibe el valor a través del servidor.}\label{fig:autoridad-dano}
+\end{figure}
+
+Esta regla decide además a favor de quién juega la latencia: quien se defiende lo hace sobre lo que ve en su propia pantalla. Si para un golpe con el escudo, el golpe está parado, aunque al atacante le haya parecido que entraba.
+
+\subsection{Equipos y ciclo de una sesión}
+
+El servidor asigna a cada jugador uno de los dos equipos, el menos poblado, y lo mantiene mientras dura la conexión. Las listas de enemigos no viajan por la red: cada cliente las reconstruye a partir del equipo de cada caballero y, para cada Warrok, del de su dueño.
+
+El modo es amistoso y no guarda nada entre sesiones. Entrar crea un caballero nuevo; salir, o perder la conexión, destruye sus objetos en todas las máquinas; y volver a entrar equivale a llegar por primera vez, con la vida y la carga al máximo. Cuando el multijugador tenga partidas con comienzo y final, esto se regulará (sección~\ref{sec:futuro}).
+
+\section{Latencia y elección de la región}\label{sec:latencia}
+
+El servidor está en Montreal, en la región \textit{Canada Southeast} de Oracle Cloud, y yo juego desde España. La razón de esa ubicación es económica. Las máquinas de la capa gratuita solo pueden crearse en la región de origen de la cuenta~\cite{oracle_region}, que se elige al registrarse, y elegí Montreal porque allí había máquinas gratuitas disponibles. El precio a pagar es la distancia, así que medí cuánto supone.
+
+\paragraph{Método.} El 27 de diciembre de 2026, desde un ordenador en España, un script abrió 100 conexiones TCP seguidas contra el puerto del juego y midió cuánto tardaba en establecerse cada una. Como la conexión se da por establecida al recibir la respuesta del servidor, ese tiempo equivale a una ida y vuelta por la red (RTT). La tabla~\ref{tab:latencia} recoge el resultado.
+
+\begin{table}[H]
+\centering
+\caption{Tiempo de ida y vuelta entre España y el servidor (100 muestras, ninguna fallida).}\label{tab:latencia}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Estadístico} & \textbf{Tiempo (ms)} \\
+\midrule
+Mínimo & 111 \\
+Mediana & 127 \\
+Media & 130 \\
+Percentil 95 & 151 \\
+Máximo & 174 \\
+Desviación típica & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La medida corresponde a un ordenador y una red concretos, y solo a la red. En la partida se suman la espera hasta el siguiente envío, que a 30~Hz es de hasta 33~ms, la interpolación con que se suavizan los movimientos y el tiempo de los fotogramas. Mirror ofrece su propia estimación dentro del juego, \code{NetworkTime.rtt}, que incluye parte de esas esperas~\cite{mirror_rtt}. Con datos móviles es de esperar un tiempo mayor.
+
+\paragraph{Efecto en la partida.} El reparto de la autoridad determina qué nota el jugador:
+\begin{itemize}
+  \item \textbf{Sus propias acciones son inmediatas}, porque las decide su dispositivo. Moverse, atacar o cubrirse responde igual que sin conexión.
+  \item \textbf{Las acciones de los demás llegan tarde.} Un movimiento viaja del otro jugador al servidor y del servidor a mí. Entre dos jugadores en España son dos trayectos trasatlánticos, es decir, una ida y vuelta: unos 130~ms, más las esperas anteriores.
+  \item \textbf{El resultado de un golpe tarda el doble.} El ataque llega al rival con ese retraso, su dispositivo decide si entra y la respuesta hace el camino contrario. El atacante ve bajar la vida del rival en torno a un cuarto de segundo después de que su espada lo toque.
+\end{itemize}
+
+Los ataques tardan entre 0,4 y 1,9~s en impactar (tabla~\ref{tab:ataques}) y quien se defiende decide sobre lo que ve en su pantalla, de modo que el retraso no le quita tiempo de reacción. Se nota, sobre todo, al acertar a un rival en movimiento. Para un modo amistoso es asumible; para uno competitivo no lo sería, y habría que acercar el servidor. Trasladarlo a una región europea es la mejora más directa y no exige cambiar el código del juego, solo preparar allí la máquina y actualizar la dirección del servidor y las credenciales del despliegue. Como la capa gratuita está ligada a la región de origen, haría falta otra cuenta o una máquina de pago (sección~\ref{sec:futuro}).
+
+\section{Diseño de los servicios en la nube}\label{sec:diseno-servicios}
+
+\subsection{REST en lugar del SDK nativo}
+
+Las cuentas, las marcas globales, el contacto y la recuperación de contraseña se apoyan en cuatro servicios de Firebase: \textbf{Authentication}, \textbf{Cloud Firestore}, \textbf{Cloud Functions} de segunda generación y \textbf{Secret Manager}.
+
+La decisión clave fue \textbf{comunicarme con Firebase mediante su API REST}~\cite{firebase_auth_rest,firestore_rest} en lugar de usar su SDK nativo para Unity. El SDK obliga a modificar Gradle y Google Play Services en la compilación de Android, algo frágil y difícil de depurar; añade dependencias nativas; aumenta el tamaño del APK; y exige un fichero de configuración ligado al identificador de la aplicación. Con REST basta con la clave web y el identificador del proyecto, y el código queda libre de dependencias de plataforma, lo que facilitaría una futura versión para iOS. La clave web no es secreta: la seguridad la dan las reglas de Firestore y la verificación de los tokens.
+
+Valoré dos alternativas: un servicio propio en el servidor de Oracle, que descarté porque la máquina solo aloja el juego y tiene 1~GB de memoria, y Unity Gaming Services, que la sección~\ref{sec:alt-backend} compara con Firebase y PlayFab. La figura~\ref{fig:firebase} muestra qué parte del cliente habla con cada servicio.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, caja/.append style={font=\footnotesize}]
+\node[caja, text width=3.7cm] (auth) at (0,0) {\code{AuthService}};
+\node[caja, text width=3.7cm] (marca) at (0,-1.5) {\code{MarcaGlobalService}\\\code{RecordAsaltosService}};
+\node[caja, text width=3.7cm] (cont) at (0,-3.0) {\code{ContactoManager}};
+\node[caja, text width=3.7cm] (rec) at (0,-4.5) {\code{AuthService}\\(recuperación)};
+\begin{scope}[on background layer]
+\node[grupo, fit=(auth)(rec), label={[font=\footnotesize]above:Cliente Unity}] {};
+\end{scope}
+
+\node[caja, text width=4.0cm] (it) at (7.2,0) {Identity Toolkit y Secure Token\\(registro, inicio de sesión, refresco)};
+\node[caja, text width=4.0cm] (fs) at (7.2,-1.5) {Cloud Firestore\\\texttt{marcas/\{uid\}}};
+\node[caja, text width=4.0cm] (fc) at (7.2,-3.0) {Función \code{enviarContacto}};
+\node[caja, text width=4.0cm] (fr) at (7.2,-4.5) {Funciones de recuperación\\de contraseña};
+\node[caja] (gm) at (10.9,-3.75) {Gmail\\SMTP};
+
+\draw[flecha] (auth) -- node[etiqueta, above]{REST} (it);
+\draw[flecha] (marca) -- node[etiqueta, above]{REST + token} (fs);
+\draw[flecha] (cont) -- node[etiqueta, above]{HTTPS + token} (fc);
+\draw[flecha] (rec) -- node[etiqueta, above]{HTTPS} (fr);
+\draw[flecha] (fc.east) -- (gm);
+\draw[flecha] (fr.east) -- (gm);
+\end{tikzpicture}
+\caption{Componentes del cliente y servicios de Firebase con los que se comunican.}\label{fig:firebase}
+\end{figure}
+
+\subsection{Modelo de datos}
+
+La base de datos tiene solo dos colecciones (tabla~\ref{tab:modelo-datos}). No se guarda nada que el juego no necesite: las contraseñas las gestiona Firebase Authentication y nunca pasan por Firestore.
+
+\begin{table}[H]
+\centering
+\caption{Colecciones de Cloud Firestore.}\label{tab:modelo-datos}
+\small
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}P{3.0cm}LP{3.3cm}@{}}
+\toprule
+\textbf{Colección} & \textbf{Documento} & \textbf{Campos} & \textbf{Acceso} \\
+\midrule
+\code{marcas} & Uno por jugador (identificador de usuario) & \code{puntuacion}, \code{asaltos} (récord) y \code{nombre} (nombre de usuario) & Leer, con sesión iniciada; escribir, solo el dueño \\
+\code{codigosRecuperacion} & Uno por correo & Código, \code{uid}, \code{expira} (15 minutos) e \code{intentos} & Ninguno desde el cliente; solo las funciones \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Medidas de seguridad}
+
+\begin{itemize}
+  \item \textbf{El cliente no es de fiar.} Las funciones verifican en el servidor el token de quien llama, sin creerse el correo que diga el cliente, y las reglas de Firestore impiden escribir en el documento de otro jugador.
+  \item \textbf{No se revela quién tiene cuenta.} Pedir un código para un correo no registrado responde igual que si lo estuviera.
+  \item \textbf{Los códigos son débiles a propósito y caducan pronto.} Seis cifras son cómodas de teclear en un móvil; a cambio, valen 15 minutos, una sola vez y con cinco intentos.
+  \item \textbf{Ningún secreto en el código.} Las credenciales del correo están en Secret Manager, y las del despliegue, en los secretos de GitHub.
+\end{itemize}
+
+\section{Diseño de la infraestructura}\label{sec:diseno-infra}
+
+El servidor de juego corre en una máquina virtual de la capa gratuita de Oracle Cloud Infrastructure~\cite{oracle_free} (tabla~\ref{tab:servidor}), como un servicio de \code{systemd} con reinicio automático. El sistema operativo se encarga así de volver a arrancarlo si el proceso termina o si la máquina se reinicia, sin un script de vigilancia propio.
+
+\begin{table}[H]
+\centering
+\caption{Servidor de producción.}\label{tab:servidor}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}L@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Valor} \\
+\midrule
+Proveedor y región & Oracle Cloud Infrastructure, capa gratuita; Canada Southeast (Montreal) \\
+Sistema operativo & Ubuntu Linux \\
+Memoria & 1 GB (952 MB útiles) y 2 GB de \textit{swap} \\
+Servicio & \code{tekencombat.service} (\code{systemd}, \code{Restart=always}) \\
+Ejecución & \texttt{TekenCombat2.x86\_64 -batchmode -nographics -port 7777} \\
+Registro & \code{server.log}, que se vacía en cada despliegue \\
+Consumo en reposo & $\approx$ 1,5 \% de CPU \\
+Acceso & SSH con clave \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El despliegue es automático y parte del repositorio (figura~\ref{fig:cicd}). La compilación se hace en mi ordenador, con un botón del editor, y se sube al repositorio; a partir de ahí, GitHub Actions para el servicio, copia los ficheros y lo vuelve a arrancar. Versionar la compilación tiene un coste en espacio, pero deja constancia de qué versión corre en producción y permite volver a una anterior con un solo \textit{commit}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=0.55cm]
+\node[caja, text width=2.2cm] (dev) {Compilación local del servidor};
+\node[caja, text width=2.1cm, right=of dev] (push) {\textit{push} a \texttt{main} con cambios en \texttt{builds/}};
+\node[caja, text width=1.9cm, right=of push] (stop) {SSH: parar el servicio};
+\node[caja, text width=1.9cm, right=of stop] (scp) {SCP: copiar \texttt{builds/}};
+\node[caja, text width=2.2cm, right=of scp] (start) {SSH: permisos y reinicio};
+\begin{scope}[on background layer]
+\node[grupo, fit=(stop)(start), label={[font=\footnotesize]above:GitHub Actions}] {};
+\end{scope}
+\draw[flecha] (dev) -- (push);
+\draw[flecha] (push) -- (stop);
+\draw[flecha] (stop) -- (scp);
+\draw[flecha] (scp) -- (start);
+\end{tikzpicture}
+\caption{\textit{Pipeline} de despliegue del servidor de juego.}\label{fig:cicd}
+\end{figure}

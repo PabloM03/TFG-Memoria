@@ -1,0 +1,57 @@
+% =====================================================================
+%  7.2 Modos de juego
+% =====================================================================
+\section{Modos de juego}\label{sec:modos}
+
+Cada modo descrito en la sección~\ref{sec:gdd-modos} carga una escena de Unity distinta: \code{scene1} el Clásico, \texttt{scene1 1} Personalizada y los asaltos, y \texttt{scene1 2} el Multijugador. Las tres comparten los mismos personajes, la misma interfaz y el mismo código. El Clásico no necesita nada más; esta sección explica lo que añaden los demás.
+
+\subsection{Montar una batalla personalizada}\label{sec:personalizada}
+
+Al pulsar \enquote{¡Pelear!}, \code{SaveData} guarda la configuración en un contenedor estático compartido entre escenas (\code{SceneData}) y carga la arena, donde \code{BattlefieldController} genera y escala los Warroks de cada bando. El código admite hasta 100 por bando; el límite de 20 de los deslizadores es una decisión de diseño.
+
+\paragraph{Tamaño de la arena.} Con una fuerza superior a 1, la arena y el radio de movimiento crecen en la misma proporción. Con una fuerza de 0,8 o más crecen también con el número de Warroks, con menos efecto: de un Warrok solo al máximo (20 contra 20), un 25~\% más. Los dos factores se multiplican.
+
+\paragraph{Dónde nacen los Warroks.} Entran cayendo desde una altura al azar de hasta 5~m, en puntos repartidos por la arena (hasta el 80~\% de su radio) y separados entre sí según su tamaño. En Personalizada cada bando nace en su mitad: los aliados detrás del caballero y los enemigos delante, con una franja libre en medio para que la caída de un enemigo no golpee al caballero ni a los aliados. En los asaltos nacen mezclados, con un círculo libre alrededor del caballero. Antes nacían todos en un radio fijo de 5~m, por grande que fuera la arena, y con muchos Warroks o muy grandes quedaban apiñados unos encima de otros (reto~70).
+
+\paragraph{La cámara se abre con la fuerza.} Su posición, inclinación y plano de recorte cercano se interpolan entre la vista normal (fuerza~1) y una vista amplia que ajusté a mano para fuerza~4 (3,25~m de altura, 9,2~m por detrás y 7,7° hacia abajo), de modo que los Warroks grandes y sus barras de vida quepan en pantalla. Cuando la cámara sigue a un Warrok, la vista normal se agranda en proporción a su tamaño; antes, con uno de fuerza~4, la cámara quedaba dentro de su cuerpo (reto~71). El plano de recorte también se ajusta al Warrok que sigue: viendo a uno de fuerza~1 en una batalla de fuerza~4, el de la vista amplia lo recortaba y solo se veían sus garras (reto~72).
+
+\subsection{Modo espectador}\label{sec:espectador}
+
+El modo espectador se activa en los tres modos cuando el jugador no tiene caballero en pie: en Personalizada sin caballero, desde el principio, y en cualquier modo, en cuanto muere el suyo (\code{CamaraLibre}). Se ocultan entonces los controles del caballero, salvo el botón de invocar y su barra de carga, y aparece un botón con un ojo.
+
+\paragraph{Seguir a un aliado.} Por defecto, la cámara sigue a un aliado vivo (sus Warroks, los aliados de la partida o los compañeros de equipo en línea) y, si este cae, pasa al siguiente tras dos segundos (\code{CamaraEspectador}); mientras tanto se muestra arriba \enquote{Visionando a} seguido de su nombre. Si el caballero acaba de morir, la cámara espera esos dos segundos antes de cambiar, para que se le vea caer.
+
+\paragraph{Moverla libremente.} El ojo alterna entre seguir al aliado y mover la cámara como en la vista de escena del editor: con un dedo se desplaza arrastrando el suelo; con dos, dejando uno quieto, se gira alrededor del punto al que mira; y juntándolos o separándolos se acerca o se aleja. El punto al que mira no sale del círculo de la arena, y la cámara no se aleja del centro más de 1,5 veces su radio ni sube por encima de 1,2 veces (como poco, 8~m). Si el caballero vuelve a estar en pie, la cámara regresa a él y reaparecen los controles.
+
+\subsection{Puntuación y marcas}\label{sec:puntuacion}
+
+La ecuación~\eqref{eq:puntuacion} está implementada en \texttt{PuntuacionCalculator.Calcular(enemigos, aliados, poder)}, y se aplica con los valores con los que se montó la batalla. El menú usa el mismo método para mostrar \enquote{Si ganas ahora} al mover los deslizadores. Hasta el 11 de octubre de 2026 la fórmula restaba además $S/600$, siendo $S$ los segundos de partida. La victoria la decide \code{FinDePartida} (sección~\ref{sec:fin-partida}), y \code{DetectorVictoriaPersonalizada} se suscribe a su evento para puntuar, de modo que la marca, el récord y el pergamino de \enquote{Victoria} siempre van juntos.
+
+Las marcas se guardan en tres sitios:
+\begin{enumerate}
+  \item \textbf{En el dispositivo}: un único número en \code{PlayerPrefs}. Descarté una base de datos o un fichero propio para algo que consiste en guardar un número.
+  \item \textbf{En la cuenta}: el campo \code{puntuacion} del documento del jugador en Firestore, que solo se sube si mejora la anterior.
+  \item \textbf{Global}: no se guarda aparte; es la mayor de todas, obtenida con una consulta ordenada de forma descendente y limitada a un resultado.
+\end{enumerate}
+
+La marca personal sigue a la cuenta entre dispositivos. Al iniciar sesión, al recuperar la sesión y al entrar en el menú de Personalizada se comparan la marca local y la de la cuenta y se conserva la más alta en ambos sitios. Al cerrar sesión, la local se borra para que quien use después el dispositivo no herede la de otra persona. Una victoria conseguida sin conexión se guarda en local y se sube en la siguiente sincronización.
+
+\subsection{Modo Asaltos}\label{sec:asaltos}
+
+Añadí el modo Asaltos en octubre de 2026. Se activa con un botón del menú de Personalizada; con él activo, los deslizadores se apagan y la casilla del caballero queda marcada y bloqueada, porque en este modo siempre participa. El récord sigue los mismos tres niveles que la marca, con el campo \code{asaltos} del documento del jugador.
+
+\paragraph{Generación de cada asalto.} El asalto $n$ tiene una marca objetivo de alrededor de $n$ según la ecuación~\eqref{eq:puntuacion}. \code{ModoAsaltos.Generar} realiza hasta 600 intentos aleatorios. En cada uno sortea la fuerza (entre 0,5 y 4, redondeada a una décima) y el número de aliados, y despeja de la fórmula los enemigos necesarios para alcanzar el objetivo:
+\begin{equation}
+  E = \frac{\text{objetivo}}{P^{3}} + 2A + 0{,}8
+\end{equation}
+Se queda con la primera combinación que cae dentro de un margen de 0,15 o del 5~\% del objetivo (el mayor de los dos) o, si ninguna lo hace, con la más cercana. Para que una marca baja no se consiga con un gran número de Warroks pequeños, la suma de aliados y enemigos no pasa de $10/P$, acotada entre 3 y 10. La combinación se pasa a la escena como si se hubiera elegido en el menú, de modo que \code{BattlefieldController} no necesita saber nada de los asaltos.
+
+\paragraph{Durante el asalto.} \code{ControlAsaltos} muestra un pergamino-marcador con el número de asalto, la fuerza de la IA y la marca en juego. Al ganar se actualiza el récord y aparece una flecha para pasar al siguiente asalto, que recarga la misma escena con la nueva combinación. \enquote{Reiniciar}, en el menú de pausa, vuelve siempre al asalto~1.
+
+\paragraph{Guardar y salir.} Si el asalto estaba a medias, se guarda la batalla tal cual (\code{PartidaAsaltoGuardada}, en \code{PlayerPrefs} como JSON): la posición, la rotación y la vida del caballero, de cada aliado y enemigo y de los Warroks invocados, y la carga. Al volver todo queda como estaba, sin repetir la entrada de los Warroks. Si el asalto estaba ganado se guarda el siguiente; si estaba perdido, se borra lo anterior. El guardado es local y se borra al cerrar sesión.
+
+\paragraph{Protección contra el abandono.} La partida guardada se borra en cuanto empieza el asalto, después de leerla, y solo se vuelve a escribir con el estado del momento al ganar, con \enquote{Guardar y salir} o cuando el juego pasa a segundo plano o se cierra normalmente (en el móvil, cerrar la aplicación siempre pasa antes por segundo plano). Al volver de segundo plano se gasta otra vez, y al perder se borra. La consecuencia, que asumo, es que si el juego se cierra de golpe a mitad de un asalto se empieza desde el primero.
+
+\subsection{Modo Multijugador}\label{sec:modo-multijugador}
+
+El menú de Multijugador conserva tres opciones (unirse a una partida aleatoria, crear una partida privada y buscar partida por identificador), heredadas de un gestor de partidas por salas que diseñé, implementé en parte y descarté (sección~\ref{sec:decisiones}). Con un único servidor no hay salas, y las tres entran a la misma arena. A diferencia de los modos sin conexión, el menú de pausa no congela la partida, que sigue para los demás, y \enquote{Salir} desconecta del servidor antes de volver al menú. La sección~\ref{sec:red} describe cómo funciona por dentro.

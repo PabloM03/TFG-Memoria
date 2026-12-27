@@ -1,0 +1,197 @@
+% =====================================================================
+%  7.5 Organización y estructura del código
+% =====================================================================
+\section{Estructura del código}\label{sec:codigo}
+
+El código propio suma \textbf{79 ficheros de C\# y 13\,091 líneas}: 74 ficheros y 9\,735 líneas se ejecutan en el juego, y 5 ficheros y 3\,356 líneas son herramientas de editor. A ello se añaden 199 líneas de JavaScript en las Cloud Functions y 888 de Python en los generadores de arte. El último tramo fue el de mayor crecimiento: 38 ficheros y 3\,589 líneas a 19 de septiembre de 2026, 57 ficheros y 7\,257 líneas a 4 de octubre, y la cifra actual a 25 de octubre.
+
+Esta sección muestra cómo se organiza el proyecto y cómo se concretan en el código los principios de la sección~\ref{sec:patrones}. El apéndice~\ref{ap:scripts} incluye el catálogo completo de scripts, cada uno con su responsabilidad.
+
+\subsection{Carpetas y escenas}
+
+El proyecto de Unity organiza sus recursos en carpetas por tipo (tabla~\ref{tab:carpetas}). Los modelos, animaciones y el escenario ocupan la mayor parte del espacio; el código propio apenas suma 0,3~MB.
+
+\begin{table}[H]
+\centering
+\caption{Carpetas principales de \texttt{Assets}.}\label{tab:carpetas}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}rL@{}}
+\toprule
+\textbf{Carpeta} & \textbf{Tamaño} & \textbf{Contenido} \\
+\midrule
+\code{Characters} & 330 MB & Modelos y animaciones del paladín y del mutante \\
+\code{Objects} & 274 MB & Escenario de la arena y decoración \\
+\code{Textures} & 69 MB & Texturas \\
+\code{Mirror} & 35 MB & Librería de red \\
+\code{music} & 21 MB & Música y efectos de sonido \\
+\code{Menu} & 19 MB & Escena del menú, sus scripts, tipografías, ilustraciones y el arte generado \\
+\code{images} & 12 MB & Logos, iconos y captura de controles \\
+\code{Scenes} & 1,2 MB & Escenas de juego \\
+\code{Prefabs} & 0,8 MB & Caballero, Warrok y HUD \\
+\code{Scripts} & 0,3 MB & Código de juego, red y servicios \\
+\code{Editor} & 0,1 MB & Herramientas de compilación y de interfaz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Fuera de \code{Assets} están las Cloud Functions (\code{functions/}, en Node.js), la configuración de Firebase, la carpeta \code{builds/} con la compilación del servidor (versionada a propósito, porque es la fuente del despliegue), el \textit{workflow} de CI/CD (\code{.github/workflows/main.yml}) y los generadores de arte (\code{herramientas/}).
+
+
+\begin{table}[H]
+\centering
+\caption{Escenas del juego.}\label{tab:escenas}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}cL@{}}
+\toprule
+\textbf{Escena} & \textbf{Orden} & \textbf{Uso} \\
+\midrule
+\code{Scene_Begining} & 1 & Pantalla de inicio \\
+\code{OutdoorsScene} & 2 & Menú principal 3D por salas \\
+\code{scene1} & 3 & Modo Clásico \\
+\texttt{scene1 1} & 4 & Modo Personalizada y Asaltos \\
+\texttt{scene1 2} & 5 & Multijugador y servidor de juego \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El cliente y el servidor comparten la escena \texttt{scene1 2}: el mismo ejecutable se comporta como uno u otro según detecte si tiene interfaz gráfica (sección~\ref{sec:rol}).
+
+\subsection{Prefabs de los personajes}
+
+Los personajes se construyen por composición de componentes, el modelo propio de Unity (tabla~\ref{tab:prefabs}). Algunos componentes no están en el prefab: los añade el controlador en tiempo de ejecución si faltan, lo que evita tener que reconfigurar los prefabs y las escenas al incorporarlos.
+
+\begin{table}[H]
+\centering
+\caption{Componentes de los prefabs del caballero y del Warrok.}\label{tab:prefabs}
+\begin{tabularx}{\textwidth}{@{}Lcc@{}}
+\toprule
+\textbf{Componente} & \textbf{Caballero} & \textbf{Warrok} \\
+\midrule
+Animator con \textit{root motion} & sí & sí \\
+Rigidbody & sí & sí (cinemático en copias remotas) \\
+NetworkIdentity, NetworkAnimator & sí & sí \\
+NetworkTransformHybrid & servidor $\rightarrow$ clientes & cliente $\rightarrow$ servidor \\
+\code{HealthController} + \code{HealthSync} & sí & sí \\
+\code{Sounds} + \code{RestrictToCircleMovement} & sí & sí \\
+Barra de vida flotante & sí & sí \\
+\code{KnightController}, \code{online}, \code{TeamManager}, \code{NombreJugador} & sí & -- \\
+\code{CargaWarrok}, \code{CuracionVictoria}, \code{AnclajeAgachado} (añadidos en ejecución) & sí & -- \\
+\code{WarrokController}; \code{SinSubirseEncima} (añadido en ejecución) & -- & sí \\
+Partículas de fuego y explosión & -- & sí \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Los patrones en el código}
+
+\paragraph{Composición.} Cada personaje es una suma de componentes. Los que se incorporaron después los añade el controlador al empezar, si faltan:
+
+\begin{lstlisting}[language=CSharp, caption={Componentes que el caballero se añade a sí mismo (\texttt{KnightController.cs}).}]
+if (!GetComponent<AnclajeAgachado>()) gameObject.AddComponent<AnclajeAgachado>();
+if (!cargaWarrok) cargaWarrok = gameObject.AddComponent<CargaWarrok>();
+if (!GetComponent<CuracionVictoria>()) gameObject.AddComponent<CuracionVictoria>();
+\end{lstlisting}
+
+\paragraph{Eventos.} Quien quiere saber que la partida ha terminado se suscribe y se olvida; no tiene que volver a comprobar si quedan enemigos:
+
+\begin{lstlisting}[language=CSharp, caption={Suscripción al final de la partida (\texttt{DetectorVictoriaPersonalizada.cs}).}]
+void OnEnable() => FinDePartida.Terminada += AlTerminar;
+void OnDisable() => FinDePartida.Terminada -= AlTerminar;
+
+// Una sola vez por partida: FinDePartida solo la da por acabada una vez.
+void AlTerminar(bool ganada)
+{
+    if (!ganada) return;
+
+    float puntuacion = PuntuacionCalculator.Calcular(
+        batalla.numWarroksEnemies, batalla.numWarroksFriends, batalla.warrokPower);
+
+    if (MarcaPersonalizada.RegistrarSiMejora(puntuacion))
+        Debug.Log("Nueva marca personal en el modo personalizado: " + puntuacion);
+    MarcaGlobalService.SubirSiMejora(puntuacion, subida =>
+    {
+        if (subida) Debug.Log("Nueva marca global: " + puntuacion);
+    });
+
+    if (asaltos != null) asaltos.AsaltoGanado(puntuacion);
+}
+\end{lstlisting}
+
+\paragraph{Comentarios que explican el porqué.} Documento con comentarios las decisiones y los errores que motivaron cada solución. El método que calcula la distancia entre personajes de distinto tamaño es un ejemplo:
+
+\begin{lstlisting}[language=CSharp, caption={Distancia entre personajes como si fueran del mismo tamaño (\texttt{HealthController.cs}).}, label={lst:distancia}]
+// Radio del cuerpo de un personaje de tamaño 1: el de la capsula del Warrok.
+// Crece con el tamaño (power), que es lo que escala a los Warroks.
+public const float RadioBase = 0.5f;
+
+// Distancia a otro personaje como si los dos fueran del mismo tamaño: se le
+// quita lo que el otro es mas grande (o se le suma lo que es mas pequeño).
+// Las distancias de los ataques y de la IA estan pensadas entre iguales, y
+// entre centros: un Warrok pequeño no llegaba nunca a pegar a uno grande,
+// porque sus cuerpos chocaban antes de que los centros estuvieran tan cerca.
+// Antes solo se compensaba en el daño y solo con rivales mas grandes. Entre
+// iguales (el caballero y un Warrok normal, power 1) es la de siempre.
+public float DistanciaComoIguales(Transform otro)
+{
+    var salud = otro != null ? otro.GetComponent<HealthController>() : null;
+    float suPower = salud != null ? salud.power : power;
+    return Vector3.Distance(transform.position, otro.position) - RadioBase * (suPower - power);
+}
+\end{lstlisting}
+
+\subsection{Scripts principales}\label{sec:filosofia}
+
+La tabla~\ref{tab:scripts-principales} recoge los diez scripts de mayor tamaño. A continuación explico cómo funcionan los que sostienen el juego.
+
+
+\begin{table}[H]
+\centering
+\caption{Scripts de mayor tamaño y su responsabilidad.}\label{tab:scripts-principales}
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}rL@{}}
+\toprule
+\textbf{Script} & \textbf{Líneas} & \textbf{Responsabilidad} \\
+\midrule
+\code{RetoquesEsteticos} & 3\,148 & Herramienta de editor que genera la interfaz \\
+\code{HealthController} & 794 & Vida, daño, bloqueo, reacciones, muerte, victoria, resurrección y barra de vida \\
+\code{KnightController} & 791 & Entrada unificada, movimiento, acciones, invocación de Warroks y reparto de enemigos a los invocados \\
+\code{CamaraLibre} & 595 & Modo espectador: oculta los controles, sigue a un aliado o mueve la cámara con los dedos \\
+\code{WarrokController} & 458 & Inteligencia artificial del Warrok, persecución sin caballero, fin de su entrada, caída de espaldas en el aire y envío explícito de su estado de animación \\
+\code{BattlefieldController} & 331 & Batalla sin conexión: tamaño de la arena, dónde nacen los Warroks y regeneración desde el editor \\
+\code{Pergamino} & 307 & Pergaminos del HUD: animación, escalado y pergaminos de datos \\
+\code{AuthService} & 289 & Registro, inicio de sesión, sesión persistente, renovación del token y recuperación de contraseña \\
+\code{ControlAsaltos} & 287 & Marcador, récord, flecha de siguiente asalto y guardado de los asaltos \\
+\code{CuracionVictoria} & 246 & Destello, curación, sonido y parpadeo durante la celebración \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{KnightController: el control del caballero.} Es un \code{NetworkBehaviour} que solo actúa en la copia del jugador local; en las copias de los demás jugadores, \code{online} lo desactiva al aparecer. Su método \code{Update} sigue siempre los mismos pasos:
+\begin{enumerate}
+  \item leer en una sola estructura la entrada de la pantalla táctil, el teclado y el mando (\code{ReadUnifiedInput});
+  \item traducir las acciones pulsadas a booleanos de corta duración del controlador de animación (ataques, salto, patada y esquivas);
+  \item actualizar los booleanos mantenidos: defensa, agacharse y giros;
+  \item mover y orientar al caballero según el joystick, con la misma lógica que los primeros controles de teclado;
+  \item detectar el cambio brusco de sentido para darse la vuelta;
+  \item avisar al controlador de que se ha pulsado algo (\code{AnyButton}), lo que interrumpe la celebración y las animaciones de espera;
+  \item lanzar un Warrok si se ha pedido y la carga lo permite, también con el caballero muerto mientras se observa a un aliado vivo;
+  \item sin conexión, repartir los enemigos a los Warroks lanzados.
+\end{enumerate}
+Con el caballero muerto se saltan los pasos 1 a 6: se detiene una sola vez su movimiento y se siguen ejecutando los pasos 7 y 8. Al empezar, el script añade los componentes que necesita si faltan: la carga, la curación al celebrar y el anclaje al agacharse.
+
+\paragraph{HealthController: la vida y el combate de cualquier personaje.} Es el mismo componente para el caballero y para el Warrok, y concentra todo lo que le pasa a un personaje en el combate:
+\begin{itemize}
+  \item recibe el evento \code{ApplyAttack} de sus propias animaciones y busca a los enemigos dentro del área polar del ataque;
+  \item aplica en \code{HealthUpdate} el daño que le hacen. Solo surte efecto en la máquina con autoridad sobre el personaje, y antes comprueba el escudo y calcula el cuadrante del golpe para la reacción;
+  \item decide la muerte y deja el cuerpo en el suelo; gestiona la resurrección y la barra de vida;
+  \item celebra la derrota de los enemigos que ha visto vivos y pasa a la victoria cuando ya no queda ninguno;
+  \item decide qué máquina dispara cada animación (\code{FireTrigger}), para que en red no se reproduzca dos veces.
+\end{itemize}
+La vida es de solo lectura desde fuera: cambia por \code{HealthUpdate} en la máquina con autoridad y llega al resto por \code{HealthSync}, el componente que la transporta por la red (sección~\ref{sec:red}).
+
+\paragraph{WarrokController: la inteligencia artificial.} Solo se ejecuta en la máquina con autoridad sobre el Warrok y se enciende al terminar su entrada. En cada fotograma elige al enemigo vivo más cercano, mide la distancia como iguales y escribe tres parámetros del controlador de animación (\code{run}, \code{distance} y \code{attackType}); los componentes de red replican el resultado a los demás. Un margen de seguridad enciende la IA aunque el evento de la entrada no llegue.
+
+\paragraph{TeamManager y BattlefieldController: los bandos.} En línea, \code{TeamManager} asigna el equipo en el servidor y reconstruye en cada cliente las listas de enemigos y el color de las barras a partir de esa única fuente. Sin conexión, \code{BattlefieldController} monta la batalla a partir de la configuración elegida en el menú, genera y escala los Warroks de cada bando y expone las listas de aliados y enemigos que usan la cámara de espectador, el final de la partida y la puntuación. En el editor, el botón \enquote{Regenerar partida} de su inspector (\code{BattlefieldControllerEditor}) vuelve a montar la batalla en pleno juego con los valores que tenga el inspector: quita a todos los Warroks, también a los invocados, devuelve la arena a su tamaño y pone al caballero en el centro con la vida y la carga del principio. Sirve para probar combinaciones seguidas sin pasar por el menú. Las partidas regeneradas no puntúan, porque el inspector admite valores que el menú no permite.
+
+\paragraph{FinDePartida y ControlAsaltos: el final de la partida.} \code{FinDePartida} es el único que decide si una partida sin conexión se ha ganado o perdido, y lo publica con el evento \code{Terminada}. La puntuación, los récords y los asaltos solo escuchan ese evento (figura~\ref{fig:fin-clases}).
+
+\paragraph{Servicios.} Las clases que hablan con Firebase (\code{AuthService}, \code{MarcaGlobalService}, \code{RecordAsaltosService} y \code{ContactoManager}) son estáticas, no dependen de ninguna escena y ejecutan sus peticiones HTTP mediante \code{CoroutineRunner}. Avisan de los cambios de sesión con el evento \code{SesionCambiada}.
+
+\paragraph{CameraFollow y CamaraLibre: la cámara.} La cámara (\code{CameraFollow}) sigue al personaje en tercera persona desde detrás, con un desplazamiento fijo. Ajusta el plano de recorte cercano según esté dentro o fuera del círculo de la arena, para que las columnas no tapen la vista, y en Personalizada se abre según la fuerza de los Warroks (sección~\ref{sec:personalizada}). Cuando sigue a un Warrok, en vez de al caballero, la vista normal y su plano de recorte cercano se agrandan en proporción a su tamaño. Sin caballero propio, \code{CamaraLibre} toma el control: oculta los controles del caballero y sigue a un aliado con \code{CamaraEspectador} o mueve la cámara con los dedos (sección~\ref{sec:espectador}). Sus límites no cambian el sitio de la cámara: solo la acercan por el mismo rayo hasta que cabe, porque llevarla al borde y recalcular su ángulo deshacía cada giro y cada alejamiento (reto~74). Para ocultar los controles, al cargar la escena recuerda todo lo que tiene el HUD y oculta lo que no debe seguir viéndose, incluida la zona táctil del joystick, que se crea al empezar la partida sobre la mitad izquierda de la pantalla y se quedaba esos toques (reto~75). Para saber si está en la arena en línea solo cuenta el \code{SelectBuildType} de la escena actual, porque el \code{NetworkManager} sobrevive a los cambios de escena (reto~76). El modo espectador la reposiciona con un corte limpio al cambiar de objetivo, y en línea cada cliente la asigna a su propio caballero.

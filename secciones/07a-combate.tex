@@ -1,0 +1,84 @@
+% =====================================================================
+%  7.1 Combate e inteligencia artificial
+% =====================================================================
+\section{Combate e inteligencia artificial}\label{sec:mecanicas}
+
+Las mecánicas de la sección~\ref{sec:gdd-mecanicas} se reparten entre \code{HealthController}, que recibe y aplica los golpes; \code{KnightController}, que traduce los controles en acciones; y \code{WarrokController}, que decide qué hace cada Warrok.
+
+\subsection{Del fotograma al daño}
+
+\paragraph{Un evento con cuatro datos.} Cada animación de ataque tiene un \textit{Animation Event}~\cite{unity_animevents} en el fotograma del impacto, que llama al método \code{ApplyAttack}. Un evento solo admite un parámetro, así que los cuatro datos del ataque viajan en un único texto con la estructura \texttt{ángulo/alcance/daño/tipo}: la apertura del área, el alcance, el daño y el tipo de golpe (1, espada, por defecto; 2, patada). El método lo separa con \code{Split('/')} y convierte cada parte a número. Así, el daño se aplica exactamente cuando el jugador ve el golpe, y ajustar un ataque solo exige cambiar el texto del evento.
+
+La conversión a número usa el idioma del dispositivo, un detalle detectado al revisar los valores para esta memoria. En español el decimal es la coma y el punto separa los miles, de modo que los alcances que algunos clips llevan escritos como \texttt{0.2}, \texttt{0.3} y \texttt{0.003} valen en realidad 2, 3 y 3. En esta memoria doy siempre los valores efectivos, que son los que se han probado. En un dispositivo en inglés cambiarían, por lo que lo recojo como limitación (sección~\ref{sec:limitaciones}).
+
+\paragraph{Detección de objetivos.} El golpe alcanza a los enemigos situados dentro del área polar del ataque: a menos distancia que el alcance y dentro del ángulo indicado, medido desde la dirección a la que mira el atacante. A cada uno se le resta el daño del ataque multiplicado por la fuerza del atacante.
+
+Con Warroks de tamaños muy distintos, medir la distancia entre centros resultaba injusto: un Warrok pequeño chocaba con el cuerpo de uno grande antes de llegar a su distancia de ataque y se quedaba andando contra él sin atacar nunca. Desde octubre de 2026 mido la distancia \enquote{como si los dos fueran del mismo tamaño} (\code{HealthController.DistanciaComoIguales}, listado~\ref{lst:distancia}):
+\begin{equation}
+  d_{\text{iguales}} = \lVert \mathbf{p}_{\text{otro}} - \mathbf{p}_{\text{propio}} \rVert - r_0 \cdot (P_{\text{otro}} - P_{\text{propio}}), \qquad r_0 = 0{,}5
+  \label{eq:distancia}
+\end{equation}
+donde $P$ es la fuerza de cada personaje y $r_0$ el radio de la cápsula de colisión del Warrok a tamaño~1. La misma distancia se usa en el daño, en la decisión de la IA de cuándo atacar y en la carga. Entre personajes del mismo tamaño, como el caballero y el Warrok del modo Clásico, coincide con la distancia entre centros, por lo que el equilibrio de ese modo no cambia.
+
+\subsection{Defensa, reacciones y muerte}
+
+\paragraph{Escudo y esquiva.} El escudo bloquea si el atacante está a menos de 30° del frente del caballero. La esquiva reutiliza la misma idea: las animaciones de salto llevan un evento \code{ActivateShield} con el valor 0,2, que activa durante ese tiempo, en segundos, un escudo que anula cualquier golpe, venga de donde venga. El mismo mecanismo protege al caballero durante su animación de entrada, con el valor~4.
+
+\paragraph{Reacción según la orientación.} Al recibir un golpe, \code{HealthController} calcula el ángulo entre el frente del personaje y el atacante y lo clasifica en cuatro cuadrantes: delante, izquierda, detrás y derecha. El cuadrante se pasa al controlador de animación en el parámetro \code{Position}, que elige la reacción o la muerte que corresponde.
+
+\paragraph{Muerte y resurrección.} Al llegar a 0 de vida se reproduce la animación de muerte; tres segundos después se desactivan los colisionadores, la física y la barra de vida, y el cuerpo queda apoyado en el suelo. El suelo se busca con un rayo hacia abajo que ignora a cualquier personaje y, antes, se apagan todos los colisionadores del cuerpo, incluidos los de los huesos del caballero. Así, un caballero que muere encima de un grupo de Warroks no queda tumbado en el aire (reto~46, figura~\ref{fig:cadaver}). Si la vida vuelve a ser positiva, el personaje se reincorpora con la animación, la física, las colisiones y la barra reactivadas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{cadaver_en_el_aire.jpg}
+\caption[Error corregido: cadáver en el aire (reto 46).]{Error corregido (reto 46), captura previa al arreglo: el cadáver del caballero queda tumbado sobre un grupo de Warroks.}\label{fig:cadaver}
+\end{figure}
+
+\subsection{Carga y curación}
+
+\paragraph{Carga para invocar.} \code{CargaWarrok} escucha el mismo evento \code{ApplyAttack} que aplica el daño y lo suma a la carga: sin conexión, lo que de verdad se ha quitado; en línea, una estimación con lo que ve el atacante, porque el resultado lo decide otra máquina. Mientras no llega a 500 puntos, el botón de invocar queda deshabilitado y una barra amarilla muestra el progreso.
+
+\paragraph{Curación al celebrar.} Cuatro \textit{Animation Events} de la celebración producen un destello en la espada, la curación de $15 \times P$, un latido sonoro y un parpadeo de la barra de vida (\code{CuracionVictoria}, figura~\ref{fig:combate}). Que moverse interrumpa la curación no necesita código propio: al andar, el controlador pasa a mostrar la capa de movimiento en lugar de la celebración. Como las dos capas reproducen el clip, el evento repetido en poco tiempo se ignora para no curar dos veces. Al volver a una partida de asaltos guardada no se repite la celebración de los enemigos ya muertos, lo que impide curarse saliendo y entrando.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{combate.jpg}
+\caption[Celebración con curación.]{Celebración con curación (capturas en un móvil). El Warrok ya está derrotado en las dos imágenes: el contador de enemigos no cambia de una a otra. (a) Comienza la celebración, con el destello en la punta de la espada; (b) la celebración continúa y el caballero recupera vida.}\label{fig:combate}
+\end{figure}
+
+\subsection{Controles}
+
+\code{KnightController} reúne en una sola estructura la pantalla táctil, el teclado y el mando. Durante octubre de 2026 refiné los controles táctiles a partir de las pruebas en el móvil:
+\begin{itemize}
+  \item \textbf{Joystick flotante} (\code{VirtualJoystick}): al tocar en cualquier hueco de la mitad izquierda de la pantalla, el joystick aparece bajo el dedo y vuelve a su sitio al soltar (figura~\ref{fig:joystick}). La dirección se mide siempre contra la base, y no contra el pomo, que se mueve con el dedo; cerca de un eje, el joystick se ajusta a él (15°).
+  \item \textbf{Marcha atrás}: al ir hacia atrás el caballero sigue mirando hacia delante, y el lateral lo hace girar hacia ese mismo lado.
+  \item \textbf{Agachado anclado} (\code{AnclajeAgachado}): agachado no se desplaza ni gira, y los Warroks más grandes no lo empujan ni lo levantan, porque se congela su \textit{Rigidbody}. Se basa en el parámetro del controlador de animación, de modo que también funciona en el servidor.
+  \item \textbf{Giro bloqueado} con el escudo y durante los ataques con espada: el botón de giro volteaba al caballero de golpe y el ataque salía hacia otro lado. Los ataques con espada se detectan por los clips que tienen el evento \code{ApplyAttack} (salvo la patada), y no por el nombre del estado, porque muchos estados importados de Mixamo se llaman igual.
+  \item \textbf{Sin control al morir}: al morir se apagan el movimiento y el giro una sola vez, para que en línea el servidor no siga moviendo el cadáver.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{joystick_flotante.jpg}
+\caption[Joystick flotante.]{Joystick flotante: al tocar en la mitad izquierda de la pantalla, el joystick aparece bajo el dedo, fuera de su base fija.}\label{fig:joystick}
+\end{figure}
+
+\subsection{Inteligencia artificial de los Warroks}\label{sec:ia}
+
+La IA de cada Warrok se ejecuta solo en la máquina con autoridad sobre él (su dueño en línea, o la propia máquina sin conexión) y se activa al terminar la animación de entrada, con el evento \code{StartRotationLogic}. Es una máquina de estados guiada por la distancia (figura~\ref{fig:ia}): en cada fotograma elige al enemigo vivo más cercano y decide según la distancia de la ecuación~\eqref{eq:distancia}, comparada con unos umbrales que crecen con su tamaño $s$:
+\begin{itemize}
+  \item a más de $8{,}5\,s$, espera en reposo, salvo que su caballero no esté en pie: entonces lo persigue esté donde esté;
+  \item entre $1{,}7\,s$ y $8{,}5\,s$, va hacia el objetivo, andando si está a menos de 4 unidades y corriendo si está más lejos;
+  \item a menos de $1{,}7\,s$, ataca con uno de sus seis ataques.
+\end{itemize}
+
+Su caballero es el del jugador sin conexión y, en línea, el de su dueño. Sin él en pie, el Warrok no tiene distancia máxima y solo celebra la victoria final. Antes, si el caballero moría y los Warroks que quedaban estaban lejos unos de otros, nadie iba a por nadie y la partida no acababa (reto~73).
+
+Tres detalles hacen que el comportamiento sea estable:
+\begin{itemize}
+  \item \textbf{Cuándo se elige el ataque.} Se sortea al empezar a atacar y cada vez que el Warrok vuelve al reposo, de modo que cada ataque dura exactamente su animación. Sortearlo en cada fotograma provocaba, en línea, animaciones distintas en cada pantalla (reto~12).
+  \item \textbf{Cómo gira.} Gira siempre de forma suave hacia su objetivo, mediante interpolación esférica (\textit{Slerp}).
+  \item \textbf{Cuándo deja de actuar.} Al morir, la IA deja de decidir, y un personaje muerto ya no aplica daño aunque llegue el evento de su ataque. Durante la entrada no celebra aunque ya no queden enemigos, para no cortarla; lo hace justo al terminarla.
+\end{itemize}
+
+Además, su comportamiento se reinicia de vez en cuando al azar, y un componente auxiliar (\code{SinSubirseEncima}) lo desliza hacia fuera si tras un ataque en salto queda de pie sobre otro personaje.

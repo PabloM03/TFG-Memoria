@@ -1,0 +1,68 @@
+% =====================================================================
+%  7.8 Infraestructura y despliegue
+% =====================================================================
+\section{Infraestructura y despliegue}\label{sec:infraestructura}
+
+La sección~\ref{sec:diseno-infra} presenta la máquina de producción y el recorrido de un despliegue. Aquí se detallan su puesta en marcha, el \textit{workflow} que la actualiza, las compilaciones y el control de versiones.
+
+\subsection{Puesta en marcha del servidor}
+
+\paragraph{Memoria.} Sin \textit{swap}, la máquina llegó a bloquearse durante un despliegue: copiaba 35~MB mientras el proceso del servidor ocupaba unos 250~MB de los 952 disponibles. Lo resolví añadiendo 2~GB de \textit{swap} y parando el servicio antes de copiar (reto~3).
+
+\paragraph{Dos cortafuegos.} El tráfico atraviesa la lista de seguridad de la red virtual de Oracle y, dentro de la máquina, \code{iptables}. Ambos deben abrir el puerto 7777/TCP, y la regla de \code{iptables} se hace persistente para que sobreviva a los reinicios. Que la consola de Oracle permitiera el puerto pero \code{iptables} no fue la causa de que ningún cliente pudiera conectar tras un reinicio (reto~2).
+
+\subsection{Integración y despliegue continuos}
+
+El \textit{workflow} \enquote{Deploy Linux Server Build} de GitHub Actions~\cite{github_actions} se dispara con cada \textit{push} a la rama principal que cambie la carpeta \code{builds/}, o manualmente, y ejecuta cuatro pasos:
+\begin{enumerate}
+  \item obtiene el repositorio;
+  \item para el servicio por SSH, lo que libera memoria y evita sobrescribir los ficheros de un proceso vivo;
+  \item copia por SCP el contenido de \code{builds/} a la máquina, excluyendo registros y símbolos de depuración;
+  \item da permisos de ejecución, vacía el registro, recarga \code{systemd}, reinicia el servicio y muestra su estado.
+\end{enumerate}
+
+Las credenciales (dirección, usuario y clave SSH) son secretos del repositorio y nunca aparecen en el código. El listado~\ref{lst:workflow} muestra el disparador y el paso que para el servicio.
+
+\begin{lstlisting}[caption={Extracto del \textit{workflow} de despliegue (\texttt{.github/workflows/main.yml}).}, label={lst:workflow}]
+name: Deploy Linux Server Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'builds/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      # La VM tiene 952 MB. Subir el build (~35 MB) mientras el servidor sigue
+      # corriendo y ocupando ~250 MB la deja sin margen. Pararlo antes libera
+      # esa memoria y evita sobrescribir ficheros de un proceso vivo.
+      - name: Stop Unity service before upload
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: sudo systemctl stop tekencombat.service || true
+\end{lstlisting}
+
+Este \textit{pipeline} es el resultado de varias etapas, del despliegue manual por SSH a la compilación en la nube de Unity, que la sección~\ref{sec:evolucion} describe. Su forma actual data de septiembre de 2025, cuando pasé a compilar en local y a desplegar en un servidor Linux con \code{systemd}. Desde abril de 2026 se dispara solo con cambios en \code{builds/}.
+
+\subsection{Generación de compilaciones}
+
+\begin{itemize}
+  \item \textbf{Servidor}: Linux x86-64 sin interfaz, generado desde el menú de editor \enquote{Build $\rightarrow$ Server Build} y guardado en \code{builds/}. Puede incluir todas las escenas, porque \code{ServerBootstrap} salta directamente a la arena multijugador.
+  \item \textbf{Cliente Android}: APK para ARM64 con todas las escenas, de unos 136~MB, firmado por ahora con la clave de depuración. Google Play exigirá una clave propia y el formato \textit{Android App Bundle}~\cite{android_aab}.
+  \item \textbf{Cliente Windows}: ejecutable de escritorio generado desde el editor.
+\end{itemize}
+
+\subsection{Control de versiones}
+
+El código está en un repositorio privado de GitHub con una única rama de desarrollo, \code{main}, a la que se suma una rama de documentación para el material de esta memoria. El \code{.gitignore} excluye las carpetas que Unity regenera (\code{Library}, \code{Temp}, \code{Obj}, \code{Logs}), los proyectos del IDE, los APK y AAB y las dependencias de Node.js, mientras que \code{builds/} se versiona a propósito, porque es la fuente del despliegue y deja constancia de qué versión corre en producción. Un fichero \code{.gitattributes} normaliza los finales de línea. Como contrapartida, el historial ocupa unos 1,1~GB por las compilaciones versionadas. El historial completo (191 \textit{commits} entre mayo de 2025 y octubre de 2026) se resume en el apéndice~\ref{ap:historial}.

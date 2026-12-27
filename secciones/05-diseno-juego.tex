@@ -1,0 +1,387 @@
+% =====================================================================
+%  5. Diseño del juego (en la línea de un Game Design Document)
+% =====================================================================
+\chapter{Diseño del juego}\label{sec:diseno-juego}
+
+Este capítulo describe \juego{} como juego: qué propone al jugador, qué puede hacer y por qué está planteado así. Sigue la línea de un documento de diseño (\textit{Game Design Document}) y no entra en el código; de eso se ocupan los capítulos~\ref{sec:diseno-sistema} y~\ref{sec:implementacion}.
+
+\section{Concepto y pilares}
+
+\juego{} es un juego de lucha cuerpo a cuerpo en una arena circular, visto en tercera persona. El jugador es un caballero con espada y escudo que se enfrenta a los Warroks, unas criaturas mutantes, y que con sus propios golpes se gana el derecho a invocar Warroks que luchan a su lado. En una frase: \textit{un combate medieval directo, que cabe en el móvil y en el que tú decides el tamaño de la batalla}.
+
+El diseño se apoya en cuatro ideas, sus pilares:
+
+\begin{enumerate}
+  \item \textbf{El golpe es lo que se ve.} El daño llega en el instante en que la espada toca al rival, y no antes ni después. Atacar, cubrirse y esquivar se deciden mirando la animación, así que aprender a leer al enemigo es aprender a jugar.
+  \item \textbf{Pensado para el móvil.} Se juega con los dos pulgares y sin mirar los controles. Las partidas empiezan rápido, y los textos y botones están pensados para una pantalla pequeña.
+  \item \textbf{Batallas a tu medida.} Con solo dos personajes, el jugador puede montar desde un duelo hasta un veinte contra veinte. La variedad sale de combinar cantidad, fuerza y bandos.
+  \item \textbf{Una identidad medieval coherente.} Los menús, los avisos y la arena pertenecen al mismo mundo. Una opción es un cartel de madera y un resultado es un pergamino.
+\end{enumerate}
+
+La tabla~\ref{tab:pilares} muestra cómo se traducen en decisiones concretas.
+
+\begin{table}[H]
+\centering
+\caption{Pilares de diseño y decisiones que se derivan de ellos.}\label{tab:pilares}
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}L@{}}
+\toprule
+\textbf{Pilar} & \textbf{Decisiones} \\
+\midrule
+El golpe es lo que se ve & Daño en el fotograma del impacto; reacción y muerte según la dirección del golpe; un sonido para cada interacción; esquiva al saltar en el momento justo \\
+Pensado para el móvil & Joystick que aparece bajo el dedo; un botón por acción; avisos que crecen con la densidad de la pantalla; pausa automática al salir de la aplicación \\
+Batallas a tu medida & Deslizadores de aliados, enemigos y fuerza; opción de no participar y mirar; arena que crece con la batalla; puntuación que mide la dificultad \\
+Identidad medieval & Carteles de madera colgados con cadenas; pergaminos; engranaje de hierro; tipografías de época; arena gótica \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Público objetivo y plataforma}
+
+El juego se dirige a quien busca \textbf{acción en partidas cortas en el móvil}, con dos perfiles en mente. El primero es el jugador ocasional: entra, juega un Clásico y se va. El segundo es el que quiere superarse: ajusta sus propias batallas, persigue una marca o intenta llegar un asalto más lejos que los demás. El modo Multijugador se añade como un extra para jugar con amigos.
+
+La plataforma principal es el teléfono Android en horizontal. También funciona en Windows, con teclado o mando, porque los primeros controles que programé fueron esos. No hace falta cuenta ni conexión para jugar a los modos contra la IA; la cuenta solo es necesaria para guardar las marcas en la nube, ver las globales y escribir al buzón de contacto.
+
+\section{Bucle de juego}
+
+\subsection{Bucle principal}
+
+La figura~\ref{fig:bucle} resume lo que hace el jugador una y otra vez. La clave es que \textbf{atacar se premia dos veces}: el daño que hace el caballero acerca la victoria y, además, llena la carga con la que se invoca un Warrok aliado. Derrotar a un enemigo abre una pequeña ventana de riesgo y recompensa. El caballero lo celebra y, si se queda quieto, recupera vida; pero quedarse quieto con otros enemigos cerca es peligroso. Quien juega a la defensiva sobrevive, pero ni gana refuerzos ni se cura.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  paso/.style={caja, text width=3.3cm, minimum height=1.25cm},
+  t/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}]
+\node[paso] (modo) at (0,0) {\textbf{Elegir}\\modo y batalla};
+\node[paso, fill=black!14] (comb) at (5.2,0) {\textbf{Combatir}\\atacar, cubrirse\\y esquivar};
+\node[paso] (carga) at (10.6,0) {\textbf{Llenar la carga}\\con el daño\\que se hace};
+\node[paso] (inv) at (10.6,-3) {\textbf{Invocar}\\un Warrok aliado};
+\node[paso] (cae) at (5.2,-3) {\textbf{Derrotar}\\a un enemigo};
+\node[paso] (cura) at (0,-3) {\textbf{Celebrar}\\y curarse si se queda quieto};
+\node[paso] (fin) at (5.2,-6) {\textbf{Fin de la partida}\\marca y récord};
+\draw[flecha] (modo) -- (comb);
+\draw[flecha] (comb) -- (carga);
+\draw[flecha] (carga) -- (inv);
+\draw[flecha] (inv) -- node[t, above=1pt]{más fuerza} (cae);
+\draw[flecha] (comb) -- (cae);
+\draw[flecha] (cae) -- (cura);
+\draw[flecha] (cura.north east) -- node[t, left=4pt]{siguiente\\enemigo} (comb.south west);
+\draw[flecha] (cae) -- node[t, right=2pt]{no quedan\\enemigos} (fin);
+\draw[flecha] (fin.west) -- node[t, above, pos=0.35]{otra batalla} (-2.4,-6) |- (modo.west);
+\end{tikzpicture}
+\caption{Bucle principal de juego.}\label{fig:bucle}
+\end{figure}
+
+\subsection{Bucle de progresión: los asaltos}\label{sec:gdd-asaltos}
+
+El modo Asaltos encadena batallas cada vez más difíciles. Es el bucle a largo plazo: el jugador intenta superar su récord, y el de los demás, de asaltos seguidos. Cada asalto $n$ propone una combinación al azar de aliados, enemigos y fuerza cuya dificultad ronda el valor $n$, de modo que la progresión es continua y no hay dos partidas iguales.
+
+Se puede \textbf{guardar y salir} en cualquier momento y retomar la batalla tal como estaba, pero \textbf{no se puede hacer trampa}: la partida guardada se gasta al cargarla. Si no fuera así, bastaría con cerrar el juego a punto de perder para volver atrás. Es la misma regla de los juegos de tipo \textit{roguelike}: perder significa volver al primer asalto. La figura~\ref{fig:ciclo-asalto} resume el ciclo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  estado/.style={draw, rounded corners=8pt, fill=black!4, minimum width=2.6cm, minimum height=0.9cm, font=\small, align=center},
+  t/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
+  node distance=1.2cm and 3.2cm
+]
+\node[circle, fill=black, inner sep=2.5pt] (ini) at (-4.4,0) {};
+\node[estado] (jug) at (0,0) {Jugando};
+\node[estado] (gan) at (6.4,0) {Ganado};
+\node[estado] (per) at (0,-3.6) {Perdido};
+\node[estado] (menu) at (6.4,-3.6) {Menú};
+
+\draw[flecha] (ini) -- node[t, above=2pt]{¡Pelear!\\(guardado o asalto 1)} (jug);
+\draw[flecha] (jug) -- node[t, above=2pt]{sin enemigos vivos} (gan);
+\draw[flecha] (gan.north) to[bend right=28] node[t, above]{flecha: asalto $n{+}1$} (jug.north);
+\draw[flecha] ([xshift=-12pt]jug.south) -- node[t, left=2pt]{sin nadie\\del bando} ([xshift=-12pt]per.north);
+\draw[flecha] ([xshift=12pt]per.north) -- node[t, right=2pt]{Reiniciar:\\asalto 1} ([xshift=12pt]jug.south);
+\draw[flecha] ([xshift=-1pt,yshift=1pt]jug.south east) -- node[t, sloped, above=2pt, pos=0.52]{Guardar y salir (batalla tal cual)} ([xshift=14pt]menu.north west);
+\draw[flecha] ([yshift=-6pt]menu.north west) -- node[t, sloped, below=2pt, pos=0.5]{¡Pelear!} ([xshift=-14pt]jug.south east);
+\draw[flecha] (gan.south) -- node[t, right=2pt]{Guardar y salir\\(asalto $n{+}1$)} (menu.north);
+\draw[flecha] (per.east) -- node[t, below=2pt]{salir (se borra lo guardado)} (menu.west);
+\end{tikzpicture}
+\caption[Ciclo de un asalto.]{Ciclo de un asalto. La partida guardada se gasta al empezar cada asalto y solo se reescribe al ganar, al salir o al pasar a segundo plano.}\label{fig:ciclo-asalto}
+\end{figure}
+
+\section{Personajes}\label{sec:gdd-personajes}
+
+\paragraph{El caballero.} Es el personaje del jugador, un paladín con espada y escudo. Es ágil y versátil: tiene dos ataques con espada, un combo de tres golpes, un ataque aéreo, una patada, un salto, dos esquivas laterales, el escudo y la posición agachada. Empieza cada partida con 100 puntos de vida y unos segundos de protección mientras entra en la arena.
+
+\paragraph{El Warrok.} Es una criatura mutante, más lenta y más contundente. Entra en escena con un salto que provoca una explosión, seguido de un rugido con una llamarada, y después alterna seis ataques. Puede ser enemigo o aliado. Su \textbf{fuerza} $P$, de 0,3 a 4, define a la vez su tamaño, su vida y su daño, así que con un solo personaje hay desde enemigos pequeños que atacan en grupo hasta gigantes que se enfrentan casi solos a todo un bando.
+
+La tabla~\ref{tab:ataques} recoge las cifras de cada ataque. Leídas en conjunto, explican el ritmo del combate. Los ataques del caballero golpean entre 0,4 y 0,9~s después de pulsar el botón, mientras que los más fuertes del Warrok tardan entre 1,3 y 1,9~s: ese margen es el que tiene el jugador para verlos venir y cubrirse, esquivar o adelantarse. El puñetazo, su golpe más rápido, es a cambio el que menos daño hace.
+
+\begingroup\small
+\begin{xltabular}{\textwidth}{@{}LP{2.6cm}P{1.55cm}rP{1.6cm}rP{1.75cm}@{}}
+\caption{Características de los personajes y de sus ataques.}\label{tab:ataques}\\
+\toprule
+\textbf{Ataque} & \textbf{Cómo se lanza} & \textbf{Daño} & \textbf{Alcance} & \textbf{Ángulo} & \textbf{Duración} & \textbf{Impacto} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ataque} & \textbf{Cómo se lanza} & \textbf{Daño} & \textbf{Alcance} & \textbf{Ángulo} & \textbf{Duración} & \textbf{Impacto} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{7}{@{}l}{\textit{Caballero: 100 de vida}} \\
+Tajo amplio & Primer botón de espada & 15 & 2,8 & Alrededor & 1,30~s & 0,89~s \\
+Combo, primer golpe & Segundo botón & 15 & 2 & $\pm 70$° & 0,89~s & 0,44~s \\
+Combo, segundo golpe & Otra pulsación & 15 & 3 & Alrededor & 1,39~s & 0,69~s \\
+Combo, tercer golpe & Otra pulsación & 15 + 15 + 20 & 3 & Alrededor & 2,86~s & 0,65, 1,12 y 2,04~s \\
+Ataque aéreo & Segundo botón en un salto & 20 & 2 & Alrededor & 1,56~s & 0,57~s \\
+Patada & Botón de la bota & 20 & 2 & $\pm 25$° & 1,00~s & 0,50~s \\
+Tajo bajo & Segundo botón agachado & 25 & 2 & $\pm 25$° & 1,37~s & 0,63~s \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Warrok: $100 \times P$ de vida; el daño también se multiplica por $P$}} \\
+Zarpazo (dos variantes) & IA & 20 & 2,2 & $\pm 80$° & 2,67~s & 1,32~s \\
+Puñetazo (dos variantes) & IA & 10 & 2 & $\pm 120$° & 1,47~s & 0,52~s \\
+Salto con explosión & IA; al entrar & 30 & 2 & Alrededor & 3,70~s & 1,59~s \\
+Rugido con fuego & IA; al entrar & 25 + 25 & 3 & $\pm 110$° y $\pm 130$° & 4,70~s & 1,91 y 2,85~s \\
+\end{xltabular}
+\endgroup
+
+Las distancias están en metros y los ángulos se miden a cada lado del frente del atacante; \enquote{alrededor} significa que alcanza en cualquier dirección. La duración es la de la animación a la velocidad a la que se reproduce en el juego, y el impacto, el instante en que se aplica el daño. En los Warroks de fuerza mayor que 1, al alcance se le suma además la fuerza.
+
+\section{Mecánicas de combate}\label{sec:gdd-mecanicas}
+
+\paragraph{Atacar.} Un golpe alcanza a todos los enemigos que estén a menos distancia que su alcance y dentro de su ángulo. El tajo amplio sirve para salir de un grupo; la patada y el tajo bajo son directos y exigen apuntar. El combo hace mucho daño, pero compromete al caballero durante varios segundos: quien falla el ritmo queda expuesto. Desde un salto, el segundo botón lanza un ataque aéreo que cae con la espada contra el suelo.
+
+\paragraph{Defenderse.} Con el escudo levantado y mirando al atacante (con un margen de 30° a cada lado), el golpe no hace daño. Por la espalda sí entra, así que con varios enemigos no basta con cubrirse.
+
+\paragraph{Esquivar.} Saltar, hacia delante o hacia atrás, justo cuando llega el golpe lo evita, venga de donde venga. La ventana es de dos décimas de segundo.
+
+\paragraph{Reaccionar.} Cada golpe recibido provoca una reacción según la dirección de la que llega, y la muerte también cambia: de frente se cae de espaldas; por la espalda, de bruces. Así se entiende lo que ha pasado sin leer ningún mensaje.
+
+\paragraph{Invocar.} La carga empieza llena, se gasta entera en cada invocación y se rellena con 500 puntos de daño hecho por el propio caballero. Al principio eran 1\,000; los rebajé a la mitad el 12 de octubre de 2026 para que se pudiera invocar más a menudo. Si el caballero muere, aún se puede invocar mientras quede vivo algún aliado; sin nadie en pie, la partida ya está perdida.
+
+\paragraph{Curarse.} Cuando su bando derrota a un enemigo, el caballero lo celebra levantando la espada. Si el jugador no toca nada, recupera $15 \times P$ puntos de vida hacia la mitad de la celebración. Si se mueve o pulsa cualquier botón, la interrumpe y no se cura.
+
+\paragraph{Ganar y perder.} Se gana en cuanto no queda ningún enemigo vivo, aunque el bando del jugador también haya caído. Se pierde cuando no queda nadie vivo de su bando durante un segundo y medio, un margen que deja que un golpe ya lanzado remate al último enemigo (figura~\ref{fig:fin-partida}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, font=\small]
+\node[caja] (frame) {Cada fotograma};
+\node[decision, below=0.7cm of frame] (enem) {¿Queda algún\\enemigo vivo?};
+\node[caja, right=1.6cm of enem, align=left] (vic) {\textbf{Victoria}: explosión,\\engranaje que late,\\pergamino verde,\\puntuación y récord};
+\node[decision, below=0.9cm of enem] (bando) {¿Queda alguien vivo\\del bando del jugador?};
+\node[decision, below=0.9cm of bando] (espera) {¿Lleva así 1,5~s?};
+\node[caja, right=1.6cm of espera, align=left] (der) {\textbf{Derrota}: explosión,\\engranaje que late,\\pergamino rojo};
+
+\draw[flecha] (frame) -- (enem);
+\draw[flecha] (enem) -- node[etiqueta, above]{No} (vic);
+\draw[flecha] (enem) -- node[etiqueta, right]{Sí} (bando);
+\draw[flecha] (bando) -- node[etiqueta, right]{No} (espera);
+\draw[flecha] (espera) -- node[etiqueta, above]{Sí} (der);
+\coordinate (izq1) at ($(bando.west)+(-0.8,0)$);
+\coordinate (izq2) at ($(bando.west)+(-1.6,0)$);
+\draw[flecha] (bando.west) -- node[etiqueta, above]{Sí} (izq1) |- ([yshift=3pt]frame.west);
+\draw[flecha] (espera.west) -- node[etiqueta, above]{No} (espera.west -| izq2) |- ([yshift=-3pt]frame.west);
+\end{tikzpicture}
+\caption[Decisión del final de una partida sin conexión.]{Decisión del final de una partida sin conexión. El margen de 1,5~s deja que un golpe ya lanzado remate al último enemigo.}\label{fig:fin-partida}
+\end{figure}
+
+\section{Controles}\label{sec:gdd-controles}
+
+En el móvil, la mano izquierda mueve al caballero y la derecha actúa (tabla~\ref{tab:controles} y figura~\ref{fig:controles}). El joystick aparece donde se apoya el dedo, en cualquier hueco de la mitad izquierda de la pantalla, para no tener que buscarlo. Mientras se cubre o da un espadazo, el caballero no puede girar de golpe: así cada ataque sale hacia donde el jugador apuntaba. En ordenador se juega con teclado o con mando.
+
+\begin{table}[H]
+\centering
+\caption{Controles táctiles del caballero.}\label{tab:controles}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}L@{}}
+\toprule
+\textbf{Acción} & \textbf{Control} \\
+\midrule
+Moverse & Joystick virtual flotante (mitad izquierda de la pantalla) \\
+Ataque 1 & Primer botón de espada \\
+Ataque 2, combo y ataque aéreo & Segundo botón de espada (varias pulsaciones; durante un salto, ataque aéreo) \\
+Patada & Botón de patada \\
+Salto y esquiva al saltar & Botón de salto \\
+Esquivas laterales & Botones de esquiva \\
+Defender con escudo & Botón de escudo (mantener) \\
+Agacharse & Botón de agacharse (mantener) \\
+Girar alrededor del centro & Flechas de giro del joystick \\
+Invocar Warrok & Botón con la silueta del Warrok \\
+Pausa y menú & Engranaje del HUD (o el botón \enquote{atrás} de Android) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{controles.jpg}
+\caption{Controles táctiles numerados, tal como aparecen en la pestaña \enquote{Controles} de las instrucciones.}\label{fig:controles}
+\end{figure}
+
+\section{Comportamiento de los Warroks}\label{sec:gdd-ia}
+
+Cada Warrok actúa por su cuenta, con unas reglas sencillas que el jugador puede aprender (figura~\ref{fig:ia}):
+
+\begin{itemize}
+  \item Elige siempre al enemigo vivo más cercano.
+  \item Si está lejos, espera; si entra en su radio de visión, va a por él, corriendo si está a distancia y andando si ya está cerca.
+  \item Cuando lo tiene al alcance, elige al azar uno de sus seis ataques y lo completa antes de decidir el siguiente.
+  \item Si ya no quedan enemigos, celebra.
+\end{itemize}
+
+Las distancias crecen con su tamaño, de forma que un Warrok grande ve y pega más lejos. Hay una excepción pensada para que las partidas no se eternicen: si su caballero ha caído, el Warrok persigue al enemigo esté donde esté. El comportamiento es el mismo para aliados y enemigos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  estado/.style={draw, rounded corners=8pt, fill=black!4, minimum width=2.4cm, minimum height=0.9cm, font=\small, align=center},
+  t/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}
+]
+\node[estado] (entrada) at (-4.6,0) {Entrada\\(salto y rugido)};
+\node[estado] (reposo) at (0,0) {Reposo};
+\node[estado] (correr) at (4.6,0) {Correr hacia\\el objetivo};
+\node[estado] (atacar) at (4.6,-2.6) {Atacar\\(1 de 6)};
+\node[estado] (celebrar) at (0,-2.6) {Celebrar};
+
+\draw[flecha] (entrada) -- node[t, above]{fin de la\\animación} (reposo);
+\draw[flecha] (reposo.15) -- node[t, above]{$d < 8{,}5\,s$} (correr.165);
+\draw[flecha] (correr.195) -- node[t, below]{$d > 8{,}5\,s$} (reposo.345);
+\draw[flecha] (correr.285) -- node[t, right]{$d < 1{,}7\,s$} (atacar.75);
+\draw[flecha] (atacar.105) -- node[t, left]{$d > 1{,}7\,s$} (correr.255);
+\draw[flecha] (atacar) -- node[t, above]{sin enemigos} (celebrar);
+\draw[flecha] (reposo) -- node[t, left]{sin enemigos} (celebrar);
+\end{tikzpicture}
+\caption{Comportamiento de un Warrok según la distancia $d$ al enemigo vivo más cercano, teniendo en cuenta el tamaño $s$ de cada uno.}\label{fig:ia}
+\end{figure}
+
+\section{Modos de juego}\label{sec:gdd-modos}
+
+El juego ofrece tres modos, más la variante de los asaltos (tabla~\ref{tab:modos}). Todos comparten las mismas mecánicas y cambian la composición de la batalla y la forma de progresar.
+
+\begin{table}[H]
+\centering
+\caption{Modos de juego.}\label{tab:modos}
+\begin{tabularx}{\textwidth}{@{}P{2.5cm}LP{3.9cm}P{1.9cm}@{}}
+\toprule
+\textbf{Modo} & \textbf{Qué propone} & \textbf{Progresión} & \textbf{Conexión} \\
+\midrule
+Clásico & Un duelo entre el caballero y un Warrok, los dos de fuerza~1 & Ninguna: partida rápida & No \\
+Personalizada & El jugador diseña la batalla: aliados, enemigos, fuerza y si participa & Puntuación y marca personal y global & No \\
+Asaltos & Batallas encadenadas de dificultad creciente & Récord de asaltos personal y global & No \\
+Multijugador & Combate por equipos con otros jugadores en una arena compartida & Ninguna: modo amistoso & Sí \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Clásico.} Es la puerta de entrada: sin configurar nada, un rival de la misma fuerza. Se decide por el dominio de lo básico.
+
+\paragraph{Personalizada.} El jugador elige de 0 a 20 aliados, de 1 a 20 enemigos, su fuerza y si lucha o solo mira (figura~\ref{fig:personalizada}). La arena y la cámara se adaptan: con Warroks más grandes o más numerosos, la arena crece y la cámara se aleja. Cada bando empieza en su mitad, de cara al otro.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{personalizada.jpg}
+\caption[Menú de Personalizada.]{Menú de Personalizada: botón \enquote{Modo Asalto}, ajustes de la batalla y tarjeta de puntuación con la marca y el récord de asaltos propios y globales.}\label{fig:personalizada}
+\end{figure}
+
+\paragraph{Espectador.} Si el jugador no participa, o si su caballero muere y quedan aliados, la partida continúa como espectador. La cámara sigue a un aliado y salta al siguiente cuando cae; un botón con un ojo permite moverla libremente con los dedos. Perder al caballero deja así de ser el final y se convierte en ver si tus Warroks son capaces de terminar el trabajo.
+
+\paragraph{Multijugador.} Hasta 20 conexiones comparten una arena, repartidas en dos equipos (figura~\ref{fig:multijugador}). Aquí los rivales también son caballeros, con todo su repertorio (figura~\ref{fig:duelo}). Es un modo amistoso: se entra y se sale cuando se quiere y no hay comienzo ni final.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{multijugador.jpg}
+\caption[Partida multijugador.]{Partida multijugador: el nombre de usuario de cada jugador aparece sobre su caballero, con su barra de vida verde (equipo propio) o roja (rival).}\label{fig:multijugador}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{duelo_caballeros.jpg}
+\caption[Dos caballeros se enfrentan en la arena.]{Dos caballeros se enfrentan en la arena: el de la izquierda ataca con espada y escudo y el de la derecha lanza un ataque aéreo. Captura de la vista de escena del editor, con la iluminación y el contraste realzados; el pie izquierdo del caballero de la derecha se ha corregido en la imagen, porque cuando se tomó la captura la animación del ataque aéreo lo torcía (error ya corregido en el juego, reto~66).}\label{fig:duelo}
+\end{figure}
+
+\section{Puntuación y progresión}\label{sec:gdd-puntuacion}
+
+Solo puntúa el modo Personalizada, porque es el único en el que el jugador decide la dificultad. La puntuación premia enfrentarse a más enemigos con menos ayuda y, sobre todo, a enemigos más fuertes, cuyo peso es cúbico. Fijé esta fórmula:
+\begin{equation}
+  \text{Puntuación} = (E - 2A - 0{,}8) \cdot P^{3}
+  \label{eq:puntuacion}
+\end{equation}
+donde $E$ es el número de Warroks enemigos, $A$ el de aliados (el caballero no cuenta) y $P$ su fuerza. Puede ser negativa, por ejemplo con más aliados que enemigos. La tabla~\ref{tab:ejemplos-puntuacion} muestra algunos valores.
+
+\begin{table}[H]
+\centering
+\caption{Ejemplos de puntuación según la ecuación~\eqref{eq:puntuacion}.}\label{tab:ejemplos-puntuacion}
+\begin{tabular}{@{}cccr@{}}
+\toprule
+$E$ & $A$ & $P$ & \textbf{Puntuación} \\
+\midrule
+1 & 1 & 1 & $-1{,}80$ \\
+10 & 0 & 1 & $9{,}20$ \\
+5 & 1 & 2 & $(5 - 2 - 0{,}8) \cdot 8 = 17{,}60$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Al principio la fórmula restaba también el tiempo de partida, pero lo quité. Prefiero que el jugador sepa \textbf{antes de empezar} cuánto vale la batalla que ha montado: el menú lo muestra en vivo al mover los deslizadores, y esa es exactamente la puntuación que obtiene al ganar.
+
+La progresión tiene tres niveles, tanto para la marca como para el récord de asaltos:
+\begin{enumerate}
+  \item \textbf{Personal, en el dispositivo}: funciona sin conexión ni cuenta.
+  \item \textbf{De la cuenta}: acompaña al jugador si cambia de móvil.
+  \item \textbf{Global}: la mejor de todos los jugadores; el récord de asaltos se muestra además con el nombre de quien lo tiene. Para verla hay que iniciar sesión, lo que da un motivo para registrarse.
+\end{enumerate}
+
+\section{Flujo de pantallas}\label{sec:gdd-pantallas}
+
+La figura~\ref{fig:pantallas} muestra la navegación. Desde que se abre la aplicación hasta que se está luchando en el modo Clásico hay dos pulsaciones: \enquote{Jugar} y \enquote{Clásico}. Todas las pantallas del menú tienen un cartel para volver a la anterior.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  p/.style={caja, font=\footnotesize, minimum height=0.9cm, text width=2.5cm},
+  a/.style={p, fill=black!16},
+  t/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}]
+% Menús
+\node[p] (ini) at (0,0) {Pantalla de inicio};
+\node[p, fill=black!10] (menu) at (0,-2.3) {\textbf{Menú principal}};
+\node[p] (inst) at (-6.4,0.2) {Instrucciones};
+\node[p] (cont) at (-6.4,-1.05) {Contacto\\(con sesión)};
+\node[p] (opc) at (-6.4,-2.3) {Opciones:\\audio y cuenta};
+\node[p] (reg) at (-6.4,-4.3) {Registro y recuperación};
+\node[p] (sel) at (0,-4.6) {Selección de modo};
+\node[p] (per) at (0,-6.9) {Personalizada\\y Asaltos};
+\node[p] (mul) at (4.6,-6.9) {Multijugador};
+% Partida
+\node[a] (ar1) at (0,-9.3) {\textbf{Arena}\\sin conexión};
+\node[a] (ar2) at (4.6,-9.3) {\textbf{Arena}\\en línea};
+\node[p] (pau) at (-4.6,-9.3) {Menú de pausa};
+\node[p] (fin) at (0,-11.9) {Fin de partida};
+\draw[flecha] (ini) -- (menu);
+\draw[dobleflecha] (menu.west) -- (opc.east);
+\draw[dobleflecha] ([yshift=5pt]menu.west) -- ++(-1.6,0) |- (cont.east);
+\draw[dobleflecha] ([yshift=5pt]menu.west) -- ++(-1.6,0) |- (inst.east);
+\draw[dobleflecha] (opc) -- (reg);
+\draw[dobleflecha] (menu) -- node[t, right=2pt]{Jugar} (sel);
+\draw[dobleflecha] (sel) -- (per);
+\draw[dobleflecha] (sel.east) -| (mul.north);
+\draw[flecha] (sel.west) -- ++(-0.8,0) |- node[t, pos=0.25]{Clásico} ([yshift=5pt]ar1.west);
+\draw[flecha] (per) -- (ar1);
+\draw[flecha] (mul) -- (ar2);
+\draw[dobleflecha] ([yshift=-6pt]ar1.west) -- node[t, below=2pt]{engranaje} ([yshift=-6pt]pau.east);
+\draw[flecha] ([xshift=-14pt]ar1.south) -- node[t, left=2pt]{victoria\\o derrota} ([xshift=-14pt]fin.north);
+\draw[flecha] ([xshift=14pt]fin.north) -- node[t, right=2pt]{siguiente\\asalto} ([xshift=14pt]ar1.south);
+\draw[flecha] (fin.west) -| node[t, pos=0.25, above]{engranaje} (pau.south);
+\draw[flecha] (pau.north) |- node[t, pos=0.25]{salir} ([yshift=-7pt]menu.west);
+\draw[flecha] (ar2.east) -- ++(0.7,0) |- node[t, pos=0.25]{salir} (menu.east);
+\end{tikzpicture}
+\caption{Flujo de pantallas del juego.}\label{fig:pantallas}
+\end{figure}
+
+Durante la partida, la interfaz muestra solo lo necesario: los controles, la barra de vida de cada personaje sobre su cabeza (verde para el propio bando y roja para el rival), la carga del Warrok y, en Personalizada, el número de combatientes que quedan en cada bando (figura~\ref{fig:hud}). El resto de la información está en el menú de pausa.
+
+\section{Narrativa y estética}\label{sec:narrativa}
+
+\paragraph{El mundo.} La acción transcurre en \textbf{Valdren}, un reino de fantasía oscura. Siglos atrás, durante la \textit{Edad de las Cenizas}, los Warroks surgieron de las profundidades de la tierra, y los reinos humanos se unieron bajo el estandarte de \textbf{Ignite}, una orden de caballeros bendecidos con el fuego sagrado. Aquella guerra, la \textit{Guerra de Sombras y Acero}, da nombre al juego. Los Ignite contuvieron a los Warroks, pero no los derrotaron, y ahora el equilibrio se ha roto: las criaturas reúnen un nuevo ejército, mientras los caballeros buscan la \enquote{Llama Eterna}, capaz de purificar la corrupción. Cada combate en la arena es un enfrentamiento entre campeones de los dos bandos.
+
+\paragraph{Cómo se cuenta.} No hay campaña ni escenas de vídeo largas. La historia se intuye en la ambientación, en el aspecto de los personajes y en los materiales de la interfaz. Lo preferí así porque en partidas cortas una narración extensa estorba, y porque deja la puerta abierta a un modo historia en el futuro.
+
+\paragraph{Dirección de arte.} Los combates se libran en una sala circular gótica, con columnas y suelo de mosaico. El caballero es de líneas nobles; el Warrok, retorcido y salvaje, con fuego y explosiones en sus ataques. Fuera del combate, el emblema del escudo con las espadas cruzadas, las ilustraciones de castillos en tonos pergamino y los elementos de madera, hierro y papel mantienen al jugador en el mismo mundo.
+
+\paragraph{Sonido.} La música es épica y orquestal. En el combate, cada acción tiene su propio efecto y los más repetidos varían: la espada cambia de tono en cada golpe y los gruñidos se eligen al azar, para que veinte Warroks no suenen como uno solo repetido.

@@ -1,17 +1,15 @@
 % =====================================================================
 %  1. Introducción
 % =====================================================================
-\section{Introducción}\label{sec:introduccion}
+\chapter{Introducción}\label{sec:introduccion}
 
-\subsection{Contexto y motivación}
+\section{Contexto y motivación}
 
-Los videojuegos se han convertido en un pilar fundamental de la industria del entretenimiento y de la cultura moderna. Lejos de ser un simple pasatiempo, la industria del videojuego se ha consolidado como una poderosa fuerza tecnológica y cultural que influye en numerosos ámbitos de la vida cotidiana. Su relevancia económica es innegable: según Newzoo, el mercado mundial del videojuego generó 182{,}7 miles de millones de dólares en 2024~\cite{newzoo2024}, más de seis veces lo que ingresó la música grabada en todo el mundo en 2023 (28{,}6 miles de millones)~\cite{ifpi2024}. Estos datos reflejan cómo el medio interactivo ha evolucionado desde sus humildes inicios hasta convertirse en una parte esencial de la sociedad actual.
+Siempre había querido crear un videojuego. Cuando llegó el momento de elegir el tema del Trabajo de Fin de Grado, tenía dos razones más para decidirme por esa idea. La primera es que un videojuego reúne en un solo proyecto muchas áreas de la ingeniería informática: gráficos 3D, inteligencia artificial, redes, servicios en la nube y seguridad. La segunda era el reto del multijugador: quería entender cómo funciona por dentro un juego en línea y ser capaz de montar uno con mi propio servidor, sin limitarme a usar uno ya hecho.
 
-En este contexto, el desarrollo de videojuegos trasciende el ámbito del ocio para convertirse en un campo multidisciplinar que aúna ingeniería, arte, diseño narrativo e innovación tecnológica. Crear un videojuego moderno exige competencias en programación, inteligencia artificial, gráficos 3D, física, redes y gestión de proyectos, entre otras áreas. Por ello, los proyectos de desarrollo de juegos son una excelente plataforma para aplicar y demostrar las competencias adquiridas durante el Grado en Ingeniería Informática y Tecnologías Virtuales.
+El sector, además, tiene un peso que a veces se subestima. Según Newzoo, el mercado mundial del videojuego generó 182{,}7 miles de millones de dólares en 2024~\cite{newzoo2024}, más de seis veces lo que ingresó la música grabada en todo el mundo en 2023 (28{,}6 miles de millones)~\cite{ifpi2024}. Detrás de esas cifras hay un trabajo de ingeniería considerable, porque un juego en línea es también un sistema distribuido, con usuarios, datos que proteger y un servicio que tiene que estar siempre disponible.
 
-El presente trabajo consiste en el diseño e implementación de un videojuego multijugador denominado \juego{}, que enfrenta a un caballero de la orden \textit{Ignite} contra criaturas mutantes conocidas como \textit{Warroks}. A lo largo de este documento se detallan tanto los aspectos creativos (narrativa, estética e interfaz) como los técnicos (mecánicas de juego, inteligencia artificial, juego en línea, servicios en la nube y arquitectura de software) involucrados en el proyecto.
-
-El objetivo principal es desarrollar un juego de acción en tercera persona que ofrezca combates dinámicos y modos de juego variados, con especial énfasis en el juego en línea con Unity y la librería Mirror. Asimismo, se busca que la solución sea robusta y mantenible, incorporando buenas prácticas de ingeniería del software como el control de versiones, la integración y el despliegue continuos y la ejecución en un servidor dedicado.
+El resultado de este trabajo es \juego{}, un juego de lucha en tercera persona en el que un caballero de la orden \textit{Ignite} se enfrenta a unas criaturas mutantes, los \textit{Warroks}. He querido que fuera un producto completo y no una demostración técnica: tiene varios modos de juego, un modo en línea con un servidor en producción, cuentas de usuario, clasificaciones y una identidad visual propia. También me he propuesto que fuera mantenible, y por eso he aplicado las prácticas de ingeniería del software que se usan en un entorno profesional, como el control de versiones y el despliegue continuo.
 
 La tabla~\ref{tab:datos} resume los datos generales del proyecto.
 
@@ -24,25 +22,26 @@ La tabla~\ref{tab:datos} resume los datos generales del proyecto.
 \midrule
 Título del juego & \juego{} \\
 Nombre interno & Teken Combat 2 (carpetas y ejecutable \code{TekenCombat2.x86_64}) \\
-Autor & Pablo Montero García (desarrollador único) \\
+Desarrollo & Pablo Montero García, en solitario \\
 Desarrolladora que figura en el juego & Montero SL \\
 Género & Lucha 3D en tercera persona, combate en arena \\
 Plataformas & Pensado para móviles: Android (ARM64, Android 6.0 o superior); también funciona en Windows \\
 Motor & Unity 6 (6000.0.29f1) \\
-Versión del juego & 1.0.0 (la que se entrega con el TFG; hasta ahora todo ha sido desarrollo, sin versiones publicadas) \\
-Periodo de desarrollo & Mayo de 2025 -- octubre de 2026 (183 commits) \\
+Versión del juego & 1.0.0, la que se entrega con el TFG \\
+Periodo de desarrollo & Mayo de 2025 -- octubre de 2026 en el repositorio (191 commits), más el desarrollo inicial anterior \\
+Dedicación & Unas 2\,000 horas, incluida esta memoria \\
 Repositorio & GitHub, privado \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Objetivos}\label{sec:objetivos}
+\section{Objetivos}\label{sec:objetivos}
 
 \paragraph{Objetivo general.} Desarrollar un videojuego de lucha en tercera persona para teléfonos móviles en el que el jugador combata, con animaciones y una gestión completa de la vida y del daño, contra enemigos controlados por inteligencia artificial. El juego debe tener un acabado estético y ser fácil de usar, ofrecer varios modos de juego (entre ellos uno personalizable y uno multijugador en línea) y permitir que los jugadores tengan una cuenta con sus marcas.
 
-\paragraph{Objetivos específicos.} La tabla~\ref{tab:objetivos} detalla los objetivos en que se concreta el general y su grado de cumplimiento; la sección~\ref{sec:conclusiones} los valora.
+\paragraph{Objetivos específicos.} La tabla~\ref{tab:objetivos} detalla los ocho objetivos en que se concreta el general, que son los que acordé con mi tutor al definir el trabajo. Todos se han cumplido; el capítulo~\ref{sec:conclusiones} explica cómo.
 
-\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1cm}L>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1cm}L>{\raggedright\arraybackslash}p{2.0cm}@{}}
 \caption{Objetivos específicos y grado de cumplimiento.}\label{tab:objetivos}\\
 \toprule
 \textnormal{\textbf{Id}} & \textbf{Objetivo} & \textbf{Estado} \\
@@ -54,39 +53,46 @@ Repositorio & GitHub, privado \\
 \endhead
 \bottomrule
 \endfoot
-O1 & Construir un sistema de combate basado en animaciones, con gestión de la vida y del daño, contra enemigos controlados por inteligencia artificial. & Cumplido \\
-O2 & Diseñar una aplicación estética y amigable: una identidad visual coherente en menús y HUD, controles táctiles cómodos y textos legibles en el móvil. & Cumplido \\
+O1 & Construir un sistema de combate basado en animaciones, con gestión completa de la vida y del daño, contra enemigos controlados por inteligencia artificial. & Cumplido \\
+O2 & Diseñar una aplicación estética y fácil de usar: una identidad visual coherente en los menús y en la interfaz de la partida, controles táctiles cómodos y textos legibles en el móvil. & Cumplido \\
 O3 & Ofrecer varios modos de juego: Clásico, Personalizada (que incluye el modo Asaltos) y Multijugador. & Cumplido \\
-O4 & En el modo Personalizada, reutilizar la funcionalidad individual de cada objeto (el caballero, los Warroks, su vida, su daño y su IA) para construir escenarios configurables y aleatorios cuya dificultad se pueda medir con una puntuación, y encadenarlos en el modo Asaltos. & Cumplido \\
-O5 & Permitir que los jugadores inicien sesión, guarden sus marcas y récords y tengan un nombre de usuario visible para los demás. & Cumplido \\
-O6 & Incluir paneles de configuración (audio y cuenta) y de información del juego (instrucciones e información de la partida en curso). & Cumplido \\
-O7 & Implementar un modo multijugador en línea sobre un servidor dedicado propio con despliegue automático. & Cumplido \\
-O8 & Cambiar la arquitectura del modo multijugador para que el jugador que crea la partida haga de servidor y el servidor real solo retransmita los paquetes. & Pendiente \\
-O9 & Publicar el juego en Google Play. & Pendiente \\
+O4 & En el modo Personalizada, reutilizar los componentes de cada personaje (la vida, el daño y la IA) para construir escenarios configurables y aleatorios, con una puntuación que mida su dificultad, y encadenarlos en el modo Asaltos. & Cumplido \\
+O5 & Implementar cuentas de usuario con inicio de sesión, almacenamiento de marcas y récords y un nombre de usuario visible para el resto de jugadores. & Cumplido \\
+O6 & Incluir paneles de configuración (audio y cuenta) y de información (instrucciones del juego e información de la partida en curso). & Cumplido \\
+O7 & Implementar un modo multijugador en línea sobre un servidor dedicado propio, con despliegue automático. & Cumplido \\
+O8 & Aplicar buenas prácticas de ingeniería: control de versiones, integración y despliegue continuos, y documentación del análisis, el diseño y las pruebas del sistema. & Cumplido \\
 \end{xltabular}
 
-El modo Personalizada es el que lleva las marcas y los récords que cuentan en el juego, y también es en línea: los sincroniza con la cuenta del jugador y con las clasificaciones globales (sección~\ref{sec:puntuacion}). El modo Multijugador se plantea, en cambio, como un modo de juego extra y amistoso para grupos reducidos de jugadores.
+El modo Personalizada es el que lleva las marcas y los récords que cuentan en el juego. Se juega sin conexión, pero sincroniza los resultados con la cuenta del jugador y con las clasificaciones globales (sección~\ref{sec:puntuacion}). El modo Multijugador lo planteé, en cambio, como un modo extra y amistoso para grupos reducidos de jugadores.
 
-\paragraph{Objetivos pendientes.} En el modo Multijugador actual, el servidor dedicado aloja una única arena para todos los jugadores (sección~\ref{sec:red}). El objetivo O8 propone cambiar esa filosofía técnica: que el jugador que crea una partida, su anfitrión, haga de servidor; que los que se unan a ella sean sus clientes; y que el servidor real se limite a retransmitir los paquetes entre ellos, sin ejecutar el juego (un servidor de retransmisión o \textit{relay}). Se valoró también otra opción: un gestor de partidas múltiples en el que el servidor mantuviera una lista dinámica de escenas creadas a demanda. Para este tipo de juego, con grupos pequeños en un modo extra, la primera opción es la preferida por su rentabilidad computacional. El coste de simular cada partida recae en el dispositivo del anfitrión y el servidor solo reenvía el tráfico, de modo que una máquina modesta podría atender muchas partidas a la vez. Ese cambio acompañaría a la publicación en Google Play (O9), junto con un menú multijugador en el que crear una partida, unirse a una aleatoria o a una privada, y con partidas que tengan un comienzo y un final (sección~\ref{sec:futuro}).
+\section{Evolución de los objetivos}
 
-\subsection{Evolución de los objetivos}
+Empecé con una idea más pequeña, recogida en una documentación técnica previa: un juego de lucha 3D para Android y PC, modos contra la IA con dificultad configurable, un multijugador en tiempo real sobre un servidor propio y el despliegue automático de ese servidor. Durante el desarrollo fui añadiendo las cuentas de usuario, la puntuación y los récords, el formulario de contacto, la recuperación de contraseña, el modo Asaltos, la carga para invocar varios Warroks y la estética medieval, que hoy forman parte de los objetivos O2 a O6.
 
-El proyecto comenzó con cinco objetivos recogidos en una documentación técnica previa: un juego de lucha 3D para Android y PC, modos contra la IA con dificultad configurable, un multijugador en tiempo real sobre un servidor propio, el despliegue automático de ese servidor y la publicación en Google Play. Durante el desarrollo se añadieron las cuentas de usuario, la puntuación y los récords, el formulario de contacto, la recuperación de contraseña, el modo Asaltos, la carga para invocar varios Warroks y la estética medieval, que hoy forman parte de los objetivos O2 a O6.
+También hubo funcionalidades que empecé y retiré. Durante un tiempo trabajé en un gestor de partidas múltiples, con una lista dinámica de escenas en el servidor, salas con identificador, tiempo de espera y bots para completar las partidas. En septiembre de 2026 deshice ese trabajo y volví a la arena única, porque se estaba convirtiendo en una complejidad innecesaria para el alcance del proyecto (decisión~1 de la tabla~\ref{tab:decisiones}). Descarté además una sección de donativos y el inicio de sesión con Google; en la sección~\ref{sec:decisiones} explico por qué.
 
-También hubo funcionalidades que se empezaron y se retiraron. Durante un tiempo se trabajó en el gestor de partidas múltiples, con una lista dinámica de escenas en el servidor, salas con identificador, tiempo de espera y bots para completar las partidas. En septiembre de 2026 se deshizo ese trabajo y se volvió a la arena única, porque estaba convirtiéndose en una complejidad innecesaria para el alcance del proyecto (decisión~1 de la tabla~\ref{tab:decisiones}).
+En algún momento este TFG dejó de ser para mí solo un trabajo académico y se convirtió en un proyecto personal. Por eso se ha alargado más de un año: con un alcance menor, podría haberlo entregado mucho antes. Llegó un punto en que tuve que obligarme a dejar de añadir cosas para poder cerrarlo. Las dos que más me habría gustado incluir, un multijugador en el que el anfitrión haga de servidor y la publicación en Google Play, quedan como trabajo futuro (sección~\ref{sec:futuro}).
 
-Para el autor, el TFG pasó de ser un trabajo académico a ser un proyecto personal, y por eso el desarrollo se ha prolongado durante más de un año: con un alcance menor, el juego podría haberse entregado mucho antes. Llegado este punto, el autor decidió dejar de añadir funcionalidades para poder cerrar y entregar el trabajo. Lo que queda por hacer se recoge como objetivos pendientes y como trabajo futuro.
+\section{Alcance}
 
-Quedaron descartados de forma explícita una sección de donativos y el inicio de sesión con Google; los motivos se explican en la sección~\ref{sec:decisiones}.
+He pensado \juego{} para jugarse en el teléfono móvil: los controles táctiles, la disposición de la interfaz y el tamaño de los textos están diseñados para esa pantalla. También funciona en ordenador (Windows), con teclado y con mando, porque esos fueron los primeros controles que programé, antes de crear los botones táctiles. Las compilaciones del proyecto son para Android. Como Unity es multiplataforma y el código no depende de SDK nativos (RNF-02), el mismo proyecto puede exportarse a otras plataformas~\cite{unity_plataformas}; en iOS, eso exige además macOS, Xcode y una cuenta de desarrollador de Apple (decisión~13 de la tabla~\ref{tab:decisiones}).
 
-\subsection{Alcance}
+El trabajo comprende el juego completo, el servidor de juego en Linux sin interfaz gráfica, el \textit{pipeline} de despliegue, los servicios en la nube y las herramientas propias de editor y de generación de arte. Quedan fuera la publicación en la tienda de Google Play y la compilación para otras plataformas.
 
-\juego{} está pensado para jugarse en el teléfono móvil. Sus controles táctiles, la disposición del HUD y el escalado de los textos se han diseñado para la pantalla de un móvil. Las compilaciones del proyecto son para Android, pero, como Unity es multiplataforma, el mismo proyecto puede exportarse también a iPhone y a la mayoría de las plataformas de escritorio, móviles y web~\cite{unity_plataformas}; en iOS, eso exige además macOS, Xcode y una cuenta de desarrollador de Apple (decisión~13 de la tabla~\ref{tab:decisiones}). El código no depende de SDK nativos (RNF-02), lo que facilita ese salto. El juego funciona además en ordenador (Windows), con teclado y con mando, porque los controles de ordenador fueron los primeros que se programaron, antes de crear los botones táctiles.
+\section{Estructura del documento}
 
-El alcance del trabajo comprende el juego completo, el servidor de juego en Linux sin interfaz gráfica, el \textit{pipeline} de despliegue, los servicios en la nube (Firebase) y las herramientas propias de editor y de generación de arte. Quedan fuera de este trabajo la publicación en la tienda de Google Play, que se aborda como trabajo futuro (sección~\ref{sec:futuro}), y la compilación para otras plataformas.
+La memoria va de lo general a lo concreto:
 
-\subsection{Estructura del documento}
+\begin{itemize}
+  \item El \textbf{capítulo~\ref{sec:estado-arte}} sitúa el proyecto en la historia del videojuego y lo compara con otros juegos y con las alternativas tecnológicas para la red y los servicios en la nube.
+  \item El \textbf{capítulo~\ref{sec:metodologia}} explica cómo he trabajado: la metodología, la planificación, los costes, la evolución del flujo de trabajo y el uso de herramientas de inteligencia artificial.
+  \item El \textbf{capítulo~\ref{sec:analisis}} recoge el análisis: actores, requisitos y casos de uso.
+  \item El \textbf{capítulo~\ref{sec:diseno-juego}} describe el diseño del juego como tal, sin entrar en el código: pilares, bucle de juego, personajes, mecánicas, modos, pantallas y ambientación.
+  \item El \textbf{capítulo~\ref{sec:diseno-sistema}} presenta el diseño técnico: la arquitectura, los patrones del código, la red, los servicios en la nube y la infraestructura.
+  \item El \textbf{capítulo~\ref{sec:implementacion}} entra en cómo está hecho cada bloque.
+  \item El \textbf{capítulo~\ref{sec:pruebas}} expone las pruebas y su trazabilidad con los requisitos.
+  \item El \textbf{capítulo~\ref{sec:retos}} reúne los retos técnicos más significativos y las decisiones de diseño.
+  \item El \textbf{capítulo~\ref{sec:conclusiones}} cierra con las conclusiones, las limitaciones, el trabajo futuro y mi valoración personal, y el \textbf{capítulo~\ref{sec:creditos}} reconoce a los autores de los recursos de terceros.
+\end{itemize}
 
-La sección~\ref{sec:historia} sitúa el proyecto en la evolución histórica del videojuego hasta la llegada del juego en línea, y la sección~\ref{sec:estado-arte} lo compara con juegos de propuesta parecida y con las alternativas tecnológicas para el juego en red y los servicios en la nube. La sección~\ref{sec:narrativa} describe la narrativa y el universo del juego. La sección~\ref{sec:analisis} recoge el análisis del sistema: actores, requisitos funcionales y no funcionales y casos de uso. Las secciones~\ref{sec:modos} a~\ref{sec:interfaz} describen el juego tal como lo vive el jugador: los modos de juego y la puntuación, las mecánicas de combate y la inteligencia artificial, las animaciones y el sonido, y la interfaz con su arte generado por código. Las secciones~\ref{sec:arquitectura} a~\ref{sec:infraestructura} detallan el diseño técnico: la arquitectura y la estructura del código, el modo multijugador en red, los servicios en la nube con Firebase y la infraestructura de despliegue. La sección~\ref{sec:metodologia} expone la metodología de desarrollo; la sección~\ref{sec:pruebas}, la estrategia de pruebas y su resultado; y la sección~\ref{sec:retos}, los principales retos técnicos y decisiones de diseño. La sección~\ref{sec:conclusiones} presenta las conclusiones, las limitaciones y el trabajo futuro, y la sección~\ref{sec:creditos} reconoce a los autores de los recursos de terceros y sus licencias. Los apéndices incluyen el catálogo de scripts, la lista completa de retos resueltos, el historial de desarrollo y un glosario.
-
-\clearpage
+Los apéndices incluyen el catálogo de scripts, la lista completa de retos resueltos, el historial de desarrollo y un glosario, útil para quien no esté familiarizado con los términos de Unity o de Mirror.

@@ -3,11 +3,10 @@
 %  Pablo Montero García - Universidad Loyola Andalucía
 %
 %  Compilar con pdfLaTeX + Biber (Overleaf lo hace solo con latexmk).
-%  Cada sección está en secciones/ y cada apéndice en apendices/.
-%  Las figuras están en img/. Las notas "% PENDIENTE" son tareas para
-%  el autor y no salen en el PDF (ver PENDIENTES.md).
+%  Cada capítulo está en secciones/ y cada apéndice en apendices/.
+%  Las figuras están en img/. Lo que falta está en PENDIENTES.md.
 % =====================================================================
-\documentclass[12pt,a4paper]{article}
+\documentclass[12pt,a4paper]{report}
 
 % --- Idioma y codificación -------------------------------------------
 \usepackage[utf8]{inputenc}
@@ -25,7 +24,19 @@
 \setlength{\parskip}{0.6em}
 \setlength{\parindent}{0pt}
 \emergencystretch=3em
+% Títulos de capítulo sin partir palabras
+\titleformat{\chapter}[block]{\normalfont\huge\bfseries\raggedright\hyphenpenalty=10000}{\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
 \titleformat{\section}[block]{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}[block]{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+% Índices: hueco suficiente para los números largos (10.1, 7.4.10...)
+\usepackage[titles]{tocloft}
+\setlength{\cftchapnumwidth}{1.8em}
+\setlength{\cftsecindent}{1.8em}\setlength{\cftsecnumwidth}{2.8em}
+\setlength{\cftsubsecindent}{4.6em}\setlength{\cftsubsecnumwidth}{3.6em}
+\setlength{\cftfignumwidth}{3em}\setlength{\cfttabnumwidth}{3em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
 
 % --- Matemáticas, figuras y tablas -----------------------------------
 \usepackage{amsmath}
@@ -62,6 +73,7 @@
   showstringspaces=false,
   literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ó}{{\'O}}1
 }
+\renewcommand{\lstlistingname}{Listado}
 \lstdefinelanguage{CSharp}{
   morekeywords={public,private,protected,static,readonly,const,class,void,float,int,bool,string,return,if,else,var,new,null,out,using,namespace,IEnumerator,yield,foreach,in,true,false,override,virtual,event,get,set},
   sensitive=true,
@@ -83,7 +95,7 @@
 \usepackage{url}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black,
-  pdftitle={ShadowSteel Clash - Trabajo de Fin de Grado}, pdfauthor={Pablo Montero García}}
+  pdftitle={ShadowSteel Clash: videojuego de lucha en tercera persona para móviles con modo multijugador en línea}, pdfauthor={Pablo Montero García}}
 % Descripciones emergentes (al pasar el ratón) en los visores de PDF que las admiten
 \usepackage{pdfcomment}
 
@@ -98,9 +110,9 @@
 \def\UrlBreaks{\do a\do b\do c\do d\do e\do f\do g\do h\do i\do j\do k\do l\do m\do n\do o\do p\do q\do r\do s\do t\do u\do v\do w\do x\do y\do z\do 0\do 1\do 2\do 3\do 4\do 5\do 6\do 7\do 8\do 9}
 \mathchardef\UrlBigBreakPenalty=100
 \mathchardef\UrlBreakPenalty=8000
-% Columnas de tabla con texto alineado a la izquierda
 % Nombre de un Animation Event con su descripción emergente: \evento{Nombre}{descripción}
 \newcommand{\evento}[2]{\pdftooltip{\texttt{#1}}{#2}}
+% Columnas de tabla con texto alineado a la izquierda
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 
@@ -116,32 +128,43 @@
 
 \begin{document}
 
+% --- Portada: datos que pueden cambiar --------------------------------
+\newcommand{\tfgtitulo}{ShadowSteel Clash}
+\newcommand{\tfgsubtitulo}{Videojuego de lucha en tercera persona para móviles\\con modo multijugador en línea}
+\newcommand{\tfgautor}{Pablo Montero García}
+\newcommand{\tfgtutor}{Jordi García Quintanilla}
+\newcommand{\tfgfecha}{Enero de 2027}
+
 \begin{titlepage}
     \thispagestyle{empty}
-    \newgeometry{left=2.5cm,right=2.5cm,top=1cm,bottom=1cm}
+    \newgeometry{left=2.5cm,right=2.5cm,top=2cm,bottom=2cm}
     \centering
 
-    \vspace*{1cm}
+    \includegraphics[width=0.5\textwidth]{logo_loyola.png}\\[0.9cm]
 
-    {\Huge\textbf{ShadowSteel Clash}}\\[0.8cm]
-    {\Large Trabajo de Fin de Grado}\\[1.2cm]
+    {\large Escuela Técnica Superior de Ingeniería}\\[0.2cm]
+    {\large Grado en Ingeniería Informática y Tecnologías Virtuales}\\[0.9cm]
 
-    \rule{\linewidth}{0.5pt}\\[1.2cm]
+    {\Large\textsc{Trabajo de Fin de Grado}}\\[0.7cm]
 
-    \includegraphics[width=0.5\textwidth]{logo.png}\\[1.2cm]
+    \rule{\linewidth}{0.5pt}\\[0.6cm]
+    {\Huge\textbf{\tfgtitulo}}\\[0.5cm]
+    {\Large \tfgsubtitulo}\\[0.4cm]
+    \rule{\linewidth}{0.5pt}\\[0.9cm]
 
-    \rule{\linewidth}{0.5pt}\\[1.5cm]
-
-    {\Large\textbf{Pablo Montero García}}\\[0.3cm]
-    {\large Grado en Ingeniería Informática y Tecnologías Virtuales}\\[1cm]
-
-    {\large Universidad Loyola Andalucía}\\[0.3cm]
-    {\large Escuela Técnica Superior de Ingeniería Informática}\\[2cm]
-
-    % PENDIENTE (autor): tutor/a del TFG y convocatoria, si la plantilla los pide.
-    {\large \today}
+    \includegraphics[width=0.38\textwidth]{logo.png}
 
     \vfill
+
+    {\large
+    \begin{tabular}{@{}rl@{}}
+      \textbf{Autor:} & \tfgautor \\[0.2cm]
+      \textbf{Tutor:} & \tfgtutor \\
+    \end{tabular}}
+
+    \vspace{1.2cm}
+
+    {\large \tfgfecha}
     \restoregeometry
 \end{titlepage}
 
@@ -160,23 +183,27 @@
 \fancyfoot[C]{\thepage}
 
 \input{secciones/01-introduccion}
-\input{secciones/02-historia}
-\input{secciones/02b-estado-arte}
-\input{secciones/03-narrativa}
+\input{secciones/02-estado-arte}
+\input{secciones/03-metodologia}
 \input{secciones/04-analisis}
-\input{secciones/05-modos}
-\input{secciones/06-mecanicas}
-\input{secciones/07-animacion-sonido}
-\input{secciones/08-interfaz}
-\input{secciones/09-arquitectura}
-\input{secciones/10-red}
-\input{secciones/11-firebase}
-\input{secciones/12-infraestructura}
-\input{secciones/13-metodologia}
-\input{secciones/14-pruebas}
-\input{secciones/15-retos}
-\input{secciones/16-conclusiones}
-\input{secciones/17-creditos}
+\input{secciones/05-diseno-juego}
+\input{secciones/06-diseno-sistema}
+
+% El capítulo de implementación reparte sus secciones en varios ficheros
+\input{secciones/07-implementacion}
+\input{secciones/07a-combate}
+\input{secciones/07b-modos}
+\input{secciones/07c-animacion-sonido}
+\input{secciones/07d-interfaz}
+\input{secciones/07e-codigo}
+\input{secciones/07f-red}
+\input{secciones/07g-firebase}
+\input{secciones/07h-infraestructura}
+
+\input{secciones/08-pruebas}
+\input{secciones/09-retos}
+\input{secciones/10-conclusiones}
+\input{secciones/11-creditos}
 
 \clearpage
 \printbibliography[heading=bibintoc,title={Referencias}]

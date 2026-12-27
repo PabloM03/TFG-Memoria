@@ -1,11 +1,11 @@
 % =====================================================================
 %  4. Análisis del sistema
 % =====================================================================
-\section{Análisis del sistema}\label{sec:analisis}
+\chapter{Análisis del sistema}\label{sec:analisis}
 
-Esta sección recoge el análisis de \juego{} como sistema software: quién interactúa con él, qué debe hacer (requisitos funcionales), con qué propiedades de calidad debe hacerlo (requisitos no funcionales) y cómo se concretan las interacciones principales en casos de uso. Los requisitos se han obtenido de los objetivos de la sección~\ref{sec:objetivos} y de las decisiones de producto tomadas por el autor durante el desarrollo; todos están implementados en la versión actual, salvo que se indique lo contrario.
+Este capítulo recoge el análisis de \juego{} como sistema software: quién interactúa con él, qué debe hacer (requisitos funcionales), con qué propiedades de calidad debe hacerlo (requisitos no funcionales) y cómo se concretan las interacciones principales en casos de uso. He obtenido los requisitos de los objetivos de la sección~\ref{sec:objetivos} y de las decisiones de producto que fui tomando durante el desarrollo. Todos están implementados en la versión que se entrega.
 
-\subsection{Actores}
+\section{Actores}
 
 \begin{table}[H]
 \centering
@@ -18,111 +18,118 @@ Jugador & Persona que usa el juego en Android o PC sin haber iniciado sesión. P
 Jugador registrado & Especialización del jugador con una cuenta iniciada. Además, sincroniza su marca y su récord con la cuenta, ve las marcas globales, aparece con su nombre de usuario y puede escribir al formulario de contacto. \\
 Servidor de juego & Instancia del juego sin interfaz gráfica que aloja la arena en línea: acepta conexiones, crea los objetos de red, asigna equipos y retransmite el estado. \\
 Firebase & Sistema externo (Google) que autentica a los usuarios, almacena marcas y récords y ejecuta las funciones de contacto y recuperación de contraseña. \\
-Desarrollador & Autor del proyecto. Genera las versiones del servidor y de los clientes; el despliegue del servidor lo ejecuta GitHub Actions. \\
+Desarrollador & Persona que mantiene el proyecto, en este caso yo. Genera las versiones del servidor y de los clientes; el despliegue del servidor lo ejecuta GitHub Actions. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Requisitos funcionales}
+\section{Requisitos funcionales}
 
-Los requisitos funcionales se agrupan por área. Cada uno lleva un identificador que se usa en la trazabilidad con las pruebas (sección~\ref{sec:pruebas}).
+La tabla~\ref{tab:rf} agrupa los 35 requisitos funcionales por área. De cada uno indico:
+\begin{itemize}
+  \item un \textbf{identificador}, que uso en los casos de prueba y en la matriz de trazabilidad (sección~\ref{sec:trazabilidad});
+  \item su \textbf{prioridad}: \textit{alta} si sin él el juego no cumple su objetivo, \textit{media} si completa la experiencia y \textit{baja} si es una mejora prescindible;
+  \item el \textbf{objetivo} de la tabla~\ref{tab:objetivos} del que procede.
+\end{itemize}
 
-\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.3cm}L@{}}
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.5cm}Lp{1.95cm}P{1.75cm}@{}}
 \caption{Requisitos funcionales.}\label{tab:rf}\\
 \toprule
-\textnormal{\textbf{Id}} & \textbf{Requisito} \\
+\textnormal{\textbf{Id}} & \textbf{Requisito} & \textbf{Prioridad} & \textbf{Objetivo} \\
 \midrule
 \endfirsthead
 \toprule
-\textnormal{\textbf{Id}} & \textbf{Requisito} \\
+\textnormal{\textbf{Id}} & \textbf{Requisito} & \textbf{Prioridad} & \textbf{Objetivo} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\multicolumn{2}{@{}l}{\textit{Combate}} \\
-RF-01 & El jugador debe poder mover al caballero con el joystick táctil. En ordenador también con el teclado o con un mando, combinables a la vez. \\
-RF-02 & El caballero debe poder realizar dos ataques con espada, una patada, un salto, dos esquivas, agacharse y defenderse con el escudo. \\
-RF-03 & Pulsando varias veces el segundo botón de espada, el caballero debe encadenar un combo de hasta tres ataques; pulsándolo durante un salto, debe hacer un ataque aéreo que golpea el suelo con la espada. \\
-RF-04 & Un personaje debe recibir el daño de un ataque solo si está dentro del área polar del atacante (a menos distancia que el alcance y dentro del ángulo del ataque, medido desde el frente del atacante), en el fotograma de impacto de la animación. Se le resta el daño del ataque multiplicado por la fuerza del atacante. \\
-RF-05 & Si el caballero tiene el escudo activo y está orientado hacia el atacante (±30°), el golpe no debe causarle daño. \\
-RF-06 & Si el caballero salta, hacia delante o hacia atrás, en el momento de recibir un ataque, debe esquivarlo sin sufrir daño. \\
-RF-07 & Cada golpe recibido debe provocar una reacción según la dirección de la que llega (delante, izquierda, detrás o derecha), y la muerte debe reproducirse con la animación que corresponda a esa orientación. \\
-RF-08 & El caballero debe poder girar alrededor del centro de la arena, salvo mientras se defiende o ejecuta un ataque con espada. \\
-RF-09 & El jugador debe poder invocar un Warrok aliado cada vez que se llena una carga que se rellena con el daño que hace su caballero. Con el caballero muerto, solo mientras observa a un aliado vivo. \\
-RF-10 & Los Warroks deben perseguir y atacar de forma autónoma al enemigo vivo más cercano y celebrar cuando no queden enemigos. \\
-RF-11 & Un personaje sin vida debe morir con su animación y quedar apoyado en el suelo; si recupera vida, debe reincorporarse. \\
-RF-12 & Cuando su bando derrota a un enemigo, el caballero debe celebrarlo y, si se queda quieto durante la celebración, recuperar vida. Moverse o pulsar cualquier control la interrumpe. \\
-RF-13 & Cada interacción del combate debe tener su sonido (golpes de espada con tono variable, patadas, bloqueos, gruñidos al recibir daño, muertes, rugidos, fuego y explosiones). \\
+\multicolumn{4}{@{}l}{\textit{Combate}} \\
+RF-01 & El jugador debe poder mover al caballero con el joystick táctil. En ordenador también con el teclado o con un mando, combinables a la vez. & Alta & O1, O2 \\
+RF-02 & El caballero debe poder realizar dos ataques con espada, una patada, un salto, dos esquivas, agacharse y defenderse con el escudo. & Alta & O1 \\
+RF-03 & Pulsando varias veces el segundo botón de espada, el caballero debe encadenar un combo de hasta tres ataques; pulsándolo durante un salto, debe hacer un ataque aéreo que golpea el suelo con la espada. & Media & O1 \\
+RF-04 & Un personaje debe recibir el daño de un ataque solo si está dentro del área polar del atacante (a menos distancia que el alcance y dentro del ángulo del ataque, medido desde el frente del atacante), en el fotograma de impacto de la animación. Se le resta el daño del ataque multiplicado por la fuerza del atacante. & Alta & O1 \\
+RF-05 & Si el caballero tiene el escudo activo y está orientado hacia el atacante (±30°), el golpe no debe causarle daño. & Alta & O1 \\
+RF-06 & Si el caballero salta, hacia delante o hacia atrás, en el momento de recibir un ataque, debe esquivarlo sin sufrir daño. & Media & O1 \\
+RF-07 & Cada golpe recibido debe provocar una reacción según la dirección de la que llega (delante, izquierda, detrás o derecha), y la muerte debe reproducirse con la animación que corresponda a esa orientación. & Media & O1 \\
+RF-08 & El caballero debe poder girar alrededor del centro de la arena, salvo mientras se defiende o ejecuta un ataque con espada. & Media & O1 \\
+RF-09 & El jugador debe poder invocar un Warrok aliado cada vez que se llena una carga que se rellena con el daño que hace su caballero. Con el caballero muerto, solo mientras observa a un aliado vivo. & Alta & O1 \\
+RF-10 & Los Warroks deben perseguir y atacar de forma autónoma al enemigo vivo más cercano y celebrar cuando no queden enemigos. & Alta & O1 \\
+RF-11 & Un personaje sin vida debe morir con su animación y quedar apoyado en el suelo; si recupera vida, debe reincorporarse. & Alta & O1 \\
+RF-12 & Cuando su bando derrota a un enemigo, el caballero debe celebrarlo y, si se queda quieto durante la celebración, recuperar vida. Moverse o pulsar cualquier control la interrumpe. & Media & O1 \\
+RF-13 & Cada interacción del combate debe tener su sonido (golpes de espada con tono variable, patadas, bloqueos, gruñidos al recibir daño, muertes, rugidos, fuego y explosiones). & Media & O1 \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Modos de juego}} \\
-RF-14 & El juego debe ofrecer un modo Clásico: duelo del caballero contra un Warrok. \\
-RF-15 & El modo Personalizada debe permitir elegir el número de aliados (0--20) y de enemigos (1--20), su nivel de fuerza (0,3--4) y si participa el caballero del jugador. \\
-RF-16 & Si el caballero no participa o muere, la cámara debe seguir a los aliados vivos (modo espectador) e indicar a quién se está viendo, y el jugador debe poder pasar a mover la cámara libremente por la arena. \\
-RF-17 & El modo Asaltos debe generar batallas encadenadas de dificultad creciente y permitir pasar al siguiente asalto, reiniciar desde el primero y guardar la partida para continuarla. \\
-RF-18 & El modo Multijugador debe conectar al jugador con el servidor dedicado, asignarle un equipo y mostrar el nombre de usuario de cada jugador sobre su caballero. \\
-RF-19 & Si un jugador pierde la conexión en el modo Multijugador, debe salir de la partida. Al volver a entrar, lo hace como un jugador nuevo, con la vida y la carga del Warrok al máximo. \\
-RF-20 & Las partidas sin conexión deben terminar con victoria cuando no quede ningún enemigo vivo y con derrota cuando no quede nadie vivo del bando del jugador, mostrándolo en pantalla. \\
+\multicolumn{4}{@{}l}{\textit{Modos de juego}} \\
+RF-14 & El juego debe ofrecer un modo Clásico, un duelo del caballero contra un Warrok, los dos de fuerza~1. & Alta & O3 \\
+RF-15 & El modo Personalizada debe permitir elegir el número de aliados (0--20) y de enemigos (1--20), su nivel de fuerza (0,3--4) y si participa el caballero del jugador. & Alta & O3, O4 \\
+RF-16 & Si el caballero no participa o muere, la cámara debe seguir a los aliados vivos (modo espectador) e indicar a quién se está viendo, y el jugador debe poder pasar a mover la cámara libremente por la arena. & Media & O4 \\
+RF-17 & El modo Asaltos debe generar batallas encadenadas de dificultad creciente y permitir pasar al siguiente asalto, reiniciar desde el primero y guardar la partida para continuarla. & Alta & O4 \\
+RF-18 & El modo Multijugador debe conectar al jugador con el servidor dedicado, asignarle un equipo y mostrar el nombre de usuario de cada jugador sobre su caballero. & Alta & O7 \\
+RF-19 & Si un jugador pierde la conexión en el modo Multijugador, debe salir de la partida. Al volver a entrar, lo hace como un jugador nuevo, con la vida y la carga del Warrok al máximo. & Media & O7 \\
+RF-20 & Las partidas sin conexión deben terminar con victoria cuando no quede ningún enemigo vivo y con derrota cuando no quede nadie vivo del bando del jugador, mostrándolo en pantalla. & Alta & O3 \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Puntuación y récords}} \\
-RF-21 & El modo Personalizada debe calcular una puntuación a partir de la configuración de la batalla y mostrarla antes de jugar. \\
-RF-22 & Si un jugador consigue una puntuación superior a su mejor marca, esa será su nueva marca, en el dispositivo y en su cuenta; si además supera la de todos los demás jugadores, será la nueva marca global. \\
-RF-23 & Del mismo modo, si un jugador supera su récord de asaltos, ese será su nuevo récord; si supera el de todos los demás, será el nuevo récord global, que se muestra con el nombre de quien lo tiene. \\
+\multicolumn{4}{@{}l}{\textit{Puntuación y récords}} \\
+RF-21 & El modo Personalizada debe calcular una puntuación a partir de la configuración de la batalla y mostrarla antes de jugar. & Alta & O4 \\
+RF-22 & Si un jugador consigue una puntuación superior a su mejor marca, esa será su nueva marca, en el dispositivo y en su cuenta; si además supera la de todos los demás jugadores, será la nueva marca global. & Alta & O5 \\
+RF-23 & Del mismo modo, si un jugador supera su récord de asaltos, ese será su nuevo récord; si supera el de todos los demás, será el nuevo récord global, que se muestra con el nombre de quien lo tiene. & Media & O5 \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Cuentas de usuario}} \\
-RF-24 & El jugador debe poder registrarse con correo, contraseña y nombre de usuario. \\
-RF-25 & El jugador debe poder iniciar sesión, y la sesión debe mantenerse entre ejecuciones sin volver a pedir la contraseña. \\
-RF-26 & Al cerrar sesión deben borrarse del dispositivo la marca, el récord y la partida de asaltos guardada. \\
-RF-27 & El jugador debe poder recuperar su contraseña mediante un código enviado a su correo. \\
-RF-28 & Un jugador registrado debe poder enviar un mensaje a los desarrolladores desde el juego. \\
+\multicolumn{4}{@{}l}{\textit{Cuentas de usuario}} \\
+RF-24 & El jugador debe poder registrarse con correo, contraseña y nombre de usuario. & Alta & O5 \\
+RF-25 & El jugador debe poder iniciar sesión, y la sesión debe mantenerse entre ejecuciones sin volver a pedir la contraseña. & Alta & O5 \\
+RF-26 & Al cerrar sesión deben borrarse del dispositivo la marca, el récord y la partida de asaltos guardada. & Media & O5 \\
+RF-27 & El jugador debe poder recuperar su contraseña mediante un código enviado a su correo. & Media & O5 \\
+RF-28 & Un jugador registrado debe poder enviar un mensaje a los desarrolladores desde el juego. & Baja & O5 \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Interfaz}} \\
-RF-29 & El menú de pausa debe congelar la partida sin conexión y, en línea, permitir salir desconectando del servidor sin detener la partida de los demás. \\
-RF-30 & Al abrir el menú de pausa debe mostrarse la información de la partida en curso. \\
-RF-31 & El jugador debe poder ajustar por separado el volumen de la música y de los efectos. \\
-RF-32 & El juego debe incluir instrucciones de los modos, los controles y los combos. \\
-RF-33 & Durante la partida deben mostrarse barras de vida coloreadas por bando, la carga del Warrok y, en Personalizada, el número de aliados y enemigos vivos. \\
+\multicolumn{4}{@{}l}{\textit{Interfaz}} \\
+RF-29 & El menú de pausa debe congelar la partida sin conexión y, en línea, permitir salir desconectando del servidor sin detener la partida de los demás. & Alta & O6 \\
+RF-30 & Al abrir el menú de pausa debe mostrarse la información de la partida en curso. & Baja & O6 \\
+RF-31 & El jugador debe poder ajustar por separado el volumen de la música y de los efectos. & Media & O6 \\
+RF-32 & El juego debe incluir instrucciones de los modos, los controles y los combos. & Media & O6 \\
+RF-33 & Durante la partida deben mostrarse barras de vida coloreadas por bando, la carga del Warrok y, en Personalizada, el número de aliados y enemigos vivos. & Alta & O2 \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{Servidor y despliegue}} \\
-RF-34 & Un ejecutable sin interfaz gráfica debe arrancar siempre como servidor, sin configuración manual. \\
-RF-35 & Subir una nueva versión del servidor al repositorio debe desplegarla automáticamente en la máquina de producción. \\
+\multicolumn{4}{@{}l}{\textit{Servidor y despliegue}} \\
+RF-34 & Un ejecutable sin interfaz gráfica debe arrancar siempre como servidor, sin configuración manual. & Alta & O7 \\
+RF-35 & Subir una nueva versión del servidor al repositorio debe desplegarla automáticamente en la máquina de producción. & Alta & O7, O8 \\
 \end{xltabular}
 
-\subsection{Requisitos no funcionales}
+\section{Requisitos no funcionales}
 
-\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.8cm}P{2.6cm}L@{}}
+Los requisitos no funcionales de la tabla~\ref{tab:rnf} fijan las propiedades de calidad del sistema. He procurado que cada uno se pueda comprobar, con un valor concreto siempre que ha sido posible; la sección~\ref{sec:pruebas-rnf} explica cómo se ha verificado cada uno.
+
+\begin{xltabular}{\textwidth}{@{}>{\bfseries}p{1.75cm}P{2.85cm}Lp{1.95cm}@{}}
 \caption{Requisitos no funcionales.}\label{tab:rnf}\\
 \toprule
-\textnormal{\textbf{Id}} & \textbf{Categoría} & \textbf{Requisito} \\
+\textnormal{\textbf{Id}} & \textbf{Categoría} & \textbf{Requisito} & \textbf{Prioridad} \\
 \midrule
 \endfirsthead
 \toprule
-\textnormal{\textbf{Id}} & \textbf{Categoría} & \textbf{Requisito} \\
+\textnormal{\textbf{Id}} & \textbf{Categoría} & \textbf{Requisito} & \textbf{Prioridad} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-RNF-01 & Portabilidad & El juego está pensado para móviles: debe funcionar en Android (ARM64, API~23 o superior, horizontal) y poder exportarse a iOS sin cambios de código; también debe funcionar en Windows. \\
-RNF-02 & Portabilidad & Los servicios en la nube deben usarse sin SDK nativos, para no ligar el código a una plataforma. \\
-RNF-03 & Rendimiento & El servidor debe funcionar en una máquina virtual de 1~GB de memoria; en reposo no debe ocupar más de un pequeño porcentaje de CPU (medido: 1,5~\%). \\
-RNF-04 & Capacidad & El servidor debe admitir hasta 20 conexiones simultáneas en una arena compartida. \\
-RNF-05 & Disponibilidad & El servidor debe reiniciarse solo si el proceso termina y tras reiniciar la máquina. \\
-RNF-06 & Coherencia & La vida de cada personaje debe ser la misma en todas las pantallas, también para quien entra con la partida empezada. \\
-RNF-07 & Usabilidad & Los controles táctiles deben poder usarse sin mirar (joystick flotante) y admitir pulsaciones mantenidas. \\
-RNF-08 & Usabilidad & Los textos del HUD deben ser legibles en móvil, escalando según la densidad de la pantalla. \\
-RNF-09 & Usabilidad & Toda la interfaz y los mensajes de error deben estar en castellano. \\
-RNF-10 & Seguridad & Las contraseñas no deben guardarse ni en la app ni en la base de datos. \\
-RNF-11 & Seguridad & Cada jugador solo puede escribir sus propios datos; leer las marcas exige sesión. \\
-RNF-12 & Seguridad & La identidad de quien llama a una función en la nube debe verificarse en el servidor. \\
-RNF-13 & Seguridad & La recuperación de contraseña debe caducar (15~min), limitar los intentos (5), ser de un solo uso y no revelar qué correos están registrados. \\
-RNF-14 & Seguridad & Las credenciales (correo, SSH) deben guardarse como secretos, nunca en el código. \\
-RNF-15 & Mantenibilidad & La interfaz debe poder regenerarse de forma reproducible desde herramientas de editor. \\
-RNF-16 & Mantenibilidad & El código debe estar versionado y el despliegue del servidor, automatizado. \\
-RNF-17 & Coste & La infraestructura debe caber en capas gratuitas (Oracle Cloud Free Tier y la cuota gratuita de Firebase). \\
-RNF-18 & Persistencia & Los ajustes y marcas locales deben guardarse de forma explícita, porque Android puede cerrar la app sin avisar. \\
-RNF-19 & Legalidad & Los recursos de terceros deben tener licencia compatible; el arte de la interfaz es propio. \\
+RNF-01 & Portabilidad & El juego debe funcionar en Android (ARM64, API~23 o superior, en horizontal) y en Windows, con un único código que no dependa de la plataforma. & Alta \\
+RNF-02 & Portabilidad & Los servicios en la nube deben usarse sin SDK nativos, para no ligar el código a una plataforma. & Media \\
+RNF-03 & Rendimiento & El servidor debe funcionar en una máquina virtual de 1~GB de memoria y, con la arena vacía, consumir menos del 5~\% de CPU. & Alta \\
+RNF-04 & Capacidad & El servidor debe admitir hasta 20 conexiones simultáneas en una arena compartida. & Alta \\
+RNF-05 & Disponibilidad & El servidor debe volver a arrancar solo, sin intervención, si el proceso termina y tras reiniciar la máquina. & Alta \\
+RNF-06 & Coherencia & La vida de cada personaje debe ser la misma en todas las pantallas, también para quien entra con la partida empezada. & Alta \\
+RNF-07 & Usabilidad & El joystick debe aparecer bajo el dedo en cualquier punto libre de la mitad izquierda de la pantalla y los botones de acción deben admitir pulsaciones mantenidas, para poder jugar sin mirar los controles. & Alta \\
+RNF-08 & Usabilidad & Los pergaminos del HUD deben agrandarse según la densidad de la pantalla, a partir de 300~ppp y hasta un 60~\% más, para que sus textos se lean en un móvil. & Alta \\
+RNF-09 & Usabilidad & Toda la interfaz y los mensajes de error deben estar en castellano. & Media \\
+RNF-10 & Seguridad & Las contraseñas no deben guardarse ni en la app ni en la base de datos. & Alta \\
+RNF-11 & Seguridad & Cada jugador solo puede escribir sus propios datos; leer las marcas exige sesión. & Alta \\
+RNF-12 & Seguridad & La identidad de quien llama a una función en la nube debe verificarse en el servidor. & Alta \\
+RNF-13 & Seguridad & La recuperación de contraseña debe caducar (15~min), limitar los intentos (5), ser de un solo uso y no revelar qué correos están registrados. & Alta \\
+RNF-14 & Seguridad & Las credenciales (correo, SSH) deben guardarse como secretos, nunca en el código. & Alta \\
+RNF-15 & Mantenibilidad & La interfaz debe poder regenerarse con las herramientas de editor sin duplicar elementos ni perder las referencias de la escena. & Media \\
+RNF-16 & Mantenibilidad & El código debe estar versionado y el despliegue del servidor, automatizado. & Alta \\
+RNF-17 & Coste & La infraestructura debe caber en capas gratuitas (Oracle Cloud Free Tier y la cuota gratuita de Firebase). & Alta \\
+RNF-18 & Persistencia & Los ajustes y marcas locales deben guardarse de forma explícita, porque Android puede cerrar la app sin avisar. & Media \\
+RNF-19 & Legalidad & Los recursos de terceros deben permitir el uso académico y estar acreditados; el arte de la interfaz debe ser propio. & Media \\
 \end{xltabular}
 
-\subsection{Casos de uso}
+\section{Casos de uso}
 
 La figura~\ref{fig:casos-uso} muestra el diagrama de casos de uso del sistema. El jugador registrado hereda todos los casos del jugador y añade los que dependen de la cuenta. Los casos de juego en línea involucran al servidor, y los de cuenta, a Firebase.
 
@@ -178,7 +185,7 @@ La figura~\ref{fig:casos-uso} muestra el diagrama de casos de uso del sistema. E
 \caption{Diagrama de casos de uso.}\label{fig:casos-uso}
 \end{figure}
 
-A continuación se describen todos los casos de uso del diagrama.
+A continuación describo todos los casos de uso del diagrama.
 
 % Plantilla de caso de uso: id, nombre, actores, precondición, flujo, alternativas, postcondición
 \newcommand{\casodeuso}[7]{%
@@ -378,5 +385,3 @@ Postcondición & #7 \\
 \end{enumerate}}
 {--}
 {Quien use el dispositivo después no hereda la marca, el récord ni la partida de otra persona.}
-
-\clearpage

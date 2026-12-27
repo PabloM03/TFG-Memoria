@@ -1,9 +1,9 @@
 % =====================================================================
-%  7. Animaciones y sonido
+%  7.3 Animaciones y sonido
 % =====================================================================
 \section{Animaciones y sonido}\label{sec:animacion}
 
-La calidad de la experiencia de juego depende en gran medida de cómo se representan visual y sonoramente las acciones del jugador. En \juego{} las animaciones no son solo decoración: mueven a los personajes y marcan el instante en que ocurre cada golpe. Esta sección describe el sistema de animación, con todos los estados y eventos de los dos personajes, y el apartado sonoro.
+En \juego{} las animaciones no son solo decoración: mueven a los personajes y marcan el instante en que ocurre cada golpe. Esta sección describe el sistema de animación, con todos los estados y eventos de los dos personajes, y el apartado sonoro.
 
 \subsection{Sistema de animación}
 
@@ -13,15 +13,15 @@ Ambos personajes se mueven por \textbf{\textit{root motion}}~\cite{unity_rootmot
 % En los visores de PDF que lo admiten, al pasar el ratón por el nombre de un
 % evento aparece su descripción (\evento, con pdfcomment).
 
-\subsubsection{Importación de las animaciones: rig humanoide}
+\subsection{Importación de las animaciones: rig humanoide}
 
-Los modelos y las animaciones de Mixamo llegan como ficheros \code{.fbx} independientes, cada uno con su propio esqueleto. Con el tipo de \textit{rig} genérico, un clip solo puede reproducirse sobre exactamente la misma jerarquía de huesos con la que se exportó, y los clips no se aplicaban bien a los prefabs del caballero y del Warrok. La solución fue configurar todos los ficheros con el tipo de animación \textbf{humanoide} (\textit{Humanoid}). Unity asigna entonces cada hueso a un esqueleto humano estándar (el \textit{avatar}) y puede redirigir (\textit{retargeting}) cualquier clip humanoide a cualquier personaje humanoide. Así, el prefab de cada personaje acepta todos los clips descargados por separado. Ese tipo de \textit{rig} permite además usar el ajuste de los pies por cinemática inversa (\textit{Foot IK}) en los estados que lo necesitan.
+Los modelos y las animaciones de Mixamo llegan como ficheros \code{.fbx} independientes, cada uno con su propio esqueleto. Con el tipo de \textit{rig} genérico, un clip solo puede reproducirse sobre exactamente la misma jerarquía de huesos con la que se exportó, y los clips no se aplicaban bien a los prefabs del caballero y del Warrok. Lo resolví configurando todos los ficheros con el tipo de animación \textbf{humanoide} (\textit{Humanoid}). Unity asigna entonces cada hueso a un esqueleto humano estándar (el \textit{avatar}) y puede redirigir (\textit{retargeting}) cualquier clip humanoide a cualquier personaje humanoide. Así, el prefab de cada personaje acepta todos los clips descargados por separado. Ese tipo de \textit{rig} permite además usar el ajuste de los pies por cinemática inversa (\textit{Foot IK}) en los estados que lo necesitan.
 
-Cada clip se importa con su propio \textit{avatar} (\enquote{Create From This Model}), que toma como postura de referencia la del propio fichero. Unity guarda el movimiento de cada hueso en relación con esa referencia, así que, si en ella un hueso está girado sobre su propio eje, el clip lo reproduce girado en el personaje. Es lo que ocurría con el pie izquierdo del caballero en el ataque aéreo: en la referencia de ese clip estaba girado 92° sobre su eje respecto a la del caballero. La flexión del tobillo se convertía en un giro lateral, y en el aire la punta del pie se iba hacia un lado. Se intentó primero corregirlo en el juego, activando el \textit{Foot IK} y girando el hueso por código, pero esas correcciones arreglaban el aire y torcían el aterrizaje. La solución definitiva fue corregir la referencia del pie en la importación del clip, con la del caballero (reto~66). Al comparar los 52 clips humanoides del caballero y del Warrok, era la única referencia girada de forma anómala.
+Cada clip se importa con su propio \textit{avatar} (\enquote{Create From This Model}), que toma como postura de referencia la del propio fichero. Unity guarda el movimiento de cada hueso en relación con esa referencia, así que, si en ella un hueso está girado sobre su propio eje, el clip lo reproduce girado en el personaje. Es lo que ocurría con el pie izquierdo del caballero en el ataque aéreo: en la referencia de ese clip estaba girado 92° sobre su eje respecto a la del caballero. La flexión del tobillo se convertía en un giro lateral, y en el aire la punta del pie se iba hacia un lado. Primero intenté corregirlo en el juego, activando el \textit{Foot IK} y girando el hueso por código, pero esas correcciones arreglaban el aire y torcían el aterrizaje. La solución definitiva fue corregir la referencia del pie en la importación del clip, con la del caballero (reto~66). Al comparar los 52 clips humanoides del caballero y del Warrok, era la única referencia girada de forma anómala.
 
-\subsubsection{Diseño de los controladores}
+\subsection{Diseño de los controladores}
 
-Diseñar los esquemas de los controladores fue una de las partes que más reflexión exigieron, porque de ellos depende que las acciones se encadenen con naturalidad y que el código pueda limitarse a activar parámetros. Los tres esquemas (figuras~\ref{fig:animator-base}, \ref{fig:animator-movimiento} y~\ref{fig:animator-warrok}) siguen la misma idea: un \textbf{estado central} del que salen todas las acciones y al que vuelven al terminar, y el estado especial \textbf{Any State} para lo que puede ocurrir en cualquier momento (recibir un golpe, morir o celebrar).
+Diseñar los esquemas de los controladores fue una de las partes que más reflexión me exigió, porque de ellos depende que las acciones se encadenen con naturalidad y que el código pueda limitarse a activar parámetros. Los tres esquemas (figuras~\ref{fig:animator-base}, \ref{fig:animator-movimiento} y~\ref{fig:animator-warrok}) siguen la misma idea: un \textbf{estado central} del que salen todas las acciones y al que vuelven al terminar, y el estado especial \textbf{Any State} para lo que puede ocurrir en cualquier momento (recibir un golpe, morir o celebrar).
 
 \paragraph{Las dos capas del caballero.} El caballero tiene que poder moverse y actuar con la misma lógica, así que su controlador separa ambas cosas en dos capas:
 \begin{itemize}
@@ -44,7 +44,7 @@ La celebración llega por dos caminos: el \textit{trigger} \code{win}, sin tiemp
 
 \paragraph{Muerte en el aire.} Los saltos del Warrok llevan la altura en la pose (\textit{Bake Into Pose} en el eje Y): el cuerpo sube, pero la raíz del personaje se queda en el suelo. Si moría en mitad de un salto, la muerte empezaba a ras de suelo y parecía que se teletransportaba abajo (reto~69). Ahora, al morir en el aire, se sube la raíz hasta donde estaba el cuerpo y cae con la gravedad. La muerte empieza directamente en su caída hacia atrás, saltándose el tambaleo de pie del principio, y su velocidad se ajusta para que ese tramo (de 1,5 a 2,3~s, medido en las curvas de la cadera del clip) dure lo mismo que la caída real. Así el Warrok llega al suelo de espaldas, ya tumbado.
 
-\paragraph{De triggers a booleanos.} En Unity, las acciones puntuales suelen activarse con \textit{triggers}, parámetros que se encienden y se consumen en cuanto disparan una transición. Las primeras versiones del caballero los usaban, pero en el modo en línea las acciones del jugador no se veían en las demás pantallas. Encontrar la causa costó alrededor de dos meses: el componente \code{NetworkAnimator} de Mirror envía los cambios de los parámetros en su intervalo de sincronización, y un \textit{trigger} vive tan poco que, cuando llegaba ese momento, ya se había consumido y no se enviaba nada. La solución fue sustituirlos por \textbf{booleanos \enquote{trigerizados} a mano}: el código pone el booleano a verdadero, espera 0,1~s y lo vuelve a poner a falso (\code{TriggerBool}). Durante esa décima de segundo el valor dura lo suficiente para que \code{NetworkAnimator} lo replique, y las transiciones lo usan como si fuera un \textit{trigger} (reto~64). Las reacciones y las muertes, que se disparan desde \code{HealthController}, sí siguen usando \textit{triggers}, pero se envían explícitamente con \code{NetworkAnimator.SetTrigger} y solo desde la máquina con autoridad (sección~\ref{sec:sync-animaciones}).
+\paragraph{De triggers a booleanos.} En Unity, las acciones puntuales suelen activarse con \textit{triggers}, parámetros que se encienden y se consumen en cuanto disparan una transición. Las primeras versiones del caballero los usaban, pero en el modo en línea las acciones del jugador no se veían en las demás pantallas. Encontrar la causa me costó alrededor de dos meses: el componente \code{NetworkAnimator} de Mirror envía los cambios de los parámetros en su intervalo de sincronización, y un \textit{trigger} vive tan poco que, cuando llegaba ese momento, ya se había consumido y no se enviaba nada. Los sustituí por \textbf{booleanos \enquote{trigerizados} a mano}: el código pone el booleano a verdadero, espera 0,1~s y lo vuelve a poner a falso (\code{TriggerBool}). Durante esa décima de segundo el valor dura lo suficiente para que \code{NetworkAnimator} lo replique, y las transiciones lo usan como si fuera un \textit{trigger} (reto~64). Las reacciones y las muertes, que se disparan desde \code{HealthController}, sí siguen usando \textit{triggers}, pero se envían explícitamente con \code{NetworkAnimator.SetTrigger} y solo desde la máquina con autoridad (sección~\ref{sec:sync-animaciones}).
 
 \begin{lstlisting}[language=CSharp, caption={Booleano activo durante 0,1~s en lugar de un \textit{trigger} (\texttt{KnightController.cs}).}, label={lst:triggerbool}]
 private void TriggerBool(string boolName, float duration = 0.1f)
@@ -63,22 +63,22 @@ private IEnumerator TriggerBoolCoroutine(string boolName, float duration)
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{animator_caballero_base.png}
-\caption{Capa base del controlador del caballero en el editor de Unity: el estado central \enquote{New State}, sin animación, del que salen las acciones (ataques, saltos, patada, defensa, esquivas y agachado), y Any State con las reacciones a los golpes y la celebración.}\label{fig:animator-base}
+\caption[Capa base del controlador del caballero.]{Capa base del controlador del caballero en el editor de Unity: el estado central \enquote{New State}, sin animación, del que salen las acciones (ataques, saltos, patada, defensa, esquivas y agachado), y Any State con las reacciones a los golpes y la celebración.}\label{fig:animator-base}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{animator_caballero_movimiento.png}
-\caption{Capa de movimiento del controlador del caballero: la entrada (estado inicial, en naranja), el reposo como estado central con la carrera, los giros y los desplazamientos, y Any State con las muertes, la celebración y la resurrección.}\label{fig:animator-movimiento}
+\caption[Capa de movimiento del controlador del caballero.]{Capa de movimiento del controlador del caballero: la entrada (estado inicial, en naranja), el reposo como estado central con la carrera, los giros y los desplazamientos, y Any State con las muertes, la celebración y la resurrección.}\label{fig:animator-movimiento}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{animator_warrok.png}
-\caption{Controlador del Warrok: la entrada (ataque en salto, en naranja) enlaza con el rugido y llega al reposo, del que salen andar, correr y los seis ataques; Any State lleva a la muerte, la celebración y el reinicio.}\label{fig:animator-warrok}
+\caption[Controlador del Warrok.]{Controlador del Warrok: la entrada (ataque en salto, en naranja) enlaza con el rugido y llega al reposo, del que salen andar, correr y los seis ataques; Any State lleva a la muerte, la celebración y el reinicio.}\label{fig:animator-warrok}
 \end{figure}
 
-\subsubsection{Animaciones del caballero}
+\subsection{Animaciones del caballero}
 
 La tabla~\ref{tab:anim-caballero} recoge todos los estados del caballero, capa por capa, con lo que los activa y los eventos de su clip.
 
@@ -111,11 +111,11 @@ Resurrección & \code{resucitate} & Vuelve al reposo \\
 \multicolumn{3}{@{}l}{\textit{Capa base}} \\
 Salto hacia delante & \code{JumpBool} & \code{ActivateShield} (0,2~s) \\
 Salto hacia atrás (esquiva) & \code{JumpBool} con \code{isWalkingBackward} & \code{ActivateShield} (0,2~s) \\
-Ataque 1 (tajo amplio) & \code{AttackBool} & \code{ApplyAttack} 300/2/15 \\
-Ataque 2, primer golpe del combo & \code{Attack2Bool} & \code{ApplyAttack} 70/0,2/15 \\
-Combo, segundo golpe & \code{Attack2Bool} durante el primero & \code{ApplyAttack} 180/0,3/15 \\
-Combo, tercer golpe (tres impactos) & \code{Attack2Bool} durante el segundo & \code{ApplyAttack} 180/0,3/15, 180/0,3/15 y 180/0,003/20 \\
-Ataque aéreo contra el suelo & \code{Attack2Bool} durante un salto & \code{ApplyAttack} 360/0,2/20 \\
+Ataque 1 (tajo amplio) & \code{AttackBool} & \code{ApplyAttack} 300/2,8/15 \\
+Ataque 2, primer golpe del combo & \code{Attack2Bool} & \code{ApplyAttack} 70/2/15 \\
+Combo, segundo golpe & \code{Attack2Bool} durante el primero & \code{ApplyAttack} 180/3/15 \\
+Combo, tercer golpe (tres impactos) & \code{Attack2Bool} durante el segundo & \code{ApplyAttack} 180/3/15, 180/3/15 y 180/3/20 \\
+Ataque aéreo contra el suelo & \code{Attack2Bool} durante un salto & \code{ApplyAttack} 360/2/20 \\
 Patada & \code{kickBool} & \code{ApplyAttack} 25/2/20/2 \\
 Agacharse y reposo agachado & \code{Crouch} & -- \\
 Tajo agachado & \code{Attack2Bool} agachado & \code{ApplyAttack} 25/2/25 \\
@@ -130,9 +130,9 @@ Celebración con curación & \code{win} & \code{ResetWin}, \code{BrilloEspada}, 
 \end{xltabular}
 \endgroup
 
-Los valores de \code{ApplyAttack} son el ángulo del área de ataque en grados, el alcance, el daño y, opcionalmente, el tipo de golpe (2, patada). Cualquier control pulsado (\code{AnyButton}) interrumpe la celebración y las animaciones de espera.
+Los valores de \code{ApplyAttack} son el ángulo del área de ataque en grados, el alcance efectivo (sección~\ref{sec:mecanicas}), el daño y, opcionalmente, el tipo de golpe (2, patada). La tabla~\ref{tab:ataques} los presenta junto con la duración de cada ataque. Cualquier control pulsado (\code{AnyButton}) interrumpe la celebración y las animaciones de espera.
 
-\subsubsection{Animaciones del Warrok}
+\subsection{Animaciones del Warrok}
 
 El controlador del Warrok tiene una sola capa (tabla~\ref{tab:anim-warrok}). Su IA (sección~\ref{sec:ia}) solo escribe tres parámetros: \code{run}, \code{distance} y \code{attackType}; el controlador decide el resto.
 
@@ -149,14 +149,14 @@ El controlador del Warrok tiene una sola capa (tabla~\ref{tab:anim-warrok}). Su 
 \endhead
 \bottomrule
 \endfoot
-Entrada: ataque en salto & Al aparecer & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/0,2/30, \code{StartRotationLogic} \\
+Entrada: ataque en salto & Al aparecer & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/2/30, \code{StartRotationLogic} \\
 Rugido con fuego (tras la entrada) & Al acabar el ataque en salto de entrada & \code{FireSound}, \code{FireAttack}, \code{ApplyAttack} 110/3/25 y 130/3/25 \\
 Reposo & Sin objetivo a la vista; al acabar cada ataque & -- \\
 Andar & \code{run} con \code{distance} menor que 4 & -- \\
 Correr & \code{run} con \code{distance} mayor que 4 & -- \\
 Zarpazo (dos variantes) & \code{attackType} 1 y 2 & \code{ApplyAttack} 80/2,2/20 \\
 Puñetazo (dos variantes) & \code{attackType} 3 y 4 & \code{ApplyAttack} 120/2/10 \\
-Ataque en salto & \code{attackType} 5 & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/0,2/30 \\
+Ataque en salto & \code{attackType} 5 & \code{particleSystem}, \code{ExplosionSound}, \code{ApplyAttack} 360/2/30 \\
 Rugido con fuego & \code{attackType} 6 & \code{FireSound}, \code{FireAttack}, \code{ApplyAttack} 110/3/25 y 130/3/25 \\
 Muerte & \code{death} & \code{finish} \\
 Celebración (saca músculo) & \code{win} (con \code{hasknight}) o \code{WIN} & -- \\
@@ -164,12 +164,12 @@ Reinicio & \code{Reset} & Vuelve al reposo \\
 \end{xltabular}
 \endgroup
 
-\subsubsection{Catálogo de eventos}
+\subsection{Catálogo de eventos}
 
 La tabla~\ref{tab:eventos} describe todos los \textit{Animation Events} del proyecto, el método que los recibe y lo que hacen.
 
 \begingroup\small
-\begin{xltabular}{\textwidth}{@{}P{3.3cm}P{3.4cm}L@{}}
+\begin{xltabular}{\textwidth}{@{}P{4.2cm}P{3.4cm}L@{}}
 \caption{\textit{Animation Events} del proyecto.}\label{tab:eventos}\\
 \toprule
 \textbf{Evento (parámetro)} & \textbf{Recibido por} & \textbf{Funcionamiento} \\
@@ -201,9 +201,9 @@ La tabla~\ref{tab:eventos} describe todos los \textit{Animation Events} del proy
 \end{xltabular}
 \endgroup
 
-\subsubsection{Animaciones editables}
+\subsection{Animaciones editables}
 
-Las animaciones que vienen dentro de un \code{.fbx} de Mixamo son de solo lectura en Unity, lo que impide añadirles eventos o ajustarlas. La herramienta de editor propia \code{ExtraerAnimaciones} (117 líneas) saca una copia editable (\code{.anim}) de cada clip, conservando sus eventos, el bucle y el \textit{root motion}, y hace que los controladores pasen a usar la copia.
+Las animaciones que vienen dentro de un \code{.fbx} de Mixamo son de solo lectura en Unity, lo que impide añadirles eventos o ajustarlas. Por eso escribí una herramienta de editor, \code{ExtraerAnimaciones} (117 líneas), que saca una copia editable (\code{.anim}) de cada clip, conservando sus eventos, el bucle y el \textit{root motion}, y hace que los controladores pasen a usar la copia.
 
 \subsection{Sonido}
 
@@ -214,10 +214,9 @@ Las animaciones que vienen dentro de un \code{.fbx} de Mixamo son de solo lectur
   \item \textbf{Celebración}: la curación suena con un latido (\code{latido.wav}); si faltara el fichero, se genera una campanilla por código.
 \end{itemize}
 
-Muchos de los efectos proceden de Freesound~\cite{freesound}, un repositorio colaborativo de sonidos con licencias Creative Commons que permiten usarlos gratis. Algunas de esas licencias exigen citar al autor y la del golpe de espada no permite el uso comercial. La música de fondo es épica orquestal. La sección~\ref{sec:creditos} recoge la procedencia de cada recurso.
+Los efectos proceden de Freesound~\cite{freesound}, un repositorio colaborativo de sonidos con licencias Creative Commons que permiten usarlos gratis, y los edité después para ajustarlos al juego. Algunas de esas licencias exigen citar al autor y la del golpe de espada no permite el uso comercial. La música de fondo es épica orquestal. El capítulo~\ref{sec:creditos} recoge la procedencia de cada recurso.
 
 El audio se organiza en dos canales independientes, \textbf{Música} (menús y partidas) y \textbf{Efectos} (botones, golpes y sonidos del combate), cuyo volumen ajusta el jugador desde Opciones (\code{AjustesAudio}). Los volúmenes se guardan en \code{PlayerPrefs} de forma explícita, porque en Android el sistema puede cerrar la aplicación sin avisar. Cada \code{AudioSource} de las escenas y los prefabs lleva el componente \code{VolumenAjustable}, que escala su volumen base por el de su canal: las fuentes en bucle con reproducción automática se consideran música y el resto, efectos. Al soltar el deslizador de efectos suena una muestra, y los clics de los botones suenan aunque el juego esté en pausa.
 
 Durante la pausa sin conexión se detiene el audio del combate, mientras que la música y los clics siguen sonando. Al terminar una partida sin conexión suena una explosión que acompaña al pergamino de \enquote{Victoria} o \enquote{Derrota} (sección~\ref{sec:fin-partida}).
 
-\clearpage

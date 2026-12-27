@@ -1,0 +1,68 @@
+% =====================================================================
+%  11. Créditos y derechos de autor de recursos de terceros
+% =====================================================================
+\chapter{Créditos y derechos de autor}\label{sec:creditos}
+
+\juego{} combina recursos propios con recursos de otros autores. Son propios el código, el arte de la interfaz (generado con Python, sección~\ref{sec:arte}), los efectos visuales de fuego y explosión (hechos con sistemas de partículas de Unity), las herramientas de editor y el diseño del juego. Este capítulo reconoce a los autores de los recursos de terceros e indica la licencia con la que se usan. En el caso de las licencias Creative Commons con atribución (BY), este capítulo sirve también para cumplir la obligación de citar al autor. Donde no he podido identificar el origen o la licencia de un recurso, lo digo expresamente.
+
+\section{Modelos, animaciones y librerías}
+
+\begin{xltabular}{\textwidth}{@{}P{4cm}P{3.6cm}L@{}}
+\caption{Modelos, animaciones, librerías y tipografías de terceros.}\label{tab:creditos-recursos}\\
+\toprule
+\textbf{Recurso} & \textbf{Autor u origen} & \textbf{Licencia y uso} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Recurso} & \textbf{Autor u origen} & \textbf{Licencia y uso} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Caballero (personaje \textit{Paladin J Nordstrom}) y sus animaciones & Mixamo (Adobe)~\cite{mixamo} & Uso libre de regalías en proyectos personales y comerciales, incluidos los videojuegos, sin redistribuir los ficheros sueltos~\cite{mixamo_faq} \\
+Warrok (personaje \textit{Warrok W Kurniawan}) y sus animaciones & Mixamo (Adobe)~\cite{mixamo} & Igual que el anterior \\
+Mirror & Mirror Networking~\cite{mirror_github} & Licencia MIT~\cite{mirror_licencia} \\
+Tipografía LiberationSans & Liberation Fonts~\cite{liberation}, incluida con TextMesh Pro & SIL Open Font License 1.1~\cite{ofl} \\
+Tipografía Almendra Bold & Ana Sanfelippo~\cite{almendra} & SIL Open Font License 1.1~\cite{ofl}; la licencia acompaña al juego en \code{Assets/Menu/Fuentes} \\
+Tipografía Heraldic Shadows (títulos góticos) & Imoodev~\cite{heraldic} & Versión de demostración, gratuita solo para uso personal \\
+Tipografía Circus Age & Pandeka Studio~\cite{circusage} & Versión de demostración, gratuita solo para uso personal \\
+Escenario de la arena (sala gótica, \code{main-hall}) & No conservo la referencia de la página de la que lo descargué & Lo obtuve como recurso libre de derechos; al no poder citar a su autor, lo uso solo con fines académicos \\
+Blockade Labs SDK & Blockade Labs & El HUD usa tres iconos del paquete (flecha, triángulo y descarga), que no incluye fichero de licencia \\
+\end{xltabular}
+
+\section{Sonido y música}
+
+Los efectos de sonido los descargué de Freesound~\cite{freesound} y los edité después; el golpe de espada, por ejemplo, cambia de tono al azar en cada espadazo. Cada sonido de Freesound tiene su propia licencia. La tabla~\ref{tab:creditos-sonido} recoge la de los que tengo identificados, comprobada en su página.
+
+\begin{xltabular}{\textwidth}{@{}P{4.4cm}P{2.8cm}P{3.3cm}L@{}}
+\caption{Sonido y música de terceros.}\label{tab:creditos-sonido}\\
+\toprule
+\textbf{Recurso} & \textbf{Autor} & \textbf{Licencia} & \textbf{Uso en el juego} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Recurso} & \textbf{Autor} & \textbf{Licencia} & \textbf{Uso en el juego} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textit{SWORD fight - metal swords slam (SFX)}~\cite{fs_espada} & mickfire & CC BY-NC 4.0~\cite{cc_by_nc_4}: atribución y sin uso comercial & Golpe de espada, con tono variable \\
+\textit{Videogame Menu BUTTON CLICK}~\cite{fs_clic} & Christopherderp & CC0~\cite{cc0}: dominio público & Clic de los botones \\
+\textit{Long Decay Explosion (2)}~\cite{fs_explosion} & JohanDeecke & CC BY 3.0~\cite{cc_by_3}: atribución & Explosión del fin de partida \\
+Resto de efectos: golpes, gruñidos, patada, escudo, rugido, fuego, muerte y latido & Usuarios de Freesound; no conservo la referencia de cada uno & Una licencia Creative Commons por sonido & Combate y celebración, editados \\
+\textit{Silhouette of War} & Keys of Moon Music & Distribuida como música sin copyright; no he confirmado las condiciones exactas & Música del menú \\
+\textit{Caballero Dragón}, música épica orquestal~\cite{yt_caballero} & Canal \textit{Musica Especial para Relajacion y Meditacion} & Vídeo de YouTube; no he confirmado su licencia & Música de las partidas \\
+\end{xltabular}
+
+\section{Imágenes y vídeo}
+
+El emblema del juego, el escudo con las espadas cruzadas, y el logo de Montero SL los creé con ChatGPT. También hice con herramientas de inteligencia artificial generativa el vídeo del escudo de la pantalla de inicio y la ilustración de castillos de los fondos del menú. El logotipo de la portada pertenece a la Universidad Loyola Andalucía.
+
+\section{Revisión previa a una publicación}
+
+El juego se entrega como trabajo académico y no se distribuye al público. Antes de publicarlo en una tienda tendré que resolver lo siguiente (sección~\ref{sec:futuro}):
+\begin{itemize}
+  \item sustituir el sonido del golpe de espada, cuya licencia CC BY-NC 4.0 no permite el uso comercial, o conseguir el permiso de su autor;
+  \item comprar la licencia comercial de Heraldic Shadows y Circus Age, o cambiarlas por fuentes libres como Almendra;
+  \item sustituir el escenario, las dos pistas de música, los efectos sin referencia y los tres iconos del paquete de Blockade Labs por recursos cuya licencia pueda acreditar.
+\end{itemize}

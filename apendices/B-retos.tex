@@ -1,7 +1,7 @@
 % Generado a partir del dossier del proyecto (sección 13).
-\section{Retos técnicos resueltos}\label{ap:retos}
+\chapter{Retos técnicos resueltos}\label{ap:retos}
 
-Este apéndice recoge los 76 retos técnicos resueltos durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los diecinueve últimos, sobre el modo en línea, las animaciones y el combate, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
+Este apéndice recoge los 76 retos técnicos que resolví durante el desarrollo. Los 57 primeros están numerados en orden cronológico y agrupados por periodo; los diecinueve últimos, sobre el modo en línea, las animaciones y el combate, se han añadido después y abarcan varios periodos. Para cada uno se indica el problema observado, su causa y la solución aplicada.
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
@@ -71,7 +71,7 @@ Este apéndice recoge los 76 retos técnicos resueltos durante el desarrollo. Lo
 
 \begingroup\small
 \begin{xltabular}{\textwidth}{@{}>{\bfseries}p{0.55cm}LLL@{}}
-\caption{Retos: jugabilidad, modo asaltos y estética medieval (5--18/10/2026).}\label{tab:retos-3}\\
+\caption{Retos: jugabilidad, modo Asaltos y estética medieval (5--18/10/2026).}\label{tab:retos-3}\\
 \toprule
 \textbf{\#} & \textbf{Problema} & \textbf{Causa} & \textbf{Solución} \\
 \midrule
@@ -85,26 +85,26 @@ Este apéndice recoge los 76 retos técnicos resueltos durante el desarrollo. Lo
 35 & El joystick respondía distinto según dónde se tocara el pomo & Se medía la dirección contra el pomo, que se mueve con el dedo & Medir siempre contra la base; joystick flotante \\
 36 & El caballero agachado era empujado o levantado por Warroks grandes & Su Rigidbody seguía libre al agacharse & \code{AnclajeAgachado} congela posición y rotación (por el parámetro del Animator, para que valga en el servidor) \\
 37 & Un Warrok se quedaba de pie encima de otro personaje tras su ataque en salto & No puede inclinarse ni empujar: quedaba apoyado en la cápsula del otro & \code{SinSubirseEncima} lo desliza hacia fuera hasta que pisa el suelo \\
-38 & El cadáver del caballero seguía moviéndose con el stick (y en en línea, corriendo en el servidor) & Solo se dejaba de leer el mando al apagarse el animator al final de la muerte & Al morir se apagan movimiento y giro una vez \\
+38 & El cadáver del caballero seguía moviéndose con el stick (y en línea, corriendo en el servidor) & Solo se dejaba de leer el mando al apagarse el animator al final de la muerte & Al morir se apagan movimiento y giro una vez \\
 39 & Curación doble en cada celebración & Las dos capas del Animator reproducen el clip y sus eventos llegan dos veces & Se ignora el evento repetido en poco tiempo \\
 40 & Curación ilimitada saliendo y entrando en un asalto guardado & Al cargar, los enemigos muertos se veían vivos un instante y se celebraban otra vez & Los ya muertos cuentan como derrotados sin celebración \\
 41 & Un caballero enemigo muerto aparecía de pie e inmóvil a quien entraba tarde en línea & El estado de muerte se buscaba disparando el trigger, que en el caballero (dos capas, varias muertes según la orientación) llevaba a un estado de pie & Ir al estado de muerte \textbf{por nombre}, con la capa superior a peso 0, y poner su último fotograma \\
 42 & La barra de vida del propio caballero salía torcida en el modo Clásico & El billboard giraba la barra, pero el Canvas tiene escala negativa y una rotación propia en esa escena & Orientar el Canvas con una media vuelta de compensación \\
 43 & Al volver tras perder un asalto con \enquote{Guardar y salir}, el caballero aparecía inmóvil con la partida acabada & Se guardaba también la partida perdida & Con el asalto perdido no se guarda y se borra lo anterior \\
-44 & Se podía abandonar un asalto a punto de perderlo y seguir desde lo guardado & La partida guardada seguía en el dispositivo mientras se jugaba & El guardado \textbf{se gasta al cargarlo}; solo se reescribe con el estado actual (10.6) \\
-45 & Los Warroks pequeños no atacaban nunca a los grandes & Distancia de ataque entre centros proporcional al tamaño del atacante: los cuerpos chocaban antes & Distancia \enquote{como iguales} en la IA, el daño y la carga (5.4) \\
-46 & El cadáver del caballero se quedaba en el aire encima de un montón de Warroks (figura 22) & Sus colisionadores están en los huesos y no se apagaban; el rayo que busca el suelo chocaba con ellos o con los Warroks & Apagar todos los colisionadores del cuerpo y buscar el suelo ignorando personajes \\
+44 & Se podía abandonar un asalto a punto de perderlo y seguir desde lo guardado & La partida guardada seguía en el dispositivo mientras se jugaba & El guardado \textbf{se gasta al cargarlo}; solo se reescribe con el estado actual (sección~\ref{sec:asaltos}) \\
+45 & Los Warroks pequeños no atacaban nunca a los grandes & Distancia de ataque entre centros proporcional al tamaño del atacante: los cuerpos chocaban antes & Distancia \enquote{como iguales} en la IA, el daño y la carga (ecuación~\eqref{eq:distancia}) \\
+46 & El cadáver del caballero se quedaba en el aire encima de un montón de Warroks (figura~\ref{fig:cadaver}) & Sus colisionadores están en los huesos y no se apagaban; el rayo que busca el suelo chocaba con ellos o con los Warroks & Apagar todos los colisionadores del cuerpo y buscar el suelo ignorando personajes \\
 47 & Al volver a un asalto con el caballero muerto, los enemigos celebraban en bucle, sin barra, y no atacaban al Warrok aliado & Con el caballero muerto no se ejecutaba el reparto de enemigos: los Warroks restaurados no estaban en sus listas & Repartir enemigos (y poder invocar) aunque el caballero esté muerto \\
 48 & No se ganaba si el último aliado moría a la vez que el último enemigo & La victoria exigía un aliado vivo, y los Warroks invocados ni contaban & Victoria = ningún enemigo vivo; derrota con 1,5 s de margen \\
 49 & \enquote{Aplicar retoques de menús} dejaba sin sonido ni pergamino al menú de pausa & El comando borraba y recreaba \code{MenuPausa}, perdiendo campos añadidos después & Conservar el componente y reenlazar solo lo que crea \\
-50 & El menú de pausa salía roto solo en el multijugador & La escena en línea guardaba overrides antiguos (tamaño y anclas a 0) del antiguo layout en columna, que pisaban el prefab & Quitar esos overrides de la escena \\
+50 & El menú de pausa salía roto solo en el multijugador & La escena en línea guardaba overrides antiguos (tamaño y anclas a 0) del diseño anterior en columna, que pisaban el prefab & Quitar esos overrides de la escena \\
 51 & El título \enquote{MENÚ} salía con un cuadrado & La fuente gótica no tiene tildes & \enquote{MENU} cuando la fuente no tiene la letra \\
-52 & Las letras pequeñas del HUD eran ilegibles en el móvil & El lienzo del HUD va en píxeles fijos y un móvil tiene unas 4 veces más píxeles por centímetro & Escalar los pergaminos según la densidad de pantalla (6.4) \\
+52 & Las letras pequeñas del HUD eran ilegibles en el móvil & El lienzo del HUD va en píxeles fijos y un móvil tiene unas 4 veces más píxeles por centímetro & Escalar los pergaminos según la densidad de pantalla (listado~\ref{lst:escala}) \\
 53 & Los carteles de volver no se veían y volvían a su sitio al moverlos a mano & Un componente los pegaba al borde usando el aspecto de una cámara inactiva & Quitarlo y centrar los carteles en su sitio original \\
 54 & La barra del cartel de volver asomaba en el menú de al lado & Las salas están una junto a otra en el mundo 3D y la barra medía 1.500 unidades & Calcular su largo con las cámaras de cada sala (hasta 20:9) y rematarla en punta \\
 55 & Los carteles salían con un tinte verde & El color normal del botón estaba en verde lima, heredado de la flecha naranja anterior & Color normal blanco \\
-56 & El engranaje de hierro se perdía sobre fondos recargados & Gris medio del mismo tono que el escenario, contorno fino, grano fino que en pequeño parecía suciedad & Halo oscuro, contorno grueso, filo pulido, más contraste y textura al doble (figura 16) \\
-57 & \enquote{Victoria} / \enquote{Derrota} ilegibles con la fuente gótica & La \enquote{r} gótica parece una \enquote{c} & Fuente Almendra (figura 18) \\
+56 & El engranaje de hierro se perdía sobre fondos recargados & Gris medio del mismo tono que el escenario, contorno fino, grano fino que en pequeño parecía suciedad & Halo oscuro, contorno grueso, filo pulido, más contraste y textura al doble (figura~\ref{fig:engranaje}) \\
+57 & \enquote{Victoria} / \enquote{Derrota} ilegibles con la fuente gótica & La \enquote{r} gótica parece una \enquote{c} & Fuente Almendra (figura~\ref{fig:fuentes}) \\
 \end{xltabular}
 \endgroup
 
@@ -143,5 +143,3 @@ Este apéndice recoge los 76 retos técnicos resueltos durante el desarrollo. Lo
 76 & Al volver del modo en línea al menú y entrar en una partida sin conexión, el modo espectador no se activaba & El \code{NetworkManager} sobrevive a los cambios de escena con su \code{SelectBuildType}, y la cámara lo tomaba por la arena en línea: esperaba un caballero en línea que no iba a llegar & Contar solo el \code{SelectBuildType} de la escena actual \\
 \end{xltabular}
 \endgroup
-
-\clearpage

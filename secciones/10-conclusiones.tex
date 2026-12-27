@@ -1,0 +1,125 @@
+% =====================================================================
+%  10. Conclusiones
+% =====================================================================
+\chapter{Conclusiones}\label{sec:conclusiones}
+
+\section{Cumplimiento de los objetivos}
+
+La realización de \juego{} me ha permitido integrar conocimientos de muy diversas áreas de la Ingeniería Informática en un producto funcional. Empecé con un prototipo de lucha contra la IA y termino con un juego completo para el móvil, con cuentas de usuario, marcas globales y un modo en línea que funciona en un servidor propio. He cumplido los ocho objetivos específicos de la tabla~\ref{tab:objetivos}:
+
+\begin{itemize}
+  \item \textbf{Combate contra la IA} (O1): el caballero lucha con animaciones sincronizadas con el daño, combos, defensa, esquivas y reacciones según la orientación, contra Warroks que persiguen y atacan de forma autónoma.
+  \item \textbf{Aplicación estética y fácil de usar} (O2 y O6): he construido menús y un HUD con una identidad medieval coherente, controles táctiles pensados para el móvil, textos legibles en pantallas muy distintas y paneles de configuración e información.
+  \item \textbf{Modos de juego} (O3 y O4): Clásico, Personalizada y Multijugador. Personalizada reutiliza los componentes de cada personaje para montar batallas de hasta 20 contra 20, medibles con una puntuación, y el modo Asaltos las encadena con dificultad creciente.
+  \item \textbf{Cuentas de usuario} (O5): registro, inicio de sesión, marcas y récords en el dispositivo, en la cuenta y globales, nombres de usuario y recuperación de contraseña.
+  \item \textbf{Multijugador en un servidor propio} (O7): el modo en línea está en producción en un servidor dedicado de Oracle Cloud, con despliegue automático desde el repositorio y un consumo en reposo de alrededor del 1,5~\% de CPU.
+  \item \textbf{Buenas prácticas de ingeniería} (O8): todo el código está bajo control de versiones, el servidor se despliega solo y el sistema queda documentado, con 35 requisitos funcionales y 19 no funcionales trazados hasta las 41 pruebas que los verifican.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Estado del proyecto a 25 de octubre de 2026.}\label{tab:metricas}
+\begin{tabularx}{\textwidth}{@{}P{5cm}L@{}}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Versión del juego & 1.0.0, la que se entrega con el TFG \\
+Historial & 191 \textit{commits} (mayo de 2025 -- octubre de 2026) \\
+Código propio en C\# & 79 ficheros y 13\,091 líneas (9\,735 de juego y 3\,356 de editor) \\
+Funciones en la nube & 1 fichero de JavaScript, 199 líneas, 3 funciones \\
+Generadores de arte & 3 scripts de Python, 888 líneas, 20 imágenes generadas \\
+Escenas en uso & 5 (inicio, menú y tres de juego) \\
+Personajes & 2 (caballero y Warrok) \\
+Modos de juego & 3, más la variante Asaltos \\
+Conexiones simultáneas & Hasta 20 \\
+Servidor de juego & En producción, con despliegue automático \\
+Servicios en la nube & En producción (Authentication, Firestore y 3 funciones) \\
+Tamaño del APK & $\approx$ 136 MB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Más allá de las funcionalidades, el proyecto me ha enfrentado a problemas reales de ingeniería: sistemas distribuidos con latencia y autoridad (secciones~\ref{sec:diseno-red} y~\ref{sec:latencia}), seguridad de cuentas y datos (sección~\ref{sec:diseno-servicios}), operación de un servicio en producción con recursos muy limitados (sección~\ref{sec:infraestructura}) y diseño de interfaces para pantallas muy distintas (sección~\ref{sec:interfaz}).
+
+Si tuviera que quedarme con una conclusión técnica, sería que muchas de mis decisiones más valiosas consistieron en simplificar: descartar un gestor de partidas que no aportaba un valor proporcional a su complejidad, dejar de compilar en la integración continua, usar Firebase por REST en lugar de su SDK nativo o derivar en cada cliente los datos en lugar de replicarlos.
+
+\section{Limitaciones}\label{sec:limitaciones}
+
+La tabla~\ref{tab:limitaciones} recoge las limitaciones que conozco. Unas las asumo, porque son consecuencia de una decisión razonada; otras son mejoras o trabajo futuro.
+
+\begin{xltabular}{\textwidth}{@{}P{3.8cm}LP{1.9cm}@{}}
+\caption{Limitaciones conocidas y deuda técnica.}\label{tab:limitaciones}\\
+\toprule
+\textbf{Aspecto} & \textbf{Descripción} & \textbf{Tipo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Aspecto} & \textbf{Descripción} & \textbf{Tipo} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Autoridad de cliente & Un cliente modificado podría falsear la vida o el daño de sus personajes. & Asumida \\
+Marca global falseable & Es el cliente quien envía la puntuación a Firestore. & Asumida \\
+Latencia & El servidor está en Montreal, a unos 127~ms de ida y vuelta desde España (sección~\ref{sec:latencia}): los personajes ajenos se ven con ese retraso, y la IA apunta a la posición interpolada. & Trabajo futuro \\
+Sin comprobación de versión & Un cliente desactualizado se queda enganchado al conectar, sin explicación. & Trabajo futuro \\
+Controlador de batalla en línea & La escena en línea incluye el controlador de las batallas sin conexión, que lee la última configuración personalizada y puede crear Warroks locales inertes. & Mejora \\
+Sentido de sincronización & El caballero se sincroniza del servidor a los clientes y el Warrok, del cliente al servidor. & Mejora \\
+Decimales según el idioma & El alcance de algunos ataques se lee con el formato numérico del dispositivo (sección~\ref{sec:mecanicas}). En español es el previsto; en un dispositivo en inglés cambiaría. Se corrige fijando el formato en el código. & Mejora \\
+Dirección del servidor fija & La dirección IP está escrita en la configuración de red; convendría reservarla o usar un dominio. & Mejora \\
+Entrega de correo & Desde una cuenta de Gmail, algunos proveedores pueden marcar los correos como correo no deseado. & Asumida \\
+Sincronización sin conexión & La marca conseguida sin red se sube en la siguiente sincronización, no al volver la conexión. & Asumida \\
+Asaltos y cierres bruscos & Si el juego se cierra de golpe a mitad de un asalto, se vuelve al primero. & Asumida \\
+Guardado de asaltos local & La partida a medias no viaja con la cuenta; solo el récord. & Asumida \\
+HUD en píxeles fijos & Solo los pergaminos y la flecha se escalan en móvil. & Mejora \\
+Sin pruebas automatizadas & Todas las pruebas son manuales (sección~\ref{sec:pruebas-auto}). & Trabajo futuro \\
+Elementos heredados & Escenas, componentes y controladores de etapas anteriores sin uso. & Limpieza \\
+Identidad de la aplicación & Identificador de la plantilla de Unity y firma de depuración. & Trabajo futuro \\
+Tamaño del repositorio & Unos 1,1~GB por las compilaciones versionadas. & Asumida \\
+Licencia del golpe de espada & El sonido es CC BY-NC 4.0: vale para este trabajo, pero no para una versión comercial (capítulo~\ref{sec:creditos}). & Trabajo futuro \\
+Recursos por identificar & No conservo la referencia del escenario de la arena ni he podido confirmar la licencia de dos pistas de música (capítulo~\ref{sec:creditos}). & Trabajo futuro \\
+Multijugador amistoso & Quien pierde la conexión vuelve como un jugador nuevo, con la vida y la carga al máximo; las partidas no tienen comienzo ni final. & Asumida \\
+\end{xltabular}
+
+\section{Trabajo futuro}\label{sec:futuro}
+
+\paragraph{Publicación en Google Play.} Es el siguiente paso que quiero dar. Requiere firmar la aplicación con una clave propia, fijar su identificador definitivo, generarla en formato \textit{Android App Bundle}~\cite{android_aab}, cumplir el nivel de API de destino exigido por la tienda y, probablemente, actualizar Unity a la última versión 6000.0. La ficha de la tienda necesita descripción, capturas, icono adaptativo, gráfico promocional y una política de privacidad, obligatoria ahora que el juego gestiona cuentas y correos, además de la clasificación de contenido y el formulario de seguridad de los datos. Con una cuenta de desarrollador personal, la tienda exige además una prueba cerrada con al menos doce probadores durante catorce días antes de la publicación~\cite{play_testers}; una cuenta de organización, a nombre de Montero SL, evitaría ese requisito. Antes de publicar tendré que sustituir también los recursos de terceros cuya licencia no permite el uso comercial o no he podido confirmar (capítulo~\ref{sec:creditos}).
+
+\paragraph{Nueva arquitectura del multijugador.} Es la línea que más me interesa técnicamente. El jugador que crea la partida haría de servidor, los que se unen serían sus clientes y el servidor dedicado solo retransmitiría los paquetes. Con ella llegaría el menú definitivo para crear una partida, unirse a una aleatoria o a una privada, con partidas que tengan comienzo y final. Al tener reglas, ese modo regularía también qué pasa cuando un jugador se desconecta y vuelve.
+
+\paragraph{Un servidor más cercano.} Trasladar el servidor a una región europea es la forma más directa de reducir la latencia para quien juega desde España (sección~\ref{sec:latencia}). Se combina bien con la línea anterior, porque un servidor que solo retransmite necesita aún menos recursos.
+
+\paragraph{Otras líneas.}
+\begin{itemize}
+  \item Pruebas automatizadas con el \textit{Unity Test Framework}, integradas en el \textit{pipeline} (sección~\ref{sec:pruebas-auto}).
+  \item Lectura de los datos de los ataques con un formato numérico fijo, para que no dependa del idioma del dispositivo.
+  \item Comprobación de versión al conectar: enviar la versión del cliente y, si no coincide con la del servidor, pedir que se actualice con un enlace a la tienda.
+  \item Validación de las puntuaciones en el servidor o un servidor autoritativo, para eliminar las limitaciones de seguridad asumidas.
+  \item Servicio de correo transaccional con dominio propio.
+  \item Reintento automático de la subida de la marca al recuperar la conexión, y guardado de la partida de asaltos en la cuenta.
+  \item Escalado de todo el HUD según la densidad de la pantalla.
+  \item Inicio de sesión con Google y versión para iOS.
+  \item Más personajes jugables, nuevas arenas y un modo historia que desarrolle el universo de Valdren.
+  \item Limpieza de los elementos heredados.
+\end{itemize}
+
+\section{Valoración personal}\label{sec:valoracion}
+
+% =====================================================================
+%  ESTA SECCIÓN LA ESCRIBE PABLO
+%
+%  Borra el recuadro rojo de abajo y escribe aquí tu valoración, en primera
+%  persona y con tus palabras. Con media página o una página basta.
+%  Ideas para guiarte (no hace falta responder a todas):
+%   - Cómo te sientes con el resultado. El ejemplo de tu profesor:
+%     "Me siento muy satisfecho con el trabajo realizado...".
+%   - Qué has aprendido que no sabías al empezar (redes, animación,
+%     servidores, Firebase, organizarte durante más de un año...).
+%   - Cuál fue el momento más difícil y qué hiciste para salir de él.
+%   - Qué harías distinto si empezaras hoy.
+%   - Qué asignaturas o competencias CONCRETAS del grado has aplicado y dónde.
+%   - Qué supone para ti a nivel personal y cómo piensas seguir.
+% =====================================================================
+\begin{center}
+\fcolorbox{red}{red!6}{\parbox{0.9\textwidth}{\color{red}\textbf{Sección por escribir.} Aquí va la valoración personal de Pablo. Borrar este recuadro antes de entregar (fichero \texttt{secciones/10-conclusiones.tex}).}}
+\end{center}
